@@ -2,7 +2,7 @@
 id: OPR.0.3.0.11
 slice: 11-live-connectors
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Build the TJ-run live harness for L1-L3: fail-not-skip preconditions, a
 depends_on: [OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_live
 parent: null
 hacf_touches: [src/hakf/live/connectors.py, src/hakf/live/outputs.py, tests/unit/test_live_connectors.py, tests/live/test_slack_live.py, tests/live/test_github_live.py, spec/compiled/architecture.yml]

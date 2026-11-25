@@ -23,7 +23,7 @@
 | OPR.0.3.0.8 | 08-ingest-surface | audited | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7 | 2026-11-25T18:40:43+00:00 audited |
 | OPR.0.3.0.9 | 09-purge | audited | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8 | 2026-11-25T19:30:40+00:00 audited |
 | OPR.0.3.0.10 | 10-bench-ingest | audited | OPR.0.3.0.3, OPR.0.3.0.8 | 2026-11-25T19:51:38+00:00 audited |
-| OPR.0.3.0.11 | 11-live-connectors | executed | OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13 | 2026-11-25T20:06:43+00:00 executed |
+| OPR.0.3.0.11 | 11-live-connectors | audited | OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13 | 2026-11-25T20:10:40+00:00 audited |
 | OPR.0.3.0.12 | 12-docs | compiled | OPR.0.3.0.9, OPR.0.3.0.11 | 2026-11-25T16:40:47+00:00 compiled |
 | OPR.0.3.0.13 | 13-purge-ledger-scrub | audited | OPR.0.3.0.8, OPR.0.3.0.9 | 2026-11-25T20:00:28+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

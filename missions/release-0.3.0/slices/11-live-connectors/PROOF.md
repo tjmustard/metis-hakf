@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/11-qa.md - qa PASS: oracle 4/4 exit 0 (1245 passed/57 skipped; extras 47 passed; ruff clean); live tests skip offline; SDK preflight clean on locked extras
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
