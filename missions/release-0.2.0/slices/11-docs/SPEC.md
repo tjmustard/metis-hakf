@@ -10,7 +10,7 @@ intent: "Document v0.2.0: restore the README source-authority list from the Cano
 depends_on: [OPR.0.2.0.9, OPR.0.2.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, tests/unit/test_readme.py, spec/compiled/architecture.yml]
@@ -80,11 +80,11 @@ runbook to match. A still-pending R201 is a stop-and-report, not a guess.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the README authority-list test (failing first), then the list.
-- [ ] Task 2: the runbook and CLI reference, from the built slices' code and reports (read the
+- [x] Task 1: the README authority-list test (failing first), then the list.
+- [x] Task 2: the runbook and CLI reference, from the built slices' code and reports (read the
   code, not the conversations).
-- [ ] Task 3: the CHANGELOG entry.
-- [ ] Task 4: the oracle.
+- [x] Task 3: the CHANGELOG entry.
+- [x] Task 4: the oracle.
 
 ## 4. The Negative Space (Constraints)
 

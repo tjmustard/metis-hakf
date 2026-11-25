@@ -4,6 +4,39 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
+### v0.2.0 (unreleased)
+
+The version number is not bumped here; that is TJ's call. Mission `release-0.2.0` (OPR.0.2.0).
+
+**Added**
+- **Protocol freeze (slice 01):** `tests/unit/test_protocols_frozen.py` pins every protocol frozen at v0.1.0 against `tests/unit/protocols_v0.1.0.json`.
+- **`hakf discard` (slice 03):** a human-only verb that records a staged bundle as discarded in `queue/bundles/discarded.jsonl`. A bundle carrying demotions is refused.
+- **Per-model NLI config (slice 05):** `config/triage.yaml` holds `temperature`, `label_order` and `revision` per model under `nli.models`, plus `nli.batch_size` and `nli.max_length`. The cross-encoder adapter loads with `token=False`, `local_files_only` and no remote code.
+- **`hakf calibrate nli` (slice 06):** fits a temperature per NLI model on NYU-format dev files, reports ECE and a label-order check, and proposes a config patch. It never writes config.
+- **Judge metering and budget (slice 07):** `config/prices.yaml`, token and USD metering from provider usage, and a process-wide budget meter that charges every started call. The cap is `HAKF_LIVE_MAX_USD`, else `config/judges.yaml: budget_usd`, else 5.0 (TJ, Q6 A).
+- **`hakf bench triage` (slice 08):** times Stage B per claim and merges the result into `benchmarks/baseline-v0.2.0.json`. `hakf bench packet` takes `--out`; the v0.1.0 baseline is unchanged.
+- **Live harness (slice 09):** a shadow-mode golden rerun, route diff, pre-spend preflight, the `live_offline` marker, git-ignored `tests/candidate_outputs/`, and a secret scan. The live tests are `tests/live/test_calibration_live.py`, `tests/live/test_bench_triage_live.py` and `tests/live/test_golden_live.py`.
+- **Preflight route check (slice 10):** `check_dspy` probes that dspy routes `anthropic/` natively. No lock change was needed (R232); the `[judge]` floor is now `dspy>=3.5.0`.
+- **Docs (slice 11):** the "Live run (TJ only)" runbook (T0-T5), the CLI reference for the new verbs, and `tests/unit/test_readme.py`, which checks the README authority list against the Canon.
+
+**Changed**
+- **CLI default scorer is `mock` (slice 05; TJ, Q3 A).** `hakf triage`, `hakf curate` and `hakf bench triage` run offline by default. `--scorer cross-encoder` is opt-in.
+- **`hakf curate` honours `config/triage.yaml` (slice 08)**, as `hakf triage` does.
+- **Licence allowlist (slice 04):** the numpy and scipy entries carry per-version `bundled_runtime` notes for `libgfortran` and `libquadmath`, pinned by a licence-test case (TJ, Q4 A).
+- **README:** the "Source authority" list is restored from `constitution.yaml: source_authority_precedence`, and the stale claim that the CLI scores with a cross-encoder by default is corrected.
+
+**Fixed**
+- **Flags that name nodes now block (slice 02, F1):** any flag with `node_refs` blocks its templates until resolved.
+- **Templates need provenance (slice 02, F4):** `min_provenance_refs >= 1` is required on every template.
+- **Carried-forward bundles are deduplicated (slice 03, F2)** under a curate sidecar lock, and an empty seed no longer locks an instance out (bootstrap refuses only when the graph holds a node).
+- **Non-positive prices are refused before spend (R230):** a price at or below zero is no price, whatever `HAKF_ACCEPT_UNVERIFIED_PRICES` says, and `hakf validate` fails on it.
+
+**Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
+
+**Owed before the v0.2.0 tag (TJ-run, see the README runbook):** T0 real positive prices in `config/prices.yaml`; T1 the NLI weights; T2 the MNLI and SNLI dev files; T3 calibration and the live triage benchmark; T4 the shadow-mode live golden rerun; T5 review, apply `T*`, promote the triage baseline and triage each route divergence. The 138 pending allowlist entries are reviewed by TJ before the v0.8.0 release candidate (Q5 B).
+
+### v0.1.0
+
 ### Added
 - **`hakf` package, v0.1.0 build**: the local, offline core engine of Metis (HAKF). It covers the core models and id grammar, Canon and templates, the hypergraph compiler, the git-markdown snapshot store, Stage A dedup and the local filesystem connector, Stage B triage, judges and gates, the trust gate, the curator, the day-0 bootstrap, cited context packets, the `hakf` CLI, and an MCP stdio adapter (`hakf serve`).
 - **`rig/metis` seat specs**: the OpenRig rig, agent specs and seat contracts ship as package data under `src/hakf/_data/rig/metis/`.

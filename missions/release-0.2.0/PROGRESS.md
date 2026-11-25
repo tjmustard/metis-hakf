@@ -23,5 +23,5 @@
 | OPR.0.2.0.8 | 08-bench-triage | audited | OPR.0.2.0.5, OPR.0.2.0.7 | 2026-11-25T15:15:32+00:00 audited |
 | OPR.0.2.0.9 | 09-live-harness | audited | OPR.0.2.0.5, OPR.0.2.0.6, OPR.0.2.0.7, OPR.0.2.0.8 | 2026-11-25T15:29:05+00:00 audited |
 | OPR.0.2.0.10 | 10-judge-provider-lock | audited | OPR.0.2.0.4, OPR.0.2.0.7, OPR.0.2.0.9 | 2026-11-25T15:37:49+00:00 audited |
-| OPR.0.2.0.11 | 11-docs | compiled | OPR.0.2.0.9, OPR.0.2.0.10 | 2026-11-25T14:13:48+00:00 compiled |
+| OPR.0.2.0.11 | 11-docs | executed | OPR.0.2.0.9, OPR.0.2.0.10 | 2026-11-25T15:41:02+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->

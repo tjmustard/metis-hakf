@@ -7,7 +7,7 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, and v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
@@ -22,9 +22,11 @@
 
 - [🤔 What is Metis?](#-what-is-metis)
 - [🧱 Core architecture](#-core-architecture)
+- [🏛️ Source authority](#️-source-authority)
 - [🧭 Status & Roadmap](#-status--roadmap)
 - [📦 Install and run](#-install-and-run)
 - [🧪 Running the tests](#-running-the-tests)
+- [🔬 Live run (TJ only)](#-live-run-tj-only)
 - [📜 Licence & clean-room rules](#-licence--clean-room-rules)
 - [🙏 Acknowledgements](#-acknowledgements)
 
@@ -62,8 +64,8 @@ Kinetic Projection. That was TJ's decision (Q4 B, with Q8 A).
 
 1. **Stage A:** hash dedup per chunk.
 2. **Stage B:** hybrid retrieval and NLI triage, with a bidirectional veto and a numeric-divergence
-   check. The `hakf` CLI scores with a cross-encoder by default, which needs the `[triage]` extra;
-   `--scorer mock` selects a deterministic scorer for offline runs.
+   check. The `hakf` CLI scores with the deterministic `mock` scorer by default (TJ, Q3 A), so it
+   runs offline; `--scorer cross-encoder` is opt-in and needs the `[triage]` extra plus local weights.
 3. **Synthesis:** a deterministic `NodeSynthesizer` turns the chunk into a node.
 4. **Stage C, judges:** deterministic invariants first, then a pluggable judge ensemble. A judge cannot
    override `template_complete` or `provenance_grounded`. **Parent-vs-Candidate** fails a candidate
@@ -76,17 +78,41 @@ its `min_consecutive_passes` (15, 20 or 25) with no unresolved flags, and a huma
 contradiction, an ESCALATE or a REJECT demotes it again. A HITL bundle waits for a human `approve`.
 A HOTL bundle is promoted by the curator and leaves a notification.
 
+## 🏛️ Source authority
+
+When two sources disagree, the source with the higher authority wins. The precedence is Tier 0 Canon,
+in `src/hakf/_data/canon/constitution.yaml` under `source_authority_precedence`; that file is the
+source of truth, and `hakf.core.canon.authority()` reads it. Highest first:
+
+1. `canon` (5)
+2. `decision_record` (4)
+3. `github` (3)
+4. `transcript` (2)
+5. `doc` (2)
+6. `slack` (1)
+
+A higher-authority update supersedes a lower-authority node non-destructively: the old version gets a
+`valid_to` and a `supersedes` hyperedge. `transcript` and `doc` share a rank, and an equal-authority
+contradiction goes to a human (`ESCALATE_TO_HUMAN`) instead of merging automatically. An instance may
+carry its own `canon/constitution.yaml`, which `authority()` reads when given the instance root.
+
 ## 🧭 Status & Roadmap
 
-**Current state: v0.1.0 built.** All 17 slices of mission
+**Current state: v0.2.0 built, unreleased.** The v0.1.0 core below is unchanged; its protocols are
+frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
+([mission `release-0.2.0`](missions/release-0.2.0/SPEC.md), OPR.0.2.0) adds per-model NLI config, a
+calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness.
+The v0.2.0 tag waits on the TJ-run live steps in [Live run (TJ only)](#-live-run-tj-only).
+
+**v0.1.0:** all 17 slices of mission
 [`release-0.1.0`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0) are audited. At the time of writing, the
 offline suite passes (443 passed, 4 skipped). Five mid-mission replans are recorded as PROPOSED stories
 in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Living_Master_Plan.md).
 
 | Release | Goal |
 |---|---|
-| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer is a cross-encoder unless `--scorer mock` is given. Built. |
-| **v0.2.0** | Real NLI models and live judges, calibrated. The live run is run by TJ. |
+| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks and the NLI scorer is `mock` by default. Built. |
+| **v0.2.0** | Real NLI models and live judges, calibrated. Built; the tag waits on the TJ-run live steps T0-T5. |
 | **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
 | **v0.5.0** | Domain proving ground, with a first recurring workflow run in HOTL. |
@@ -102,15 +128,15 @@ Requires Python 3.10 or later and [uv](https://docs.astral.sh/uv/). Dependencies
 
 ```bash
 uv sync                      # core dependencies, from uv.lock
-uv run hakf --help           # the CLI: init, bootstrap, validate, compile, triage, curate, judge, approve, status, ratify, flag, serve, bench, version
+uv run hakf --help           # the CLI: version, init, bootstrap, validate, compile, triage, curate, judge, approve, discard, status, serve, ratify, bench, calibrate, flag
 ```
 
 Optional extras:
 
 | Extra | Adds | Needed for |
 |---|---|---|
-| `triage` | `sentence-transformers`, `torch` (CPU wheels) | `hakf triage` and `hakf curate` with the default cross-encoder scorer |
-| `judge` | `dspy` | a DSPy judge backend (`backend: dspy`); the default backend is mock |
+| `triage` | `sentence-transformers`, `torch` (CPU wheels) | `--scorer cross-encoder`, `hakf calibrate nli`, and the live T3/T4 runs |
+| `judge` | `dspy` (`>=3.5.0`) | a DSPy judge backend (`backend: dspy`); the default backend is mock. dspy routes `anthropic/` natively, so no provider package is added |
 | `connectors` | `watchfiles` | watching the local file connector for changes |
 | `mcp` | `mcp` | `hakf serve`, the seven tools over MCP stdio |
 | `hnx` | `hypernetx` | the optional HyperNetX store (see the GPL notice below for `igraph`) |
@@ -123,8 +149,22 @@ uv run hakf validate --root examples/reaction-screening
 uv run hakf status --root examples/reaction-screening
 ```
 
-> **Note:** `hakf triage` and `hakf curate` default to `--scorer cross-encoder`. Add `--scorer mock`
-> to run them offline without the `triage` extra.
+> **Note:** `hakf triage`, `hakf curate` and `hakf bench triage` default to `--scorer mock`, which runs
+> offline with no extra. `--scorer cross-encoder` is opt-in: it needs the `triage` extra and model
+> weights already on disk, and it never downloads.
+
+### CLI reference (v0.2.0 additions)
+
+| Command | What it does |
+|---|---|
+| `hakf calibrate nli --dev <file> [--dev <file>…] --model <id> --out <dir> [--root R]` | Fits a temperature `T*` for one model in `nli.models` from NYU-format JSONL dev files, and writes `report.json` and `report.md` to `--out` with a proposed config patch. It never writes config. Exit 0 ok; 2 bad input (unknown model, unreadable dev file, no usable rows); 3 the configured `label_order` looks wrong (no patch). |
+| `hakf bench triage [--scorer S] [--iterations N] [--out P] [--root R]` | Times Stage B per claim and merges the result under `triage` in `benchmarks/baseline-v0.2.0.json` (or `--out`). Scorer defaults to `mock`. |
+| `hakf bench packet [--iterations N] [--scopes S] [--out P] [--root R]` | Times packet assembly and Stage A. With no `--out` it writes `benchmarks/baseline-v0.1.0.json`; with `--out` it writes that path instead. |
+| `hakf discard <bundle> --reason <text> [--root R]` | A human verb: records a staged bundle as discarded in `queue/bundles/discarded.jsonl`. A bundle with demotions is refused. |
+| `hakf triage` / `hakf curate` `--scorer mock\|cross-encoder` | The default is `mock` (TJ, Q3 A). |
+
+`hakf curate` and the cross-encoder read `config/triage.yaml`, which holds per-model `temperature`,
+`label_order` and `revision` under `nli.models`. `config/prices.yaml` holds the judge model prices.
 
 ## 🧪 Running the tests
 
@@ -138,6 +178,132 @@ UV_OFFLINE=1 uv run --frozen pytest
 Tests marked `live` skip unless `HAKF_LIVE=1`. `python3 scripts/licence_refresh.py` (network
 allowed) proposes allowlist entries for locked packages that have none; it never writes the
 allowlist.
+
+## 🔬 Live run (TJ only)
+
+v0.2.0 is built and tested offline. Its last steps need real models, a real API key and datasets, so
+only TJ runs them (T0-T5). No seat runs them, sets a key or reads `tests/candidate_outputs/`. The
+v0.2.0 tag waits for T0-T5, and T4 is on that gate (TJ, R201 A).
+
+**Rules for every step**
+
+- **Credentials come only from the environment.** The only credential is `ANTHROPIC_API_KEY`, read by
+  the provider library. HAKF never reads, prints or writes its value, and never reads the Hugging
+  Face token file. Write nothing but the placeholder `ANTHROPIC_API_KEY=…` in any file or note.
+- **Weights and datasets are run-time inputs.** HAKF never downloads them. The datasets stay outside
+  the repository, and only aggregates are written.
+- **Name the live test files.** Never set `HAKF_LIVE=1` against the whole `tests/live/` directory:
+  that also runs `tests/live/test_licence_refresh.py`, which needs the network.
+- **Outputs** land in `tests/candidate_outputs/v0.2.0/<run_id>/`. That path is git-ignored, so the
+  outputs are never committed, and nothing is promoted automatically. `<run_id>` is UTC
+  `YYYYMMDDTHHMMSSZ`, a dash and six hex characters, one per pytest session.
+- Without `HAKF_LIVE=1` the live tests skip. With it, a missing input is a failure that names the
+  reason, raised before any file is written or model called.
+
+### T0: enter real prices (before any live run)
+
+Edit `config/prices.yaml`. Each of `claude-sonnet-5-5`, `claude-opus-5-5` and `claude-haiku-5-5` ships
+as `input: 0.0`, `output: 0.0`, `source: null`, `as_of: null`, `unverified: true`. These are placeholders,
+and no seat fills a price. Prices are USD per million tokens.
+
+- Enter a **real, positive** `input` and `output` for all three models. A zero or negative price is
+  refused before any spend, whatever else you set (R230), and `hakf validate` fails on it.
+- Then either set `source` and `as_of` and clear `unverified`, or leave `unverified: true` and run T4
+  with `HAKF_ACCEPT_UNVERIFIED_PRICES=1`. That variable only waives the missing citation. It never
+  admits a placeholder.
+- Cost per call is `round((input_tokens × input + output_tokens × output) / 1e6, 6)`.
+
+### T1: fetch the NLI weights
+
+```bash
+hf download dleemiller/ModernCE-base-nli     # optionally: --revision <sha>
+hf download dleemiller/ModernCE-large-nli    # optionally: --revision <sha>
+```
+
+They go into your Hugging Face cache. The runs below set `HF_HUB_OFFLINE=1`, so they fail rather than
+download. Both models are MIT-licensed (model cards, checked 2026-11-25).
+
+### T2: obtain the dev sets, outside the repository
+
+- MultiNLI `multinli_1.0_dev_mismatched.jsonl`
+- SNLI `snli_1.0_dev.jsonl` (CC BY-SA 4.0)
+
+Put both outside the repository (TJ, Q1 B). A path inside it is refused. Never commit or redistribute
+them. ANLI (CC BY-NC) is not allowed.
+
+### T3: calibration and the live triage benchmark (no network)
+
+```bash
+HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+HAKF_NLI_DEV=/path/to/multinli_1.0_dev_mismatched.jsonl:/path/to/snli_1.0_dev.jsonl \
+UV_OFFLINE=1 uv run --frozen --extra triage pytest -m live_offline \
+  tests/live/test_calibration_live.py tests/live/test_bench_triage_live.py
+```
+
+`HAKF_NLI_DEV` joins the paths with `os.pathsep` (`:` on Linux and macOS). The socket guard stays on.
+
+- **Inputs:** the cached weights, the two dev files, and the model entries in `config/triage.yaml`.
+- **Outputs:** per model, `calibration/<model-slug>/report.json` and `report.md`, plus
+  `bench_triage.json` and `run.json`, all in the run directory. The calibration is `hakf calibrate nli`
+  run once per model in `config/triage.yaml`, on both dev files. You can also run it alone:
+  `hakf calibrate nli --dev <mnli> --dev <snli> --model dleemiller/ModernCE-base-nli --out <dir>`.
+- **Estimate (R225):** about 9.8k MNLI `dev_mismatched` pairs plus about 9.8k SNLI `dev` pairs, so
+  about 19.6k pairs, scored by 2 models (base and large). That is CPU only (ONNX and GPU are v0.5.0, TJ,
+  Q2 A). **Time: not measured;** no CPU timing for the real models exists yet. Expect hours for
+  `-large` on CPU. `nli.batch_size` is 16 and `nli.max_length` is 1024. There is no spend.
+- **Preflight:** it checks that `CrossEncoder` takes the keyword arguments HAKF needs, before any model
+  loads. On a library mismatch the run fails before spend. Send back the printed problem line, the
+  installed `sentence-transformers` and `torch` versions (`uv pip list`) and the command you ran.
+- **Exit codes** of `hakf calibrate nli`: 0 ok; 2 bad input; 3 `label_order` looks wrong (no patch).
+
+### T4: the shadow-mode live golden rerun (spends money)
+
+```bash
+HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ANTHROPIC_API_KEY=… \
+UV_OFFLINE=1 uv run --frozen --extra triage --extra judge pytest tests/live/test_golden_live.py
+```
+
+Use your real key from your own environment; never write it into a file. Add
+`HAKF_ACCEPT_UNVERIFIED_PRICES=1` only if T0 left `unverified: true`. In shadow mode mocks drive state
+and the live models only record what they would have said.
+
+- **Outputs:** `route_diff.json`, `verdicts.json`, `cost.json` and `run.json`.
+- **Judge calls (R225):** one run makes **30 shadow judge calls**. This is the count recorded and pinned
+  by `tests/unit/test_live_replay.py` (`EXPECTED_SHADOW_CALLS = 30`) over the 12 golden steps.
+- **Spend:** the worst case is at most 30 calls. Each is charged at most
+  `ceil(prompt_bytes / 2) × input + 1024 × output`, per million tokens at your T0 prices. The prompt
+  size is not recorded, so **no dollar figure is given here; not measured.** `cost.json` holds the real
+  `cost_usd` per call and the total.
+- **Cap:** `HAKF_LIVE_MAX_USD` sets it (else `budget_usd` in `config/judges.yaml`, else **5**; TJ, Q6 A).
+  It must be a finite number above zero. The meter is checked before each call and charged after each
+  call returns or fails, so a run can pass the cap by about one call. Once spent reaches the cap, no
+  further call starts.
+- **Preflight (before any model call):** `check_cross_encoder`, `check_dspy` and `check_prices`. The
+  `judge` extra needs no provider package: dspy `>=3.5.0` routes `anthropic/` natively (R232), and
+  `check_dspy` probes that route without a request or a key. A library mismatch, a missing or
+  non-positive price, or an unverified price without the override fails the run before spend. Send
+  back the printed problem lines and `uv pip list` output for `dspy`, `sentence-transformers` and
+  `torch`.
+- **Secrets:** the run scans its outputs for any secret-looking environment value and fails if one
+  appears. It reports file names only.
+
+### T5: review and apply
+
+1. Read each `calibration/<model-slug>/report.md`. Check `label_order_suspect` is false, and
+   `ece_after <= ece_before`.
+2. Apply `t_star` and the model `revision` from the proposed patch to `config/triage.yaml`. Nothing
+   writes that file for you, and the `calibrated` block records `dev_sha256s`, `ece`, `n`,
+   `model_revision` and `fitted_at`.
+3. Promote the triage baseline from the run's `bench_triage.json` into `benchmarks/` yourself.
+4. Triage every `route_diff.json` row with `diverged: true`. Add one line per row to the Change Log of
+   `HAKF_Living_Master_Plan.md`:
+
+   ```text
+   - `YYYY-MM-DD`: route divergence `<claim_hash>`: `<mock_route>` -> `<live_route>`: <disposition>.
+   ```
+
+   The disposition is `accept-live`, `threshold-v0.5.0` or `bug`.
+5. Check `cost.json`: `spent_usd` is at or under the cap and every charge has `cost_usd > 0`.
 
 ## 📜 Licence & clean-room rules
 

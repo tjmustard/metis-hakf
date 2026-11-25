@@ -26,6 +26,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.9) Golden shadow replay calls the test_step_* functions unchanged: it patches g.bootstrap (inject the shadow panel) and g.make_world (steps 11-12 scorer-only shadow); World gained an optional ensemble field. One golden run makes 30 shadow judge calls (12 bootstrap, 6 each at steps 5, 7, 8): the T4 call estimate for the runbook. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.9) Running tests/live whole under HAKF_LIVE=1 also runs test_licence_refresh.py, which GETs pypi.org; target the three harness files by path when checking the no-input failure. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.10) dspy 3.5.0 LM("anthropic/x") construction reads no key and imports neither litellm nor anthropic; uv lock --offline rewrites only the [judge] specifier line. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.11) README claimed the CLI scorer default was cross-encoder; code default is mock since slice 05 (Q3 A). Runbook dollar spend is not stated: slice 09 records 30 shadow judge calls but no per-call prompt size. anchors: none
 
 ## Lore capture
 
