@@ -46,7 +46,7 @@ four gaps:
 4. **The v0.1.0 audits deferred follow-ups.** Two are latent correctness gaps in trust and approval.
 
 Two further facts are known now (red team):
-- **The `[judge]` extra cannot reach Anthropic as locked** (RT-201). This is decided in R201.
+- **The `[judge]` extra cannot reach Anthropic as locked** (RT-201). TJ decided R201: A, a lock-change slice 10.
 - **Two library facts can only be checked on TJ's machine** (RT-208): the `CrossEncoder` constructor
   kwargs in sentence-transformers, and the dspy usage API. The live preflight (R208) checks both
   before any spend.
@@ -67,8 +67,8 @@ Two further facts are known now (red team):
 **Score: 9/10.**
 - **Settled:** each design point rests on code read at `6c63702`. TJ's v0.2.0 Q1-Q7 are binding.
   All 31 red-team findings have a decision in §5.0.
-- **Open:** R201 is pending TJ (row `qitem-20261125140221-1b36ff60258b443f`). Only slice 10 and
-  the T4 gate wording depend on it.
+- **Open:** nothing. TJ answered R201 with A (row `qitem-20261125152416-0aafef068fc23309`), so
+  slice 10 is the lock change and T4 stays on the tag gate.
 - **Held back from 10:** two library facts (RT-208) stay unverified until TJ's live preflight:
   - `CrossEncoder.__init__` taking `token`, `local_files_only`, `revision`, `trust_remote_code`,
     `device` and `max_length`;
@@ -90,7 +90,7 @@ Two further facts are known now (red team):
 | Q5 | "Q5 B: TJ reviews the 138 pending allowlist entries before the v0.8.0 RC, as a release gate." |
 | Q6 | "Q6 A: HAKF_LIVE_MAX_USD defaults to 5." |
 | Q7 | "Q7 A: the model-backed NodeSynthesizer is deferred to v0.4.0." |
-| R201 | **Pending TJ** (row `qitem-20261125140221-1b36ff60258b443f`): the provider lock change for `[judge]` |
+| R201 | "Q1 A, the recommendation": "Add one lock-change slice to v0.2.0, with a one-time network grant for that slice only … preferring dspy[anthropic] over litellm … The licence test must pass, with new entries marked 'pending TJ review' … Stop with no lock change if any package fails. T4 stays on the v0.2.0 tag gate. Never read or print API keys; the live run uses TJ's environment." (question `qitem-20261125140221-1b36ff60258b443f`; answer row `qitem-20261125152416-0aafef068fc23309`, relayed by `advisor-lead@kernel`) |
 
 - **Standing grant:** TJ (row `qitem-20261125064146-ef661a0b594c54e2`): "Start and continue work on
   metis and eta. They can work through the night. Pushing when ready to."
@@ -111,7 +111,7 @@ Two further facts are known now (red team):
 | 7 | `07-judge-metering-budget` | `hakf_gates_judge` | `config/prices.yaml`, metering from provider usage, a process-wide `BudgetMeter` that charges every provider call, unpriced/unverified refusal, redaction (R202-R204, R215, R216, R221) |
 | 8 | `08-bench-triage` | `hakf_surface` | `hakf bench triage` and `benchmarks/baseline-v0.2.0.json`; v0.1.0 baseline byte-identical (R224); `hakf curate` honours `config/triage.yaml` (R229) |
 | 9 | `09-live-harness` | `hakf_live` (new) | The shadow-mode live harness, route diff, live preflight, `live_offline` marker, `.gitignore`, secret scan (R205, R208-R210, R217, R226); non-positive prices refused before spend (R230) |
-| 10 | `10-judge-provider-lock` | `hakf_scaffold` | **Compiled only after TJ answers R201.** It is the lock change (option A), a TJ-run step (option C), or nothing (option B) |
+| 10 | `10-judge-provider-lock` | `hakf_scaffold` | The `[judge]` provider lock change under TJ's one-time network grant (R201 = A): confirm the extra from dspy 3.5.0's source, `uv lock`, admit new packages as pending TJ review, or stop with no lock change |
 | 11 | `11-docs` | `hakf_scaffold` | The README authority list, the live-run runbook with cost/time estimates, the CHANGELOG |
 
 ### TJ-run steps (no seat runs or promotes these)
@@ -124,13 +124,13 @@ exact commands.
 | **T1** | `hf download dleemiller/ModernCE-base-nli` and `…-large-nli` into TJ's HF cache (optionally `--revision <sha>`) | v0.2.0 tag |
 | **T2** | TJ obtains MNLI `multinli_1.0_dev_mismatched.jsonl` and SNLI `snli_1.0_dev.jsonl` at paths **outside the repository** (TJ, Q1 B) | v0.2.0 tag |
 | **T3** | `HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HAKF_NLI_DEV=<mnli>:<snli> UV_OFFLINE=1 uv run --frozen --extra triage pytest -m live_offline tests/live/` runs the live calibration (both models) and the live triage bench, with the socket guard on | v0.2.0 tag |
-| **T4** | `HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ANTHROPIC_API_KEY=… uv run --frozen --extra triage --extra judge pytest tests/live/test_golden_live.py` runs the shadow-mode live golden rerun | v0.2.0 tag **if R201 = A or C**; with R201 = B it moves to v0.3.0 |
+| **T4** | `HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 ANTHROPIC_API_KEY=… uv run --frozen --extra triage --extra judge pytest tests/live/test_golden_live.py` runs the shadow-mode live golden rerun | v0.2.0 tag (TJ, R201 A) |
 | **T5** | TJ reviews the outputs, applies T\* (and `revision`) to `config/triage.yaml` from the proposed patch, promotes the live triage baseline into `benchmarks/`, and triages each route divergence in the plan's Change Log (MP-2 format) | v0.2.0 tag |
 
 **What closes what:**
-- **Mission close:** slices 1-9 and 11 audited, plus slice 10 if R201 makes it a seat slice. No
+- **Mission close:** slices 1-11 audited. No
   TJ-run step gates the mission close.
-- **The v0.2.0 tag:** waits for T1-T5 (T0 and T4 per R201). The lead holds it.
+- **The v0.2.0 tag:** waits for T0-T5 (T4 stays on the gate: TJ, R201 A). The lead holds it.
 
 ### Out of scope (v0.2.0), each landed in a named version
 - **v0.5.0:** ONNX and GPU runtimes (TJ, Q2 A); in-domain T\*; retuning the routing thresholds from
@@ -164,7 +164,7 @@ The Draft's US-201..US-217 stand, amended where §5.0 says so. US-218..US-226 ar
 | US-214 | Discard a staged bundle (R206) | `hakf discard <id> --reason <text>` (TTY confirmer, human only) appends to `queue/bundles/discarded.jsonl`. A bundle with R4 `events` is refused. A discarded bundle is refused by approve and auto-promote, ignored by `_pending_for`, and shown as `DISCARDED` by `hakf judge` | 3 |
 | US-215 | An empty seed cannot lock an instance out (R228) | A node-free seed is approved like any node-free bundle, which applies its demotion events. `hakf bootstrap` refuses only when the snapshot holds a node, so it re-runs after an empty seed. `EmptySeed` does not exist | 3 |
 | US-216 | `min_provenance_refs >= 1` | A template with 0 fails `TemplateRegistry` load. The starter templates still load | 2 |
-| US-217 | Offline CI unchanged | `UV_OFFLINE=1 uv run --frozen pytest -q` passes with no extras installed and the socket guard on. `uv.lock` is unchanged (unless R201 = A, in slice 10 only). The licence test reports 0 forbidden or unknown | all |
+| US-217 | Offline CI unchanged | `UV_OFFLINE=1 uv run --frozen pytest -q` passes with no extras installed and the socket guard on. `uv.lock` changes only in slice 10 (R201 = A). The licence test reports 0 forbidden or unknown | all |
 | US-227 | `hakf curate` uses the configured triage (R229) | `hakf curate` and `hakf triage` build Stage B from `config/triage.yaml` through one helper, so a T\* applied at T5 reaches both | 8 |
 | US-218 | Protocols frozen, mechanically (R214) | `tests/unit/test_protocols_frozen.py` compares live signatures and schemas against `tests/unit/protocols_v0.1.0.json`, taken at `6c63702` | 1 |
 | US-219 | Every provider call charged (R202) | A stub dspy that returns an unparseable verdict *with* usage charges the meter. One without usage charges the ceiling. Neither is ever zero. The next call over the cap is refused | 7 |
@@ -185,7 +185,7 @@ mirror RT-ids. Slices cite R-ids.
 
 | R | Finding (sev) | Decision |
 |---|---|---|
-| R201 | RT-201 (Crit) `[judge]` cannot reach Anthropic | **Pending TJ** (row `qitem-20261125140221-1b36ff60258b443f`). A: a lock-change slice 10 with a one-time network grant (prefer `dspy[anthropic]`; litellm only if dspy 3.5's `anthropic/` route requires it and its wheel passes the licence check); T4 stays on the tag gate. B: no lock change; T4 moves to v0.3.0. C: TJ changes the lock (T0b), a seat reviews the licence diff. Recommended A. Slices 1-9 and 11 do not depend on it. The provider prefix stays one constant (`JUDGE_PROVIDER_PREFIX = "anthropic/"` in `defaults.py`), so slice 10 can change it in one place |
+| R201 | RT-201 (Crit) `[judge]` cannot reach Anthropic | **TJ: A** (row `qitem-20261125152416-0aafef068fc23309`). Slice 10 is a lock-change slice with a one-time network grant for that slice only. It confirms from dspy 3.5.0's source which extra serves `anthropic/`, preferring `dspy[anthropic]` over litellm (litellm only if dspy cannot reach Anthropic without it, and only if its wheel passes the licence check). It adds the extra to `[judge]` and runs `uv lock` (additions only). New packages get allowlist entries marked pending TJ review (Q5 B). Any failing package means a full revert and no lock change. T4 stays on the v0.2.0 tag gate. The provider prefix stays one constant (`JUDGE_PROVIDER_PREFIX` in `defaults.py`), which slice 10 may change |
 | R202 | RT-202 (Crit) cap fails open on errors | Accept. `DspyJudge` charges the process meter **after the provider call returns and before parsing**, whatever the outcome. Usage is missing on a call that started → charge the **ceiling**: `(ceil(prompt_bytes / 2) × input + max_tokens × output) / 1e6`, flagged `estimated: true`, and return `JudgeError(detail="usage_unavailable")`. An exception raised after the call started charges the ceiling too. Only refusals *before* the call (unpriced, unverified, budget, MissingExtra) charge nothing. Never charge zero for a started call. The meter keeps every charge (`{judge_id, model, input_tokens, output_tokens, cost_usd, estimated, outcome}`; key corrected by R231), so errored spend reaches `cost.json`. `JudgeError` stays unchanged (H6) |
 | R203 | RT-203 (High) one meter per ensemble | Accept the singleton. `hakf.gates.budget.get_budget_meter()` is created once per process from env/config. `reset_budget_meter()` is for tests only. `build_ensemble(..., meter=None)` uses the singleton. Overshoot bound: calls are serial, so spend ≤ cap + one call's ceiling. `max_tokens` comes from `judges.yaml: max_tokens` (default 1024) |
 | R204 | RT-204 (High) guards only in validate | Accept. At run time `DspyJudge` refuses before the call: `unpriced_model` (no price for the resolved model, env overrides included); `unverified_price` (entry `unverified: true` and `HAKF_ACCEPT_UNVERIFIED_PRICES` ≠ `1`). The cap is parsed strictly: a finite float > 0, else `BudgetConfigError` when the meter is built (the live test fails, never skips). `hakf validate`: unpriced → FAIL; unverified → WARN |
@@ -252,12 +252,13 @@ mirror RT-ids. Slices cite R-ids.
   - `hakf_golden_slice`: `benchmarks/baseline-v0.2.0.json`.
 
 ### 5.3 Execution order
-Slices run in the order 1 → 9, then 10 once R201 is answered, then 11. Dependencies:
+Slices run in the order 1 → 11. Dependencies:
 - 3 depends on 2 (both edit `approve.py`);
 - 6 depends on 5;
 - 8 depends on 5 and 7 (R229: both edit the `Curator(...)` line in `cli.py`);
 - 9 depends on 5, 6, 7 and 8;
-- 11 depends on 9.
+- 10 depends on 4, 7 and 9;
+- 11 depends on 9 and 10.
 
 One slice at a time on the build loop.
 
@@ -328,7 +329,7 @@ One slice at a time on the build loop.
 ### 5.5 Dependencies
 - **No new package** in slices 1-9 and 11. They use `numpy` (core) and the locked `[triage]` and
   `[judge]` extras.
-- Slice 10 is the only place `uv.lock` may change, and only if TJ answers R201 with A.
+- Slice 10 is the only place `uv.lock` may change (TJ, R201 A), and only by adding the `[judge]` provider's packages.
 - No `datasets`, `pyarrow`, `optimum`, GPU `torch` or `nvidia-*`.
 
 ### 5.6 Licence verification
@@ -353,7 +354,7 @@ One slice at a time on the build loop.
 ## 6. Negative Constraints
 - **DO NOT** change a frozen protocol signature or the `JudgeError`/`JudgeVerdict` schemas (H6). A
   needed change is a finding, stated in the slice report.
-- **DO NOT** add any package to `uv.lock` outside slice 10, which runs only under TJ's R201 answer.
+- **DO NOT** add any package to `uv.lock` outside slice 10 (TJ, R201 A).
 - **DO NOT** add `datasets`, `pyarrow`, `optimum`, a GPU `torch` or `nvidia-*`.
 - **DO NOT** download weights or datasets from code or tests. No `hf_hub_download`,
   `snapshot_download` or `load_dataset` in `src/` or `tests/`.
@@ -378,7 +379,7 @@ One slice at a time on the build loop.
 | ID | Risk | Mitigation |
 |---|---|---|
 | R-1 (carried) | Mocks pass where real models fail | The shadow-mode live run (T4) and the route diff. The risk closes when the divergences are triaged (T5) |
-| R-2 | The judge provider is not in the lock | R201 (TJ). With B, R-1 stays open for judges until v0.3.0 |
+| R-2 | The judge provider is not in the lock | Slice 10 (TJ, R201 A). If its stop rule fires, T4 cannot run, and the lead takes it to TJ |
 | R-3 | sentence-transformers kwargs or the dspy usage API differ from the stubs | The live preflight (R208) fails before spend; a mismatch becomes a replan of slice 5 or 7 |
 | R-4 | CPU `-large` is slow on long premises | `max_length` and `batch_size` in config. `-base` drives T4. The runbook gives estimates |
 | R-5 | Real probabilities route the golden fixtures differently | Recorded, not gated. Retuning is v0.5.0 |
@@ -393,14 +394,14 @@ One slice at a time on the build loop.
 ## 8. Success Metrics
 - **Offline suite:** `UV_OFFLINE=1 uv run --frozen pytest -q` exits 0 with ≥ 443 passed. `ruff check`
   and `ruff format --check` are clean. The licence test reports 0 forbidden or unknown. `uv.lock`
-  is unchanged unless R201 = A.
+  changes only in slice 10, by additions.
 - **H6:** `tests/unit/test_protocols_frozen.py` passes at mission close.
 - **Calibration:** on synthetic T=2.0 logits, T\* is recovered within ±0.1 and ECE drops.
 - **F1-F4:** each is covered by a test that fails on `6c63702` and passes after its slice.
 - **Plan Done-when (MP-2), gating the tag:**
   - **T\* fitted:** a TJ-applied T\* for `-base` is in `config/triage.yaml`, with
     `calibrated.model_revision` set, `ece_after ≤ ece_before` and `label_order_suspect: false`.
-  - **Live run recorded (T4, per R201):** shadow mode completed all 12 steps. Every started judge
+  - **Live run recorded (T4; TJ, R201 A):** shadow mode completed all 12 steps. Every started judge
     call was charged, spend ≤ cap, and the secret scan is clean.
   - **Triaged:** each `route_diff.json` row with `diverged: true` has a Change Log line naming
     `claim_hash`, mock→live route and a disposition (`accept-live` | `threshold-v0.5.0` | `bug`).
@@ -419,6 +420,7 @@ One slice at a time on the build loop.
 | OPR.0.2.0.7 | slices/07-judge-metering-budget | Meter every DSPy judge call in tokens and USD from a config price table, charge a strictly parsed process-wide budget for every started call (a ceiling when usage is missing), and refuse unpriced, unverified or over-cap calls before spend. |
 | OPR.0.2.0.8 | slices/08-bench-triage | Add hakf bench triage to time Stage B per claim and commit benchmarks/baseline-v0.2.0.json with packet, Stage A and mock triage numbers, leaving the v0.1.0 baseline byte-identical, and make hakf curate build Stage B from config/triage.yaml as hakf triage does. |
 | OPR.0.2.0.9 | slices/09-live-harness | Build the TJ-run live harness: a shadow-mode golden rerun where mocks drive state and live models are recorded, a route diff, a pre-spend preflight, a guard-on live_offline marker, git-ignored candidate outputs and a secret scan, all tested offline. |
+| OPR.0.2.0.10 | slices/10-judge-provider-lock | Under TJ's one-time network grant, confirm from dspy 3.5.0's source which extra reaches Anthropic, add it to [judge], lock it and admit every new package through the licence allowlist as pending TJ review, or stop with no lock change if any package fails. |
 | OPR.0.2.0.11 | slices/11-docs | Document v0.2.0: restore the README source-authority list from the Canon (tested), add the TJ live-run runbook T0-T5 with sourced estimates and the new verbs, and write the CHANGELOG entry. |
 <!-- END HACF GENERATED: slices -->
 

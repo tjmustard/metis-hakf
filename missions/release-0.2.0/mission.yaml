@@ -37,6 +37,9 @@ composition:
     - ref: slices/09-live-harness/slice.yaml
       order: 90
       active: true
+    - ref: slices/10-judge-provider-lock/slice.yaml
+      order: 95
+      active: true
     - ref: slices/11-docs/slice.yaml
       order: 100
       active: true

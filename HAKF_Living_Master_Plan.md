@@ -200,10 +200,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
   - [ ] **T3:** the live calibration and triage bench.
   - [ ] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
-        real judges see the same inputs and are recorded; step 11 shadows NLI only. It needs an Anthropic
-        provider package in the lock, which `uv.lock` lacks today: TJ decides R201 (row
-        `qitem-20261125140221-1b36ff60258b443f`) whether a v0.2.0 lock-change slice adds it (A), T4 moves
-        to v0.3.0 (B), or TJ changes the lock himself (C).
+        real judges see the same inputs and are recorded; step 11 shadows NLI only. Its Anthropic
+        provider is added to the lock by slice 10 under TJ's one-time network grant (TJ, R201 A,
+        row `qitem-20261125152416-0aafef068fc23309`); T4 stays on the v0.2.0 tag gate.
   - [ ] **T5:** TJ reviews `tests/candidate_outputs/`, applies T\* and the baseline, and triages each
         route divergence in the Change Log.
 - [ ] **Credentials (RT-M06):**
@@ -216,13 +215,12 @@ Each milestone has a "done when". Seed Stage → version mapping:
 - **Done when** (MP-2: each item is a test or a record):
   - **T\* fitted:** a TJ-applied T\* for `-base` is in `config/triage.yaml`, with
     `calibrated.model_revision` set, `ece_after ≤ ece_before` and `label_order_suspect: false`;
-  - **live run recorded** (T4, unless R201 = B moves it to v0.3.0): shadow mode completed all 12 steps,
+  - **live run recorded** (T4; TJ, R201 A): shadow mode completed all 12 steps,
     every started judge call was charged, spend ≤ the cap, and the secret scan is clean;
   - **triaged:** each `route_diff.json` row with `diverged: true` has a Change Log line naming its
     `claim_hash`, the mock→live route and a disposition (`accept-live` | `threshold-v0.5.0` | `bug`);
   - **H6:** `tests/unit/test_protocols_frozen.py` (a snapshot taken at the v0.1.0 tree) passes.
-  - The mission can close on the overnight slices; **the v0.2.0 tag waits for T0-T5** (T0 and T4 per
-    R201).
+  - The mission can close on the overnight slices; **the v0.2.0 tag waits for T0-T5.**
 
 ### v0.3.0 — Live engineering loop: GitHub and Slack (Stage 1)
 - [ ] A GitHub connector: local `git` diff first. An API adapter (issues and PRs) needs a client
@@ -572,3 +570,9 @@ New (2026-11-25):
   prices and the unverified-price override, the $5 cap could never trip. A non-positive price is now
   refused before spend whatever the override says (slice 09). T0 requires TJ to enter real prices,
   and the override only waives the citation. R231 aligns the charge-row key to `cost_usd`.
+- `2026-11-25`: **TJ answered R201: A** (row `qitem-20261125152416-0aafef068fc23309`, relayed by
+  `advisor-lead@kernel`).
+  - Slice 10 (`10-judge-provider-lock`) adds the `[judge]` Anthropic provider under a one-time
+    network grant, preferring `dspy[anthropic]` over litellm.
+  - New packages are marked pending TJ review, and any failing package means no lock change.
+  - T4 stays on the v0.2.0 tag gate.

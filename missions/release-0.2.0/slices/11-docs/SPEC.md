@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
 intent: "Document v0.2.0: restore the README source-authority list from the Canon (tested), add the TJ live-run runbook T0-T5 with sourced estimates and the new verbs, and write the CHANGELOG entry."
-depends_on: [OPR.0.2.0.9]
+depends_on: [OPR.0.2.0.9, OPR.0.2.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -118,4 +118,4 @@ N/A (non-visual slice).
 ## Dependencies
 
 - Slice 9 (the recorded shadow judge call count and the live test names).
-- Slice 10 if R201 makes it a seat slice (the `--extra judge` command).
+- Slice 10 (TJ, R201 A: the `--extra judge` command and any provider-prefix change it records). T4 is on the tag gate.
