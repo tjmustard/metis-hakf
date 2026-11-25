@@ -274,7 +274,7 @@ date = "2026-11-25"
 name = "gidgethub"
 version = "6.0.1"
 spdx = "Apache-2.0 AND MIT"
-evidence = "file:gidgethub-6.0.1-py3-none-any.whl/gidgethub-6.0.1.dist-info/METADATA (License-Expression), licenses/LICENSE"
+evidence = "file:gidgethub-6.0.1-py3-none-any.whl/gidgethub-6.0.1.dist-info/METADATA (License-Expression), licenses/LICENSE (Apache-2.0), licenses/Third-Party-Notices.md (MIT, code from actions/toolkit)"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 

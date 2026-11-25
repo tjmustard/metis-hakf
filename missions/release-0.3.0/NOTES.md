@@ -16,7 +16,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.2) Scanner entropy rule: the run must not start at "=" (key=VALUE), or a hex run reads as base64 and its 3.0 hex floor never applies; the run class excludes a leading "=". anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.3) Transport: bearer is added with Request.add_unredirected_header so urllib never forwards it on a redirect; a plain 403 is not retried (only 429, or 403 with Retry-After or X-RateLimit-Remaining: 0); a Retry-After wait is not capped at 60 s, only the exponential schedule is. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.3) ensure-node --from-spec skips the glob tests/fixtures/connectors/**; set on hakf_connectors with --files (comma-separated, full list plus the glob). src/hakf/connectors/** already owned the new src files. anchors: none
-- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.4) slack-sdk 3.48.0 (MIT), gidgethub 6.0.1 (Apache-2.0 AND MIT), uritemplate 4.2.0 (BSD-3-Clause OR Apache-2.0) locked; gidgethub METADATA lists Third-Party-Notices.md but the wheel ships only LICENSE; httpx2 (not httpx) was already locked. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.4) slack-sdk 3.48.0 (MIT), gidgethub 6.0.1 (Apache-2.0 AND MIT), uritemplate 4.2.0 (BSD-3-Clause OR Apache-2.0) locked; gidgethub wheel ships licenses/LICENSE (Apache-2.0) and licenses/Third-Party-Notices.md (MIT text for code from actions/toolkit), both in RECORD; httpx2 (not httpx) was already locked. anchors: none
 
 ## Lore capture
 
