@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -49,14 +49,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.3
   review:
     reviewed_at: '2026-11-25T07:01:20+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/core/**
   - tests/unit/test_ids_paths.py
@@ -94,9 +94,25 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.2
+    last_slice: OPR.0.1.0.3
   review:
     reviewed_at: '2026-11-25T07:01:20+00:00'
     reviewed_by: audit:OPR.0.1.0.2
     summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
       edges.member_of
+- id: hakf_canon
+  dimension: Module
+  status: dirty
+  files:
+  - src/hakf/instance.py
+  - tests/unit/test_canon.py
+  - tests/unit/test_canon_data.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.3

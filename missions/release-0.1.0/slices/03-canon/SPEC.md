@@ -10,7 +10,7 @@ intent: "Ship the starter Canon as package data with TJ's Q4 B and Q8 A changes 
 depends_on: [OPR.0.1.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_canon
 parent: null
 hacf_touches: ["src/hakf/_data/canon/**", src/hakf/core/templates.py, src/hakf/core/canon.py, src/hakf/instance.py, tests/unit/test_canon.py, tests/unit/test_canon_data.py, spec/compiled/architecture.yml]
@@ -117,14 +117,14 @@ check plus detection, not a sandbox; say so in its docstring.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: re-type the 4 Canon YAML files under `_data/canon/`, with the two edits.
+- [x] Task 1: re-type the 4 Canon YAML files under `_data/canon/`, with the two edits.
   `diff <(python3 -c 'import yaml,sys;print(yaml.safe_load(open(sys.argv[1])))' seed) <(… new)`
   shows only the Q4 B and Q8 A changes for `kinetic_sop` and nothing for the other three.
-- [ ] Task 2: `RATIFICATION.json`.
-- [ ] Task 3: `core/templates.py`.
-- [ ] Task 4: `core/canon.py`.
-- [ ] Task 5: `instance.py` (`init_instance`).
-- [ ] Task 6: tests:
+- [x] Task 2: `RATIFICATION.json`.
+- [x] Task 3: `core/templates.py`.
+- [x] Task 4: `core/canon.py`.
+- [x] Task 5: `instance.py` (`init_instance`).
+- [x] Task 6: tests:
   - `tests/unit/test_canon.py`:
     - closed enums: an unknown `node_family` fails;
     - each template: a complete node passes, and a node missing each required field fails, naming
@@ -138,7 +138,7 @@ check plus detection, not a sandbox; say so in its docstring.
     - `init` twice → `AlreadyInitialised`;
     - the `RATIFICATION.json` hashes match.
   - The data test lives in `tests/unit/test_canon_data.py`.
-- [ ] Task 7: the oracle, then `ensure-node`.
+- [x] Task 7: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

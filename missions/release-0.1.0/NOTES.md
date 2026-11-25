@@ -16,6 +16,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) numpy 2.2.6 and scipy wheels bundle libgfortran (GPL-3.0 with GCC exception) and libquadmath (LGPL-2.1+) per their dist-info LICENSE; allowlist records the package's own BSD-3-Clause. TJ may want a policy view on bundled runtime libs in Linux wheels. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) PyPI legacy license values BSD and PSF are not SPDX ids; the refresher trusts the license field only when every operand is a known policy id, otherwise needs-file. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) ensure-node --from-spec skips glob touches and architecture.yml (owned by hakf_scaffold); the globs were set with --files, and the updater then marked hakf_scaffold dirty too. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) init_instance and ratify_source also require a human actor + confirmer and verify_drift (a record must not bless a drifted Canon); missing template_id is reported as a missing field. anchors: none
 
 ## Lore capture
 
