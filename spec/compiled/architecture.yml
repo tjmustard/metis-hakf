@@ -898,6 +898,9 @@ nodes:
   - examples/**
   - tests/unit/test_example_instance.py
   - benchmarks/**
+  - tests/integration/conftest.py
+  - tests/integration/test_golden_slice.py
+  - tests/integration/test_cli_smoke.py
   description: ''
   inputs: []
   outputs: []

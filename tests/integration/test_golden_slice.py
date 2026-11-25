@@ -148,6 +148,9 @@ def test_step_06_approval_publishes_revision_two_and_resolves_the_flag(golden: W
     assert STATE["etag_before_stage"] == STATE["etag1"]  # unchanged until this approve: one change
     sop = latest(golden, SOP_ID)
     assert sop.version == 2 and NOVEL.rstrip(".") in sop.sections["Context Projection"]
+    # R43: an extension retires its parent with no validity overlap.
+    v1 = latest_version(golden, 1)
+    assert v1.valid_to is not None and v1.valid_to == sop.valid_from
     STATE["etag2"] = etag2
 
 
@@ -209,13 +212,15 @@ def test_step_08_judges_and_parent_check_pass_and_revision_three_is_published(go
     assert len(old_lines) == len(new_lines)
     changed = [(a, b) for a, b in zip(old_lines, new_lines, strict=True) if a != b]
     assert [a for a, _ in changed] == ["valid_to: null"] and changed[0][1].startswith("valid_to: ")
-    assert latest_version(golden, 2).valid_to is not None
+    # R43: the prior version is retired exactly when the new one begins.
+    assert latest_version(golden, 2).valid_to == sop.valid_from
+    assert latest_version(golden, 1).valid_to == latest_version(golden, 2).valid_from
 
     graph = json.loads((golden.store.current().path / "hypergraph.json").read_text())
     (edge,) = [e for e in graph["edges"] if e["relation"] == "supersedes"]
     assert edge["id"] == f"compiled:supersedes:{version_ref(SOP_ID, 3)}"
-    # Deviation: the slice text says ``intra_kinetic``; the compiler gives the dimension of the
-    # replaced sentence, which the synthesizer always files under Context Projection.
+    # R8: the contradicted step sentence sits in the Context Projection, so the scope is
+    # intra_context (the kinetic projection holds only owner_role/decision_authority).
     assert edge["projection_scope"] == "intra_context"
     STATE["supersedes_edge"] = edge
 
@@ -263,11 +268,13 @@ def test_step_10_the_repeat_packet_is_revision_three_and_fully_cited(golden: Wor
     current = [i for i in items if i.node_id == SOP_ID and i.version == 3]
     assert any("3 kcal/mol" in i.text for i in current)
     assert any("human review" in i.text for i in current)
-    assert not any("5 kcal/mol" in i.text for i in current)  # not current; v2 is retired
-    assert all(i.version != 2 for i in items if i.node_id == SOP_ID)
-    # Finding for the auditor: the step-5 extension did not retire SOP@v1 (only a supersede sets
-    # valid_to), so v1, which still says "5 kcal/mol", is also served beside v3.
-    assert {i.version for i in items if i.node_id == SOP_ID} == {1, 3}
+    # R43, whole packet: nothing anywhere serves the superseded "5 kcal/mol" as current.
+    assert not any("5 kcal/mol" in i.text for i in items)
+    assert {i.version for i in items if i.node_id == SOP_ID} == {3}
+    versions: dict[str, set[int]] = {}
+    for i in items:
+        versions.setdefault(i.node_id, set()).add(i.version)
+    assert all(len(v) == 1 for v in versions.values())
 
 
 # -- steps 11 and 12 --------------------------------------------------------------------------

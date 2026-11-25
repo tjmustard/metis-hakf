@@ -132,7 +132,7 @@ build machine, report the timing, and do not cut the count.
   node sentence, else it extends that node).
 - [x] Task 5: `test_example_instance.py` and `test_cli_smoke.py`.
 - [x] Task 6: run the full oracle and `hakf bench packet`, commit the baseline, then `ensure-node`.
-- [ ] Task 7 (R43, re-run after slice 17): correct (7) to `intra_context` if the test does not
+- [x] Task 7 (R43, re-run after slice 17): correct (7) to `intra_context` if the test does not
   already assert it; add the (6) and (7) `valid_to` equalities; rewrite (10) over the whole packet
   and flip the "v1 still served" assertion to v1's absence; change no fixture text unless the
   re-run needs it; re-run the full oracle; re-register the node with the explicit integration
