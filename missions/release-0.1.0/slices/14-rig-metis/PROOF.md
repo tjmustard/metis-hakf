@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/14-qa.md - qa PASS: rig spec/agent validate exit 0 on rig 0.7.21; oracle exit 0 (420 passed); seed leaves all mapped
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
