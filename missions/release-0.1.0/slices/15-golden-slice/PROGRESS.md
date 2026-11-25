@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: audit_failed
+- hacf_status: executed
 - status: active
-- last event: 2026-11-25T09:50:56+00:00 audit_failed
+- last event: 2026-11-25T10:03:57+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,5 @@
 - 2026-11-25T09:41:18+00:00 executing - escape_tracking: v1 Start 0d8b45f resumed after usage limit
 - 2026-11-25T09:48:30+00:00 executed
 - 2026-11-25T09:50:56+00:00 audit_failed
+- 2026-11-25T10:03:57+00:00 executing - escape_tracking: v1; slice 15 re-run after slice 17 (R43)
+- 2026-11-25T10:03:57+00:00 executed

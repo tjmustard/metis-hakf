@@ -27,7 +27,7 @@
 | OPR.0.1.0.12 | 12-context-packets | audited | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7 | 2026-11-25T08:28:09+00:00 audited |
 | OPR.0.1.0.13 | 13-tool-surface-cli | audited | OPR.0.1.0.10, OPR.0.1.0.11, OPR.0.1.0.12 | 2026-11-25T08:44:36+00:00 audited |
 | OPR.0.1.0.14 | 14-rig-metis | audited | OPR.0.1.0.3, OPR.0.1.0.13 | 2026-11-25T08:49:38+00:00 audited |
-| OPR.0.1.0.15 | 15-golden-slice | audit_failed | OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16, OPR.0.1.0.17 | 2026-11-25T09:50:56+00:00 audit_failed |
+| OPR.0.1.0.15 | 15-golden-slice | executed | OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16, OPR.0.1.0.17 | 2026-11-25T10:03:57+00:00 executed |
 | OPR.0.1.0.16 | 16-triage-novel-ref | audited | OPR.0.1.0.7, OPR.0.1.0.10 | 2026-11-25T08:09:14+00:00 audited |
 | OPR.0.1.0.17 | 17-extend-retires-parent | audited | OPR.0.1.0.10, OPR.0.1.0.12, OPR.0.1.0.16 | 2026-11-25T10:02:21+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
