@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/13-qa.md - qa PASS: mcp extra: test_mcp_stdio 2 passed (MCPServer, 7 tools); offline oracle 413 passed/3 skipped, ruff clean
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
