@@ -1,0 +1,391 @@
+"""The ``hakf`` CLI through typer's CliRunner: human verbs, validate, status, bench."""
+
+import json
+from datetime import datetime, timezone
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+import hakf.cli as cli
+from hakf.confirm import NotInteractive, TTYConfirmer
+from hakf.queue.flags import read_flags, reset_rate_limiter
+from hakf.queue.resolutions import read_resolved_ids
+from tests.contract.store_contract import make_node, publish
+from tests.unit.test_bootstrap import ensemble, make_instance
+from tests.unit.test_git_store import open_store
+
+runner = CliRunner()
+NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_limiter():
+    reset_rate_limiter()
+
+
+@pytest.fixture
+def root(tmp_path):
+    open_store(tmp_path)
+    return tmp_path
+
+
+def hakf(*args, **kw):
+    return runner.invoke(cli.app, [str(a) for a in args], **kw)
+
+
+def say_yes(monkeypatch):
+    """Stand in for a person at a terminal who types ``yes``."""
+    seen: list[str] = []
+
+    def factory(detail=""):
+        def confirm(summary):
+            seen.append(summary + "\n" + detail)
+            return True
+
+        return confirm
+
+    monkeypatch.setattr(cli, "TTYConfirmer", factory)
+    return seen
+
+
+def staged_seed(tmp_path):
+    from hakf.curate.bootstrap import bootstrap
+
+    inst, store, clock = make_instance(tmp_path)
+    report = bootstrap(inst, store=store, ensemble=ensemble(), clock=clock)
+    assert report.bundle_id
+    return inst, store, report.bundle_id
+
+
+# -- the confirmer ----------------------------------------------------------------------------
+
+
+class Tty:
+    def __init__(self, tty):
+        self.tty = tty
+
+    def isatty(self):
+        return self.tty
+
+
+def test_confirmer_refuses_without_a_terminal_and_never_asks():
+    asked = []
+    confirmer = TTYConfirmer(stdin=Tty(False), ask=lambda p: asked.append(p) or "yes")
+    with pytest.raises(NotInteractive, match="requires an interactive terminal"):
+        confirmer("approve it")
+    assert asked == []
+
+
+@pytest.mark.parametrize(
+    "answer,ok", [("yes", True), (" yes ", True), ("y", False), ("YES", False), ("", False)]
+)
+def test_confirmer_needs_the_word_yes(answer, ok, capsys):
+    prompts = []
+    confirmer = TTYConfirmer(
+        "DETAIL LINE", stdin=Tty(True), ask=lambda p: prompts.append(p) or answer
+    )
+    assert confirmer("do the thing") is ok
+    assert prompts == ['Type "yes" to confirm: ']
+    err = capsys.readouterr().err
+    assert "do the thing" in err and "DETAIL LINE" in err
+
+
+def test_no_environment_variable_bypasses_the_confirmer(monkeypatch):
+    for name in ("HAKF_YES", "HAKF_ASSUME_YES", "HAKF_NONINTERACTIVE", "CI", "YES"):
+        monkeypatch.setenv(name, "1")
+    with pytest.raises(NotInteractive):
+        TTYConfirmer(stdin=Tty(False))("x")
+
+
+def test_no_human_verb_has_a_bypass_flag():
+    for command in (cli.approve, cli.ratify, cli.init, cli.flag_dismiss):
+        import inspect
+
+        names = " ".join(inspect.signature(command).parameters)
+        assert "yes" not in names and "force" not in names and "confirm" not in names
+
+
+# -- human verbs ------------------------------------------------------------------------------
+
+
+def test_approve_without_a_tty_exits_nonzero_and_promotes_nothing(tmp_path):
+    inst, store, bundle = staged_seed(tmp_path)
+    result = hakf("approve", bundle, "--root", inst)
+    assert result.exit_code != 0
+    assert "requires an interactive terminal" in result.output
+    assert store.current().revision == 0
+    assert bundle in store.list_bundles()
+
+
+def test_approve_with_a_person_promotes_and_shows_the_bundle_detail(tmp_path, monkeypatch):
+    inst, store, bundle = staged_seed(tmp_path)
+    seen = say_yes(monkeypatch)
+    result = hakf("approve", bundle, "--root", inst)
+    assert result.exit_code == 0, result.output
+    assert store.current().revision == 1
+    assert bundle in seen[0] and "route: human" in seen[0]
+
+
+def test_the_approve_prompt_lists_escalations_and_demotion_events(tmp_path):
+    staging = tmp_path / "graph" / ".staging" / "b1"
+    staging.mkdir(parents=True)
+    manifest = {
+        "route": "human",
+        "nodes": ["node:a:b@v1"],
+        "verdicts": {
+            "escalations": [
+                {
+                    "ref": "node:a:c@v1",
+                    "template_id": "tpl:x",
+                    "reason": "judge_escalate",
+                    "detail": "d",
+                }
+            ],
+            "events": [
+                {
+                    "trigger": "reject",
+                    "template_id": "tpl:x",
+                    "ref": "node:a:c@v1",
+                    "reason": "judge_reject",
+                }
+            ],
+        },
+    }
+    (staging / "bundle.json").write_text(json.dumps(manifest))
+    detail = cli._bundle_detail(tmp_path, "b1")
+    assert "ESCALATION node:a:c@v1 [tpl:x] judge_escalate: d" in detail
+    assert "DEMOTION EVENT reject on node:a:c@v1 [tpl:x]: judge_reject" in detail
+    assert cli._bundle_detail(tmp_path, "../escape") == ""
+
+
+def test_init_without_a_tty_creates_nothing(tmp_path):
+    target = tmp_path / "inst"
+    result = hakf("init", target)
+    assert result.exit_code != 0 and "requires an interactive terminal" in result.output
+    assert not target.exists()
+
+
+def test_init_with_a_person_creates_an_instance_that_validates(tmp_path, monkeypatch):
+    target = tmp_path / "inst"
+    say_yes(monkeypatch)
+    assert hakf("init", target).exit_code == 0
+    assert hakf("validate", "--root", target).exit_code == 0
+    assert hakf("status", "--root", target).exit_code == 0
+
+
+def test_ratify_needs_a_person_and_records_a_source(root, tmp_path, monkeypatch):
+    src = tmp_path / "decision.md"
+    src.write_text("We decided.")
+    args = ("ratify", src, "--kind", "source", "--reason", "reviewed", "--root", root)
+    assert hakf(*args).exit_code != 0
+    say_yes(monkeypatch)
+    assert hakf(*args).exit_code == 0
+    last = [json.loads(x) for x in (root / "ratifications.jsonl").read_text().splitlines()][-1]
+    assert last["kind"] == "source" and last["reason"] == "reviewed"
+    assert last["actor"].startswith("human:")
+
+
+def test_ratify_canon_blesses_an_edited_canon_file_and_clears_drift(root, monkeypatch):
+    target = root / "canon" / "constitution.yaml"
+    target.write_text(target.read_text() + "\n# reviewed edit\n")
+    assert hakf("validate", "--root", root).exit_code == 1
+    say_yes(monkeypatch)
+    result = hakf("ratify", target, "--kind", "canon", "--reason", "edit", "--root", root)
+    assert result.exit_code == 0, result.output
+    assert hakf("validate", "--root", root).exit_code == 0
+
+
+def test_ratify_canon_refuses_a_path_outside_the_canon(root, tmp_path, monkeypatch):
+    say_yes(monkeypatch)
+    outside = tmp_path / "elsewhere.yaml"
+    outside.write_text("a: 1")
+    result = hakf("ratify", outside, "--kind", "canon", "--reason", "x", "--root", root)
+    assert result.exit_code == 2
+
+
+def test_ratify_rejects_an_unknown_kind(root, tmp_path):
+    f = tmp_path / "f.md"
+    f.write_text("x")
+    assert hakf("ratify", f, "--kind", "other", "--reason", "x", "--root", root).exit_code == 2
+
+
+def test_flag_then_dismiss(root, monkeypatch):
+    made = hakf("flag", "--intent", "missing step", "--scopes", "public", "--root", root)
+    assert made.exit_code == 0, made.output
+    flag_id = made.output.strip()
+    assert [f["flag_id"] for f in read_flags(root)] == [flag_id]
+
+    assert hakf("flag", "dismiss", flag_id, "--root", root).exit_code != 0
+    assert read_resolved_ids(root) == set()
+    say_yes(monkeypatch)
+    assert hakf("flag", "dismiss", flag_id, "--root", root).exit_code == 0
+    assert read_resolved_ids(root) == {flag_id}
+    assert hakf("flag", "dismiss", flag_id, "--root", root).exit_code == 1  # already resolved
+    assert hakf("flag", "dismiss", "flag:nope", "--root", root).exit_code == 1
+
+
+def test_flag_needs_scopes_and_an_intent(root):
+    assert hakf("flag", "--intent", "x", "--root", root).exit_code != 0
+    assert hakf("flag", "--scopes", "public", "--root", root).exit_code == 2
+
+
+# -- validate ---------------------------------------------------------------------------------
+
+
+def test_validate_passes_a_good_instance(root):
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 0, result.output
+    assert "FAIL" not in result.output and result.output.strip().endswith("valid")
+
+
+def test_validate_catches_a_duplicate_judge_id(root):
+    path = root / "config" / "judges.yaml"
+    data = yaml.safe_load(path.read_text())
+    data["judges"][1]["id"] = data["judges"][0]["id"]
+    path.write_text(yaml.safe_dump(data))
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL config/judges.yaml" in result.output
+
+
+def test_validate_catches_canon_drift(root):
+    target = root / "canon" / "constitution.yaml"
+    target.write_text(target.read_text() + "\n# tampered\n")
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL canon drift" in result.output
+
+
+def test_validate_catches_a_bad_connectors_and_store_config(root):
+    (root / "config" / "connectors.yaml").write_text("roots: [{path: x}]\n")
+    (root / "config" / "store.yaml").write_text("retain_snapshots: 1\n")
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL config/connectors.yaml" in result.output
+    assert "FAIL config/store.yaml" in result.output
+
+
+def test_validate_catches_a_snapshot_file_that_no_longer_matches_its_manifest(root):
+    publish(open_store(root), [make_node()])
+    assert hakf("validate", "--root", root).exit_code == 0
+    node_file = next((root / "graph" / ".snapshots" / "1" / "nodes").glob("*.md"))
+    node_file.write_text(node_file.read_text() + "\ntampered\n")
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL snapshot manifest hashes" in result.output and "1/nodes/" in result.output
+
+
+# -- status, compile, bench -------------------------------------------------------------------
+
+
+def test_status_shows_revision_etag_and_per_template_trust(root):
+    store = open_store(root)
+    publish(store, [make_node()])
+    result = hakf("status", "--root", root)
+    assert result.exit_code == 0
+    lines = result.output.splitlines()
+    assert lines[0] == "revision: 1"
+    assert lines[1] == f"etag: {store.current().etag}"
+    assert "template tpl:kinetic_sop:v1: HITL passes=0 runs=0" in lines
+    assert any(line.startswith("template tpl:domain_concept") for line in lines)
+
+
+def test_root_can_come_from_the_environment(root):
+    result = runner.invoke(cli.app, ["status"], env={"HAKF_ROOT": str(root)})
+    assert result.exit_code == 0 and "revision: 0" in result.output
+
+
+def test_a_missing_instance_is_an_error_not_a_traceback(tmp_path):
+    result = hakf("status", "--root", tmp_path / "nowhere")
+    assert result.exit_code != 0
+
+
+def test_compile_writes_the_snapshot_graph(root):
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "elsewhere" / "g.json"
+    assert hakf("compile", "--root", root, "--out", out).exit_code == 0
+    assert out.read_bytes() == (store.current().path / "hypergraph.json").read_bytes()
+    assert hakf("compile", "--root", root).exit_code == 0
+    assert (root / "graph" / ".compiled" / "hypergraph.json").read_bytes() == out.read_bytes()
+
+
+def test_bench_packet_writes_the_baseline_with_percentile_keys(tmp_path):
+    inst, store, clock = make_instance(tmp_path)
+    publish(store, [make_node()])
+    result = hakf("bench", "packet", "--root", inst, "--iterations", "3")
+    assert result.exit_code == 0, result.output
+    record = json.loads((inst / "benchmarks" / "baseline-v0.1.0.json").read_text())
+    assert set(record) == {
+        "hakf_version",
+        "python",
+        "platform",
+        "iterations",
+        "packet_ms",
+        "stage_a_chunk_ms",
+        "revision",
+    }
+    assert record["iterations"] == 3 and record["revision"] == 1
+    for key in ("packet_ms", "stage_a_chunk_ms"):
+        assert set(record[key]) == {"p50", "p95"}
+        assert record[key]["p50"] is not None and record[key]["p95"] >= record[key]["p50"]
+    assert not (inst / "queue" / "flags" / "flags.jsonl").exists()  # the bench touched no flags
+
+
+def test_bench_with_no_sources_reports_null_stage_a(root):
+    assert hakf("bench", "packet", "--root", root, "--iterations", "2").exit_code == 0
+    record = json.loads((root / "benchmarks" / "baseline-v0.1.0.json").read_text())
+    assert record["stage_a_chunk_ms"] == {"p50": None, "p95": None}
+    assert hakf("bench", "packet", "--root", root, "--iterations", "0").exit_code == 2
+
+
+# -- the pipeline commands --------------------------------------------------------------------
+
+
+def test_triage_and_curate_run_offline_with_the_mock_scorer(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    triaged = hakf("triage", "--root", inst, "--scorer", "mock")
+    assert triaged.exit_code == 0, triaged.output
+    assert "NOVEL_EXTENSION" in triaged.output and store.list_bundles() == []
+    curated = hakf("curate", "--root", inst, "--scorer", "mock")
+    assert curated.exit_code == 0, curated.output
+    assert "bundle:" in curated.output
+    bundle = store.list_bundles()[0]
+    shown = hakf("judge", bundle, "--root", inst)
+    assert shown.exit_code == 0 and "CONFIDENT_ACCEPT" in shown.output
+
+
+def test_curate_accepts_resolves_and_rejects_an_unknown_flag(tmp_path):
+    inst, _, _ = make_instance(tmp_path)
+    result = hakf("curate", "--root", inst, "--scorer", "mock", "--resolves", "flag:missing")
+    assert result.exit_code == 1 and "UnknownFlag" in result.output
+
+
+def test_bootstrap_command_stages_a_seed_bundle(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    result = hakf("bootstrap", "--root", inst, "--cap", "3")
+    assert result.exit_code == 0, result.output
+    assert len(store.list_bundles()) == 1
+
+
+def test_judge_of_an_unknown_bundle_is_an_error(root):
+    assert hakf("judge", "nope", "--root", root).exit_code == 1
+    assert hakf("judge", "../../etc", "--root", root).exit_code == 1
+
+
+def test_serve_without_the_mcp_extra_names_the_extra(root, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", None)
+    result = hakf("serve", "--root", root, "--scopes", "public")
+    assert result.exit_code == 1 and "hakf[mcp]" in result.output
+
+
+def test_serve_requires_scopes(root):
+    result = hakf("serve", "--root", root)
+    assert result.exit_code == 1 and "scopes are required" in result.output
+
+
+def test_version_still_prints():
+    assert hakf("version").exit_code == 0

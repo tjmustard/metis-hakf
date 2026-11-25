@@ -1,5 +1,6 @@
 """Injectable clock (R27). The only module allowed to read the wall clock."""
 
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Protocol, runtime_checkable
 
@@ -41,3 +42,8 @@ class FixedClock:
         value = self._current
         self._current = value + self._step
         return value
+
+
+def perf_counter() -> float:
+    """Return a monotonic high-resolution timer reading in seconds, for benchmarks (R36)."""
+    return time.perf_counter()
