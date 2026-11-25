@@ -540,6 +540,8 @@ name = "numpy"
 version = "2.2.6"
 spdx = "BSD-3-Clause"
 evidence = "file:numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/numpy-2.2.6.dist-info/LICENSE.txt"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)", "libquadmath (LGPL-2.1-or-later)"]
+bundled_runtime_evidence = "file:numpy-2.2.6.dist-info/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
@@ -548,6 +550,8 @@ name = "numpy"
 version = "2.4.6"
 spdx = "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
 evidence = "pypi:license_expression"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)", "libquadmath (LGPL-2.1-or-later)"]
+bundled_runtime_evidence = "file:numpy-2.4.6.dist-info/licenses/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
@@ -556,6 +560,8 @@ name = "numpy"
 version = "2.5.5"
 spdx = "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
 evidence = "pypi:license_expression"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)"]
+bundled_runtime_evidence = "file:numpy-2.5.5.dist-info/licenses/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
@@ -860,6 +866,8 @@ name = "scipy"
 version = "1.15.3"
 spdx = "BSD-3-Clause"
 evidence = "file:scipy-1.15.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/scipy-1.15.3.dist-info/LICENSE.txt"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)", "libquadmath (LGPL-2.1-or-later)"]
+bundled_runtime_evidence = "file:scipy-1.15.3.dist-info/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
@@ -868,6 +876,8 @@ name = "scipy"
 version = "1.17.1"
 spdx = "BSD-3-Clause"
 evidence = "file:scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl/scipy-1.17.1.dist-info/LICENSE.txt"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)", "libquadmath (LGPL-2.1-or-later)"]
+bundled_runtime_evidence = "file:scipy-1.17.1.dist-info/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
@@ -876,6 +886,8 @@ name = "scipy"
 version = "1.18.1"
 spdx = "BSD-3-Clause"
 evidence = "file:scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl/scipy-1.18.1.dist-info/LICENSE.txt"
+bundled_runtime = ["libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)", "libquadmath (LGPL-2.1-or-later)"]
+bundled_runtime_evidence = "file:scipy-1.18.1.dist-info/LICENSE.txt"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 

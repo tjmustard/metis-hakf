@@ -121,3 +121,73 @@ def test_igraph_only_in_the_hnx_export():
             if "==" in line
         }
         assert ("igraph" in names) == (extra == "hnx"), f"igraph presence wrong for --extra {extra}"
+
+
+ACCEPTED_BUNDLED_RUNTIME = {
+    "libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)",
+    "libquadmath (LGPL-2.1-or-later)",
+}
+_GF = "libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1)"
+_QM = "libquadmath (LGPL-2.1-or-later)"
+# What each locked manylinux x86_64 wheel's own dist-info licence file declares (TJ Q4 A, R213).
+# A declared-notice pin, not a .so listing; macOS wheels (libgcc_s) are a recorded limit.
+EXPECTED_BUNDLED_RUNTIME = {
+    ("numpy", "2.2.6"): [_GF, _QM],
+    ("numpy", "2.4.6"): [_GF, _QM],
+    ("numpy", "2.5.5"): [_GF],
+    ("scipy", "1.15.3"): [_GF, _QM],
+    ("scipy", "1.17.1"): [_GF, _QM],
+    ("scipy", "1.18.1"): [_GF, _QM],
+}
+
+
+def _check_bundled_runtime(entries, expected):
+    """Return the list of problems; empty means the bundled-runtime notes are pinned."""
+    problems = []
+    found = {}
+    for e in entries:
+        key = _entry_key(e)
+        label = f"{key[0]}=={key[1]}"
+        has = "bundled_runtime" in e
+        pending = e.get("bundled_runtime_pending") is True
+        if key[0] not in {"numpy", "scipy"}:
+            if has or "bundled_runtime_evidence" in e or "bundled_runtime_pending" in e:
+                problems.append(f"{label}: only numpy/scipy may carry bundled_runtime fields")
+            continue
+        if has == pending:
+            problems.append(f"{label}: needs exactly one of bundled_runtime / pending")
+        if has:
+            if not e.get("bundled_runtime_evidence", "").startswith("file:"):
+                problems.append(f"{label}: bundled_runtime needs file: evidence")
+            if not set(e["bundled_runtime"]) <= ACCEPTED_BUNDLED_RUNTIME:
+                problems.append(f"{label}: unaccepted bundled runtime {e['bundled_runtime']}")
+            if e["bundled_runtime"] != sorted(e["bundled_runtime"]):
+                problems.append(f"{label}: bundled_runtime not sorted")
+            found[key] = list(e["bundled_runtime"])
+        else:
+            found[key] = "pending"
+    if found != expected:
+        problems.append(f"entries differ from the pinned table: {found} != {expected}")
+    return problems
+
+
+def test_bundled_runtime_notes_are_pinned():
+    locked = {k for k in _locked() if k[0] in {"numpy", "scipy"}}
+    assert locked == set(EXPECTED_BUNDLED_RUNTIME), (
+        "locked numpy/scipy differ from the pinned table"
+    )
+    assert not _check_bundled_runtime(ENTRIES, EXPECTED_BUNDLED_RUNTIME)
+
+
+def test_bundled_runtime_check_fails_closed():
+    wrong = dict(EXPECTED_BUNDLED_RUNTIME)
+    wrong[("numpy", "2.5.5")] = [_GF, _QM]  # the tempting wrong answer
+    assert _check_bundled_runtime(ENTRIES, wrong)
+    assert _check_bundled_runtime(
+        ENTRIES + [{"name": "x", "version": "1", "bundled_runtime": []}], EXPECTED_BUNDLED_RUNTIME
+    )
+    unaccepted = [dict(e) for e in ENTRIES]
+    next(e for e in unaccepted if e["name"] == "numpy")["bundled_runtime"] = [
+        "libfoo (GPL-3.0-only)"
+    ]
+    assert _check_bundled_runtime(unaccepted, EXPECTED_BUNDLED_RUNTIME)

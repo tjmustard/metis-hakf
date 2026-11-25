@@ -10,7 +10,7 @@ intent: "Record the GPL/LGPL-family runtime libraries each locked numpy/scipy wh
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [licenses/allowlist.toml, tests/unit/test_licences.py, spec/compiled/architecture.yml]
@@ -77,12 +77,12 @@ they are marked pending, as R213 says. Never download them.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: verify each locked version's licence file offline. Record the path and the matched
+- [x] Task 1: verify each locked version's licence file offline. Record the path and the matched
   lines (`grep -n -iE 'libgfortran|libquadmath'`) in the slice report.
-- [ ] Task 2: edit the six allowlist entries.
-- [ ] Task 3: add the constants and the test. Run it against a deliberately wrong copy of the table
+- [x] Task 2: edit the six allowlist entries.
+- [x] Task 3: add the constants and the test. Run it against a deliberately wrong copy of the table
   (in memory) to show that it fails.
-- [ ] Task 4: the oracle.
+- [x] Task 4: the oracle.
 
 ## 4. The Negative Space (Constraints)
 

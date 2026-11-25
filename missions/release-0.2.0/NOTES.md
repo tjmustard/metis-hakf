@@ -16,6 +16,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.2) BLOCKING_KINDS removed; resolutions.blocks() is the single kind-free predicate shared by unresolved_flags and approve._attributed_resolving. min_provenance_refs validator is mode=before and strict (bool/str/float rejected); load now names the template file in CanonLoadError. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) BundleManifest is extra=forbid, so carry_key rides in the carried bundle manifest verdicts dict, not as a top-level field. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) FINDING: bootstrap pairs every escalation with an R4 event and discard refuses events, so a real empty seed (all passages rejected) cannot be discarded; the EmptySeed message advice fails. Recovery test strips events by hand. Needs a lead/resolve decision. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.4) scipy 1.15.3/1.17.1 were not in the uv archive cache but their wheels sat in an earlier session scratchpad (dl/); read locally with zipfile, no network. numpy 2.5.5 LICENSE names libgfortran only; no libquadmath. anchors: none
 
 ## Lore capture
 

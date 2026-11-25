@@ -21,6 +21,7 @@ nodes:
   - licenses/**
   - scripts/licence_refresh.py
   - spec/compiled/architecture.yml
+  - licenses/allowlist.toml
   description: >-
     Package scaffold for hakf 0.1.0: uv-managed hatchling src layout (MIT, Python
     >=3.10) with core deps and the triage/judge/connectors/mcp/hnx extras (CPU-only
@@ -46,7 +47,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:18:31+00:00'
     reviewed_by: audit:OPR.0.2.0.1
@@ -103,7 +104,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:18:31+00:00'
     reviewed_by: audit:OPR.0.2.0.1
@@ -164,7 +165,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -220,7 +221,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -285,7 +286,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -362,7 +363,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -428,7 +429,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:18:31+00:00'
     reviewed_by: audit:OPR.0.2.0.1
@@ -497,7 +498,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -556,14 +557,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -632,14 +633,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -709,7 +710,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -769,14 +770,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -851,7 +852,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -895,7 +896,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.14
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
@@ -942,7 +943,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.3
+    last_slice: OPR.0.2.0.4
   review:
     reviewed_at: '2026-11-25T14:24:16+00:00'
     reviewed_by: audit:OPR.0.2.0.2
