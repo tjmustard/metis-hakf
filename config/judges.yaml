@@ -1,0 +1,13 @@
+# T0: backend dspy so `hakf validate` checks config/prices.yaml (README "Live run", T0).
+# The panel is the shipped default; model null falls back to the persona default.
+backend: dspy
+judges:
+- id: judge:schema-auditor
+  persona: SchemaProvenanceAuditor
+  model: null
+- id: judge:contradiction-critic
+  persona: ContradictionCritic
+  model: null
+- id: judge:kinetic-reviewer
+  persona: KineticCompletenessReviewer
+  model: null
