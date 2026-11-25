@@ -17,7 +17,7 @@
 | OPR.0.3.0.2 | 02-secret-scanner | audited | OPR.0.3.0.1 | 2026-11-25T17:07:25+00:00 audited |
 | OPR.0.3.0.3 | 03-connector-transport | audited | OPR.0.3.0.2 | 2026-11-25T17:21:12+00:00 audited |
 | OPR.0.3.0.4 | 04-connector-deps-lock | audited |  | 2026-11-25T17:29:37+00:00 audited |
-| OPR.0.3.0.5 | 05-github-connector | executed | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4 | 2026-11-25T17:41:33+00:00 executed |
+| OPR.0.3.0.5 | 05-github-connector | executed | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4 | 2026-11-25T17:47:26+00:00 executed |
 | OPR.0.3.0.6 | 06-slack-connector | compiled | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4, OPR.0.3.0.5 | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.7 | 07-transcript-srt | compiled |  | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.8 | 08-ingest-surface | compiled | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7 | 2026-11-25T16:40:46+00:00 compiled |

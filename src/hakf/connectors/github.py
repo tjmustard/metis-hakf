@@ -61,7 +61,36 @@ def _child_env() -> dict[str, str]:
     env = {name: os.environ[name] for name in _ENV_ALLOWLIST if name in os.environ}
     env["GIT_TERMINAL_PROMPT"] = "0"
     env["GIT_CONFIG_NOSYSTEM"] = "1"
+    # Ignore the user's ~/.gitconfig and XDG config too: HOME is allowlisted, so a hostile one would
+    # otherwise reach every key neutralised below.
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
     return env
+
+
+#: Config keys that can make a read-only ``git`` command spawn a program, each forced to a
+#: non-executing value for every call (US-327). Repository config cannot override a ``-c`` flag.
+#: ``log.showSignature`` makes ``log``/``show`` run ``gpg.program`` (or ``gpg.ssh.program`` /
+#: ``gpg.x509.program`` by ``gpg.format``); the program keys are pinned to ``false`` as a second
+#: layer. ``core.fsmonitor`` and ``core.hooksPath`` cover the fsmonitor hook and hooks;
+#: ``core.pager``/``pager.*`` cover a pager (also ``--no-pager``); ``core.editor`` and
+#: ``core.askPass`` cover an editor and a password prompt; ``diff.external`` and textconv are
+#: covered by ``--no-ext-diff`` and ``--no-textconv``; ``core.sshCommand``, ``core.gitProxy`` and
+#: ``credential.helper`` only act on a network operation, which this connector never runs.
+_NEUTRAL_CONFIG = (
+    "core.fsmonitor=false",
+    "core.hooksPath=/dev/null",
+    "core.quotepath=false",
+    "log.showSignature=false",
+    "gpg.program=false",
+    "gpg.ssh.program=false",
+    "gpg.x509.program=false",
+    "gpg.openpgp.program=false",
+    "core.pager=cat",
+    "core.editor=false",
+    "core.askPass=false",
+    "core.sshCommand=false",
+    "credential.helper=",
+)
 
 
 class GithubGitConnector(SourceConnector):
@@ -109,13 +138,9 @@ class GithubGitConnector(SourceConnector):
     def _git(self, repo: GithubRepoConfig, args: list[str]) -> subprocess.CompletedProcess[bytes]:
         argv = [
             "git",
+            "--no-pager",
             "--literal-pathspecs",
-            "-c",
-            "core.fsmonitor=false",
-            "-c",
-            "core.hooksPath=/dev/null",
-            "-c",
-            "core.quotepath=false",
+            *(part for pair in _NEUTRAL_CONFIG for part in ("-c", pair)),
             "-C",
             str(repo.path),
             *args,
@@ -189,6 +214,7 @@ class GithubGitConnector(SourceConnector):
             repo,
             [
                 "log",
+                "--no-show-signature",
                 "--no-ext-diff",
                 "--no-textconv",
                 "--name-only",
@@ -207,7 +233,16 @@ class GithubGitConnector(SourceConnector):
     def _diff(self, repo: GithubRepoConfig, sha: str, name: str) -> str:
         return self._out(
             repo,
-            ["show", "--no-ext-diff", "--no-textconv", "--format=", sha, "--", name],
+            [
+                "show",
+                "--no-show-signature",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--format=",
+                sha,
+                "--",
+                name,
+            ],
         )
 
     # -- envelopes -------------------------------------------------------------------------------

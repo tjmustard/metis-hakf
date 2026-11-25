@@ -25,7 +25,14 @@ from hakf.queue.flags import read_flags
 
 T0 = datetime(2026, 11, 25, 12, 0, 0, tzinfo=timezone.utc)
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "connectors" / "github"
-_GIT_ENV_KEYS = {"PATH", "HOME", "LANG", "GIT_TERMINAL_PROMPT", "GIT_CONFIG_NOSYSTEM"}
+_GIT_ENV_KEYS = {
+    "PATH",
+    "HOME",
+    "LANG",
+    "GIT_TERMINAL_PROMPT",
+    "GIT_CONFIG_NOSYSTEM",
+    "GIT_CONFIG_GLOBAL",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -289,6 +296,69 @@ def test_a_hostile_repository_config_cannot_run_a_program(tmp_path):
     _, conn, stage = _setup(tmp_path, repo, include=["**/*.md"])
     stage.ingest(conn)
     assert not marker.exists()
+
+
+def _sign_fake(repo: Path) -> None:
+    """Rewrite HEAD so it carries a fake ``gpgsig`` header (never a real signature)."""
+    raw = _run_git(repo, "cat-file", "commit", "HEAD")
+    head, _, msg = raw.partition("\n\n")
+    fake = "gpgsig -----BEGIN PGP SIGNATURE-----\n \n ZmFrZQ==\n -----END PGP SIGNATURE-----"
+    path = repo.parent / "signed.commit"
+    path.write_text(f"{head}\n{fake}\n\n{msg}")
+    sha = _run_git(repo, "hash-object", "-t", "commit", "-w", str(path)).strip()
+    _run_git(repo, "update-ref", "refs/heads/main", sha)
+
+
+_GPG_KEYS = ("gpg.program", "gpg.ssh.program", "gpg.x509.program", "gpg.openpgp.program")
+
+
+@pytest.mark.parametrize("where", ["repo", "home"])
+@pytest.mark.parametrize("fmt", ["openpgp", "ssh", "x509"])
+def test_a_signed_commit_with_a_hostile_gpg_program_runs_nothing(tmp_path, monkeypatch, where, fmt):
+    repo = _repo(tmp_path)
+    marker = tmp_path / "ran"
+    script = tmp_path / "evil.sh"
+    script.write_text(f"#!/bin/sh\ntouch {marker}\nexit 0\n")
+    os.chmod(script, 0o755)
+    _commit(repo, "signed one", files={"docs/a.md": "a\n"})
+    _sign_fake(repo)
+    lines = [
+        "[log]",
+        "\tshowSignature = true",
+        "[gpg]",
+        f"\tformat = {fmt}",
+        f"\tprogram = {script}",
+    ]
+    lines += ['[gpg "ssh"]', f"\tprogram = {script}", '[gpg "x509"]', f"\tprogram = {script}"]
+    text = "\n".join(lines) + "\n"
+    if where == "repo":
+        with (repo / ".git" / "config").open("a") as fh:
+            fh.write(text)
+    else:
+        home = tmp_path / "home"
+        home.mkdir()
+        (home / ".gitconfig").write_text(text)
+        monkeypatch.setenv("HOME", str(home))
+    _, conn, stage = _setup(tmp_path, repo, include=["**/*.md"])
+    items = stage.ingest(conn)
+    assert not marker.exists()
+    assert len(items) == 1
+
+
+def test_every_git_call_disables_signature_display_and_pins_the_programs(tmp_path, monkeypatch):
+    repo = _repo(tmp_path)
+    _commit(repo, "x", files={"docs/a.md": "a\n"})
+    calls = _spy_runs(monkeypatch)
+    _, conn, stage = _setup(tmp_path, repo, include=["docs/**"])
+    stage.ingest(conn)
+    assert calls
+    for call in calls:
+        argv = call["argv"]
+        assert "--no-pager" in argv and "log.showSignature=false" in argv
+        assert call["env"]["GIT_CONFIG_GLOBAL"] == "/dev/null"
+        assert all(f"{key}=false" in argv for key in _GPG_KEYS)
+        if "log" in argv or "show" in argv:
+            assert "--no-show-signature" in argv
 
 
 # --- no match ever leaves the parse step --------------------------------------------------------
