@@ -10,7 +10,7 @@ intent: "Implement ContextCompiler: typed, cited, token-budgeted context packets
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_context_compiler
 parent: null
 hacf_touches: [src/hakf/core/context.py, tests/unit/test_context_packets.py, spec/compiled/architecture.yml]

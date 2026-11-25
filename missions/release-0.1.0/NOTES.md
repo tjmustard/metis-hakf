@@ -30,6 +30,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) A node-free bundle's demotions are snapshot-independent, so approve re-bases it; node-bearing stale bundles still conflict and are re-curated. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.16) MockNLIScorer entails lexically by default; tests of neutral routes need an all-neutral scorer (as test_curator.Neutral does). anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.11) Bootstrap fixtures: Stage A chunks on blank lines, so Owner:/Decision authority:/numbered steps must be one paragraph or the passage is not kinetic_sop. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.12) Constitution holds only global_invariants (no per-template rules), so the token-overlap Canon branch has nothing to match; Canon version is a string, so citations use its major as the integer version. ContextPacket has no content_notice field and models.py is outside touches, so CompiledPacket subclasses it in core/context.py. anchors: none
 
 ## Lore capture
 
