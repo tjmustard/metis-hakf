@@ -1,0 +1,58 @@
+schema: openrig.mission/v0alpha1
+kind: mission
+# The project proof rollup counts only missions whose status is active or
+# release-candidate. A new mission is planned, so it stays outside the rollup
+# until you change this to active (or release-candidate).
+metadata:
+  name: "release-0.1.0"
+  status: planned
+composition:
+  mission_markdown:
+    spec: SPEC.md
+  slices:
+    - ref: slices/01-scaffold-licence/slice.yaml
+      order: 10
+      active: true
+    - ref: slices/02-core-models/slice.yaml
+      order: 20
+      active: true
+    - ref: slices/03-canon/slice.yaml
+      order: 30
+      active: true
+    - ref: slices/04-hypergraph-compiler/slice.yaml
+      order: 40
+      active: true
+    - ref: slices/05-snapshot-store/slice.yaml
+      order: 50
+      active: true
+    - ref: slices/06-connectors-stage-a/slice.yaml
+      order: 60
+      active: true
+    - ref: slices/07-triage-stage-b/slice.yaml
+      order: 70
+      active: true
+    - ref: slices/08-gates-judges/slice.yaml
+      order: 80
+      active: true
+    - ref: slices/09-trust-gate/slice.yaml
+      order: 90
+      active: true
+    - ref: slices/10-curator/slice.yaml
+      order: 100
+      active: true
+    - ref: slices/11-bootstrap/slice.yaml
+      order: 110
+      active: true
+    - ref: slices/12-context-packets/slice.yaml
+      order: 120
+      active: true
+    - ref: slices/13-tool-surface-cli/slice.yaml
+      order: 130
+      active: true
+    - ref: slices/14-rig-metis/slice.yaml
+      order: 140
+      active: true
+    - ref: slices/15-golden-slice/slice.yaml
+      order: 150
+      active: true
+# Optional team and SDLC sections are added here.
