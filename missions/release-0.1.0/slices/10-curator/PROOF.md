@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/10-qa.md - qa PASS: Oracle exit 0 (300 passed); stale node-bearing demotion carried forward, counted once
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

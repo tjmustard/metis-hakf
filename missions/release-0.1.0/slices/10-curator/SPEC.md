@@ -2,7 +2,7 @@
 id: OPR.0.1.0.10
 slice: 10-curator
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement the curator: deterministic node synthesis, source-authority r
 depends_on: [OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.7, OPR.0.1.0.8, OPR.0.1.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/synth.py, src/hakf/curate/curator.py, src/hakf/curate/diff_builder.py, src/hakf/curate/approve.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]

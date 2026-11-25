@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T07:59:19+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T08:02:21+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -22,3 +22,4 @@
 - 2026-11-25T07:57:45+00:00 audit_failed
 - 2026-11-25T07:59:19+00:00 executing - fix round iter 2: U1(b) node-bearing demotion carried forward; escape_tracking: v1
 - 2026-11-25T07:59:19+00:00 executed
+- 2026-11-25T08:02:21+00:00 audited
