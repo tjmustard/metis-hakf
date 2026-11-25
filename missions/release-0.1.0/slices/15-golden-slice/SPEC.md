@@ -10,7 +10,7 @@ intent: "Write the synthetic fixtures and example instance and run golden slice 
 depends_on: [OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: ["examples/**", "tests/integration/**", tests/unit/test_example_instance.py, "benchmarks/**", spec/compiled/architecture.yml]
