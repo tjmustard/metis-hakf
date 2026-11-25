@@ -858,7 +858,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -871,30 +871,30 @@ nodes:
   - tests/unit/test_mcp_stdio.py
   - tests/unit/test_bench.py
   description: >-
-    Tool surface and CLI (R12, R36, R225, R229, R303; US-006, US-019, US-227, US-304,
-    US-326). mcp_server.py: Surface(root, bound_scopes, clock, store) binds launch
-    scopes (empty: ValueError); tools use bound and caller scopes, read one snapshot,
-    return schema_version 0.1, revision and etag; seven tools incl. flag_knowledge_gap/propose_patch
-    via append_flag; never imports mcp. mcp_stdio.py: build_server, lazy mcp import
-    (MissingExtra), stdio only. confirm.py: TTYConfirmer, typed yes only; human_actor().
-    bench.py: packet/triage benches, write_baseline. cli.py: typer app with --root/HAKF_ROOT:
-    version, init, bootstrap, validate, compile, flag / flag dismiss, triage and curate
-    (both call _ingest, so they run every configured connector; Stage B from _triage_config),
-    judge, approve, discard, status, serve, bench packet/triage, ratify, calibrate
-    nli; human verbs go through TTYConfirmer. Ingest surface: _build_connectors(root,
+    Surface and CLI (R12, R36, R225, R229, R303, R311, R333, R334; US-006, US-019,
+    US-227, US-304, US-318, US-326). mcp_server.py: Surface(root, bound_scopes, clock,
+    store) binds launch scopes (empty: ValueError); tools use bound+caller scopes,
+    one snapshot, return schema_version 0.1, revision, etag; seven tools; flag_knowledge_gap/propose_patch
+    use append_flag; never imports mcp. mcp_stdio.py: build_server, lazy mcp import,
+    stdio. confirm.py: TTYConfirmer, typed yes only; human_actor(). bench.py: packet/triage
+    benches, write_baseline, copy_instance (excludes queue/state/); run_under_ingest_bench:
+    ABAB idle/load blocks vs a spawned load (fixture: temp copy, local_fs + Slack
+    via FixtureTransport, promotes every 5th; instance: no promote); gate recorded,
+    not enforced. cli.py: typer app with --root/HAKF_ROOT: version, init, bootstrap,
+    validate, compile, flag / flag dismiss, triage and curate (_ingest: every connector),
+    judge, approve, discard, status, serve, bench packet [--out (cwd-relative) --baseline-for
+    --under-ingest]/triage, ratify, calibrate nli. Ingest surface: _build_connectors(root,
     only, transport, clock) returns _Entry(id, skip, build) for local_fs, github_git,
-    github_api and the Slack backfill (SlackWorker backfill+drain) in that order;
-    a missing extra or unset token variable is one named skip line on stderr; only
-    selects by id (unknown or skipped: exit 2). hakf ingest [--connector] prints <id>:
-    new/quarantined/tombstoned (deltas of state rows); ConnectorError exit 1, id-only.
-    hakf watch slack: no extra, slack section or token variable exit 2; non-blocking
-    flock on WATCH_LOCK_RELPATH queue/state/.watch.lock (held: exit 1; purge uses
-    the same path); SIGINT/SIGTERM stop SlackWatcher, restore handlers, exit 0, release
-    the lock. hakf quarantine list [--json]: counts by connector_id and pattern_id
-    (read-only db). hakf scan-secrets: snapshot nodes, staging, the three jsonl logs,
-    work_items.payload; prints location: pattern_id=count only; exit 3 on a match.
-    hakf purge source|node [--apply --plan-sha --reason]: dry-run plan or /dev/tty-confirmed
-    apply; MCP flag tools return purge_in_progress. None is on the MCP surface.
+    github_api and the Slack backfill (SlackWorker backfill+drain); missing extra/token:
+    one named skip line on stderr; only selects by id (unknown or skipped: exit 2).
+    hakf ingest [--connector] prints <id>: new/quarantined/tombstoned; ConnectorError
+    exit 1, id-only. hakf watch slack: no extra/slack section/token variable: exit
+    2; flock WATCH_LOCK_RELPATH queue/state/.watch.lock (held: exit 1; purge shares
+    it); SIGINT/SIGTERM stop SlackWatcher, exit 0, release the lock. hakf quarantine
+    list [--json]: counts by connector_id/pattern_id. hakf scan-secrets: nodes, staging,
+    jsonl logs, work_items.payload; prints location: pattern_id=count; exit 3 on a
+    match. hakf purge source|node [--apply --plan-sha --reason]: dry-run plan or /dev/tty-confirmed
+    apply; MCP flag tools return purge_in_progress. None is an MCP tool.
   inputs:
   - data_type: snapshot_view
     source_id: hakf_store
@@ -947,12 +947,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.10
   review:
-    reviewed_at: '2026-11-25T19:30:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.9
+    reviewed_at: '2026-11-25T19:51:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.10
     summary: patched description
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -991,12 +991,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.10
   review:
-    reviewed_at: '2026-11-25T19:30:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.9
+    reviewed_at: '2026-11-25T19:51:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.10
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1024,9 +1024,11 @@ nodes:
     a TTY fails. benchmarks/baseline-v0.1.0.json is the hakf bench packet baseline
     on the example (sha256 pinned by tests/unit/test_bench.py); benchmarks/baseline-v0.2.0.json
     holds the v0.2.0 packet, Stage A and mock-scorer triage numbers on the example
-    (staged_seed nodes), not a real-model measurement. World has an optional injected
-    judge ensemble (World.ensemble; None builds the configured mock panel), used by
-    the live shadow replay; no golden assertion depends on it.
+    (staged_seed nodes), not a real-model measurement. benchmarks/baseline-v0.3.0.json
+    (baseline_for v0.3.0, hakf_version 0.1.0) adds an under_ingest fixture-load section;
+    the v0.2.0 file must match 22c3b71 (test). World has an optional injected judge
+    ensemble (World.ensemble; None builds the configured mock panel), used by the
+    live shadow replay; no golden assertion depends on it.
   inputs:
   - data_type: example_instance_sources
     external: examples_reaction_screening
@@ -1042,12 +1044,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.10
   review:
-    reviewed_at: '2026-11-25T19:30:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.9
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:51:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.10
+    summary: patched description
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1083,6 +1085,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.10
   review:
-    reviewed_at: '2026-11-25T19:30:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.9
+    reviewed_at: '2026-11-25T19:51:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.10
     summary: reviewed; nothing patched

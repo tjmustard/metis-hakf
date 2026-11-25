@@ -2,7 +2,7 @@
 id: OPR.0.3.0.10
 slice: 10-bench-ingest
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add hakf bench packet --under-ingest with a defined second-process load
 depends_on: [OPR.0.3.0.3, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/bench.py, src/hakf/cli.py, tests/unit/test_bench.py, benchmarks/baseline-v0.3.0.json, spec/compiled/architecture.yml]

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/10-qa.md - qa PASS: fixture load ingests via local_fs + FixtureTransport Slack backfill; full oracle exit 0 (1191 passed)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
