@@ -4,6 +4,8 @@
     <h3><em>HAKF, the Hypergraph Agentic Knowledge Framework: a knowledge factory whose claims are gated before agents act on them.</em></h3>
 </div>
 
+<p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
+
 <p align="center">
     <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. The project is in planning: nothing is built yet, and there are no install instructions.</strong>
 </p>
