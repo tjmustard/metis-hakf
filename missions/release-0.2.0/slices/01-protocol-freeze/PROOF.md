@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: oracle exit 0: 446 passed, 4 skipped; protocols_v0.1.0.json byte-identical to render_protocols() on the unchanged 6c63702 src tree
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
