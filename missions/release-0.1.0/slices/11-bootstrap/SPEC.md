@@ -2,7 +2,7 @@
 id: OPR.0.1.0.11
 slice: 11-bootstrap
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement hakf bootstrap: a deterministic corpus census that ranks pass
 depends_on: [OPR.0.1.0.6, OPR.0.1.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_bootstrap
 parent: null
 hacf_touches: [src/hakf/curate/bootstrap.py, tests/unit/test_bootstrap.py, "tests/fixtures/bootstrap/**", spec/compiled/architecture.yml]

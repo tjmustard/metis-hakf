@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/11-qa.md - qa PASS: census-ranked capped seed bundle staged unpromoted; seed judge rejections visible as escalations + R4 events; oracle exit 0 (319 passed)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
