@@ -12,10 +12,18 @@ import pytest
 from typer.testing import CliRunner
 
 import hakf
-from hakf.bench import copy_instance, run_triage_bench, run_under_ingest_bench, write_baseline
+from hakf.bench import (
+    _fixture_instance,
+    _fixture_loop,
+    copy_instance,
+    run_triage_bench,
+    run_under_ingest_bench,
+    write_baseline,
+)
 from hakf.cli import app
 from hakf.connectors.base import StateStore
 from hakf.connectors.keyed import KEY_RELPATH, instance_key
+from hakf.core.clock import SystemClock
 from hakf.curate.nli import MockNLIScorer
 from tests.contract.store_contract import make_node, publish
 from tests.unit.test_bootstrap import make_instance
@@ -228,6 +236,25 @@ def test_under_ingest_writes_every_field_and_leaves_no_orphan(tmp_path):
     assert record["load_loops"] >= 1 and record["load_errors"] == 0
     assert multiprocessing.active_children() == []  # the load process exited with the bench
     assert _tree_hash(inst) == before  # the fixture load runs on its own temp instance
+
+
+def test_the_fixture_load_ingests_through_fixture_transport_and_local_fs(tmp_path):
+    """Req 3 / R333: each loop serves fresh Slack fixtures through FixtureTransport, no socket."""
+    seed = _cli_instance(tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    inst, sources = _fixture_instance(seed, work)
+    served = [_fixture_loop(inst, sources, n, SystemClock()) for n in (1, 2)]
+    assert served == [2, 2]  # conversations.history and conversations.replies, each loop
+    names = sorted(p.name for p in (work / "slack-fixtures").iterdir())
+    assert len(names) == 4 and all(n.startswith("GET__api_conversations.") for n in names)
+    assert (sources / "loop-1.md").is_file()  # the local_fs leg still runs
+    store = StateStore(inst)
+    try:
+        texts = " ".join(str(w.payload.get("text", "")) for w in store.work_items())
+    finally:
+        store.close()
+    assert "batch 1" in texts and "batch 2" in texts  # both loops' threads were committed
 
 
 def test_under_ingest_records_the_v020_packet_p95_as_reference(tmp_path):

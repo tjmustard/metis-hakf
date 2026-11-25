@@ -16,6 +16,8 @@ import platform
 import shutil
 import tempfile
 from collections.abc import Callable, Collection, Sequence
+from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
@@ -272,8 +274,117 @@ def _synthetic_text(loop: int) -> str:
     )
 
 
-def _fixture_loop(inst: Path, sources: Path, loop: int, clock: Clock) -> None:
-    """Write fresh sources, ingest them, curate with mocks, stage a bundle; promote every 5th."""
+#: The fixture load's Slack leg: a fixed clock, so every request's file name is computable.
+_SLACK_T0 = datetime(2026, 11, 25, 12, 0, 0, tzinfo=timezone.utc)
+_SLACK_TEAM = "T0BENCH"
+_SLACK_CHANNEL = "C0BENCH"
+
+
+def _slack_leg(inst: Path, fixtures: Path, loop: int) -> int:
+    """Backfill one fresh Slack thread through ``FixtureTransport``; return the requests served.
+
+    No socket, no ``slack_sdk`` and no environment token: the worker takes a fake ``Secret`` and a
+    transport that reads files. GitHub stays out of the fixture load, because its connector needs
+    the ``[github]`` extra (``MissingExtra`` without it).
+    """
+    from hakf.connectors import slack as slack_mod
+    from hakf.connectors.config import SlackChannelConfig, SlackConfig
+    from hakf.connectors.http import FixtureTransport, _fixture_name
+    from hakf.connectors.secrets import Secret
+    from hakf.core.clock import FixedClock
+
+    clock = FixedClock(_SLACK_T0)
+    config = SlackConfig(
+        team_id=_SLACK_TEAM,
+        token_env="HAKF_BENCH_SLACK_UNUSED",
+        app_token_env="HAKF_BENCH_SLACK_APP_UNUSED",
+        channels=[SlackChannelConfig(id=_SLACK_CHANNEL, acl_scopes=["public"])],
+    )
+    state = StateStore(inst, clock)
+    try:
+        key = slack_mod._HISTORY_CURSOR.format(  # noqa: SLF001 - the same package
+            team=_SLACK_TEAM, channel=_SLACK_CHANNEL
+        )
+        stored = state.get_cursor(slack_mod.CONNECTOR_ID, key)
+        epoch = slack_mod._epoch(clock.now())  # noqa: SLF001
+        base = slack_mod._ts_value(stored) if stored else epoch  # noqa: SLF001
+        oldest = slack_mod._fmt(base - Decimal(config.lag_window_hours * 3600))  # noqa: SLF001
+        root_ts = f"{int(epoch) - 86400 + loop}.000001"
+        reply_ts = f"{int(epoch) - 86400 + loop}.000002"
+        text = _synthetic_text(loop)
+        page = slack_mod._PAGE_LIMIT  # noqa: SLF001
+        base_url = f"{slack_mod.API_BASE}"
+        history = {
+            "ok": True,
+            "messages": [
+                {
+                    "type": "message",
+                    "user": "U0BENCH",
+                    "text": text,
+                    "ts": root_ts,
+                    "thread_ts": root_ts,
+                    "reply_count": 1,
+                    "latest_reply": reply_ts,
+                }
+            ],
+        }
+        replies = {
+            "ok": True,
+            "messages": [
+                history["messages"][0],
+                {
+                    "type": "message",
+                    "user": "U0BENCH2",
+                    "text": f"Follow-up on batch {loop}: confirmed.",
+                    "ts": reply_ts,
+                    "thread_ts": root_ts,
+                },
+            ],
+        }
+        fixtures.mkdir(parents=True, exist_ok=True)
+        for method, params, body in (
+            (
+                "conversations.history",
+                {
+                    "channel": _SLACK_CHANNEL,
+                    "oldest": oldest,
+                    "inclusive": "true",
+                    "limit": page,
+                },
+                history,
+            ),
+            (
+                "conversations.replies",
+                {"channel": _SLACK_CHANNEL, "ts": root_ts, "limit": page},
+                replies,
+            ),
+        ):
+            name = _fixture_name("GET", f"{base_url}/{method}", params)
+            (fixtures / name).write_text(json.dumps({"body": body}), encoding="utf-8")
+        transport = FixtureTransport(fixtures, connector_id=slack_mod.CONNECTOR_ID)
+        worker = slack_mod.SlackWorker(
+            inst,
+            config,
+            state,
+            transport,
+            Secret("fake-bench-token-not-a-credential"),
+            clock,
+            sleeper=lambda _s: None,
+        )
+        report = worker.backfill()
+        if not report.complete:  # a missing fixture file: count it as a load error
+            raise RuntimeError("the fixture Slack backfill was incomplete")
+        return len(transport.calls)
+    finally:
+        state.close()
+
+
+def _fixture_loop(inst: Path, sources: Path, loop: int, clock: Clock) -> int:
+    """Write fresh sources, ingest them, curate with mocks, stage a bundle; promote every 5th.
+
+    Ingestion runs through ``local_fs`` and through ``FixtureTransport`` (a Slack backfill over
+    fresh fixture files). Returns the number of requests the transport served.
+    """
     from hakf.curate.approve import approve
     from hakf.curate.curator import Curator
     from hakf.curate.nli import MockNLIScorer
@@ -288,6 +399,7 @@ def _fixture_loop(inst: Path, sources: Path, loop: int, clock: Clock) -> None:
         items = StageA(inst, store=state, clock=clock).ingest(LocalFsConnector(inst, config, clock))
     finally:
         state.close()
+    served = _slack_leg(inst, sources.parent / "slack-fixtures", loop)
     store = GitMarkdownStore(inst, clock)
     ensemble = JudgeEnsemble([MockJudge("judge:a", "m"), MockJudge("judge:b", "m")])
     triage_path = inst / "config" / "triage.yaml"
@@ -298,6 +410,7 @@ def _fixture_loop(inst: Path, sources: Path, loop: int, clock: Clock) -> None:
     if report.bundle_id and loop % PROMOTE_EVERY == 0:
         # The throwaway instance only: the bench confirmer stands in for the human here.
         approve(inst, report.bundle_id, "human:bench", lambda _summary: True, clock=clock)
+    return served
 
 
 def _instance_loop(root: Path, clock: Clock) -> None:
