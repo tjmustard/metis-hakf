@@ -200,7 +200,13 @@ class GapFlag(_Strict):
     flag_id: str
     ts: AwareDatetime
     kind: Literal[
-        "gap", "patch", "contradiction_rejected", "ratification_missing", "secret_quarantined"
+        "gap",
+        "patch",
+        "contradiction_rejected",
+        "ratification_missing",
+        "secret_quarantined",
+        "source_tombstoned",
+        "suspicious_mass_deletion",
     ]
     effective_scopes: list[str]
     intent: str

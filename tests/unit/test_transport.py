@@ -257,9 +257,12 @@ def test_only_the_urllib_transport_unwraps_a_secret():
         for n, line in enumerate(path.read_text().splitlines(), 1):
             if re.search(r"\.reveal\(", line) and not line.lstrip().startswith(("#", '"')):
                 sites.append(f"{path.relative_to(SRC)}:{n}")
-    allowed = {"connectors/http.py"}
+    # Exactly two unwrap sites, and no other (R339): the HTTP transport's bearer header, and the
+    # Socket Mode client's app token (slack-sdk takes it as a string).
+    allowed = {"connectors/http.py", "connectors/slack_socket.py"}
     assert {s.split(":")[0] for s in sites} <= allowed | {"connectors/secrets.py"}
     assert len([s for s in sites if s.startswith("connectors/http.py")]) == 1
+    assert len([s for s in sites if s.startswith("connectors/slack_socket.py")]) == 1
 
 
 def test_tls_verification_is_never_disabled():

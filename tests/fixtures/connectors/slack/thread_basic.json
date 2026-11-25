@@ -1,0 +1,44 @@
+{
+  "channel": "C0CHAN",
+  "thread_ts": "1795600800.000001",
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0ALICE",
+      "text": "decision: use the blue supplier",
+      "ts": "1795600800.000001",
+      "thread_ts": "1795600800.000001",
+      "reply_count": 3,
+      "latest_reply": "1795601100.000001"
+    },
+    {
+      "type": "message",
+      "user": "U0BOB",
+      "text": "agreed, order 40 units",
+      "ts": "1795600900.000001",
+      "thread_ts": "1795600800.000001"
+    },
+    {
+      "type": "message",
+      "user": "U0CAROL",
+      "text": "which warehouse takes delivery?",
+      "ts": "1795601000.000001",
+      "thread_ts": "1795600800.000001"
+    },
+    {
+      "type": "message",
+      "user": "U0ALICE",
+      "text": "the north warehouse",
+      "ts": "1795601100.000001",
+      "thread_ts": "1795600800.000001"
+    },
+    {
+      "type": "message",
+      "subtype": "bot_message",
+      "bot_id": "B0BOT",
+      "text": "reminder bot noise",
+      "ts": "1795601050.000001",
+      "thread_ts": "1795600800.000001"
+    }
+  ]
+}

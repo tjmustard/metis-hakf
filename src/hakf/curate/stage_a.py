@@ -142,6 +142,7 @@ class StageA:
             fault=self.fault,
             quarantined=quarantined,
             extra_cursors=dict(connector.cursor_updates),
+            in_transaction=connector.in_transaction,
         )
 
     def _flag_unratified(self, sources: dict[str, tuple[str, list[str]]]) -> None:

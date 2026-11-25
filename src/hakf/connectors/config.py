@@ -95,6 +95,74 @@ class GithubConfig(BaseModel):
         return value
 
 
+#: A Slack team or channel id: upper-case letters and digits, as Slack issues them.
+_SLACK_ID_RE = re.compile(r"^[A-Za-z0-9]{1,32}$")
+
+
+class SlackChannelConfig(BaseModel):
+    """One Slack channel. ``acl_scopes`` has no default: a live entry fails closed (US-309)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    acl_scopes: list[str] = Field(min_length=1)
+    domain: str | None = None
+
+    @field_validator("id")
+    @classmethod
+    def _channel_id(cls, value: str) -> str:
+        if _SLACK_ID_RE.fullmatch(value) is None:
+            raise ValueError("a channel id is letters and digits only")
+        return value
+
+    @field_validator("domain")
+    @classmethod
+    def _domain_slug(cls, value: str | None) -> str | None:
+        return validate_domain(value)
+
+    @field_validator("acl_scopes")
+    @classmethod
+    def _scopes_not_blank(cls, value: list[str]) -> list[str]:
+        if any(not scope.strip() for scope in value):
+            raise ValueError("acl_scopes must not hold a blank scope")
+        return value
+
+
+class SlackConfig(BaseModel):
+    """The ``slack:`` section (D-309). Both tokens are named here and read from the environment."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    team_id: str
+    token_env: str
+    app_token_env: str
+    lag_window_hours: int = Field(default=72, ge=1, le=24 * 365)
+    max_inferred_deletions: int = Field(default=5, ge=0, le=100000)
+    channels: list[SlackChannelConfig] = Field(default_factory=list)
+
+    @field_validator("team_id")
+    @classmethod
+    def _team_id(cls, value: str) -> str:
+        if _SLACK_ID_RE.fullmatch(value) is None:
+            raise ValueError("team_id is letters and digits only")
+        return value
+
+    @field_validator("token_env", "app_token_env")
+    @classmethod
+    def _env_name(cls, value: str) -> str:
+        if _ENV_NAME_RE.fullmatch(value) is None:
+            raise ValueError("a token setting must be an environment variable name")
+        return value
+
+    @field_validator("channels")
+    @classmethod
+    def _unique_channels(cls, value: list[SlackChannelConfig]) -> list[SlackChannelConfig]:
+        ids = [c.id for c in value]
+        if len(ids) != len(set(ids)):
+            raise ValueError("a channel is listed twice")
+        return value
+
+
 class ConnectorsConfig(BaseModel):
     """The whole file."""
 
@@ -102,6 +170,7 @@ class ConnectorsConfig(BaseModel):
 
     roots: list[RootConfig] = Field(default_factory=list)
     github: GithubConfig | None = None
+    slack: SlackConfig | None = None
 
 
 def load_connectors_config(instance_root: Path | str) -> ConnectorsConfig:

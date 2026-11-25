@@ -279,3 +279,39 @@ def test_gap_flag_accepts_secret_quarantined_kind():
         graph_revision="unversioned",
     )
     assert flag.kind == "secret_quarantined"
+
+
+@pytest.mark.parametrize("kind", ["source_tombstoned", "suspicious_mass_deletion"])
+def test_gap_flag_accepts_the_slack_deletion_kinds(kind):
+    from datetime import datetime, timezone
+
+    from hakf.core.models import GapFlag
+
+    flag = GapFlag(
+        flag_id=f"flag:{kind}:0123456789abcdef",
+        ts=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        kind=kind,
+        effective_scopes=["team"],
+        node_refs=["node:ops:supplier"],
+        intent="deleted at source",
+        detail='{"ts":"1.000001"}',
+        graph_revision="3",
+    )
+    assert flag.kind == kind
+
+
+def test_gap_flag_still_refuses_an_unknown_kind():
+    from datetime import datetime, timezone
+
+    from hakf.core.models import GapFlag
+
+    with pytest.raises(ValueError):
+        GapFlag(
+            flag_id="flag:x",
+            ts=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            kind="purge_affected_template",  # slice 09's, not this slice's
+            effective_scopes=["team"],
+            intent="i",
+            detail="d",
+            graph_revision="1",
+        )

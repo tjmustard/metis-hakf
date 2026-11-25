@@ -5,6 +5,7 @@ changes exactly one hash.
 """
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -172,13 +173,47 @@ def chunk_github(env: SourceEnvelope) -> list[Chunk]:
     return [chunk] if chunk else []
 
 
+# slack:<team_id>/<channel>/<thread_ts> (§5.4)
+_SLACK_ID = re.compile(r"^slack:[^/]+/[^/]+/[0-9.]+$")
+#: A Slack ``ts`` is ``<epoch seconds>.<sequence>``; it also becomes a section path.
+_SLACK_TS = re.compile(r"^[0-9]{1,12}\.[0-9]{1,9}$")
+
+
+def chunk_slack(env: SourceEnvelope) -> list[Chunk]:
+    """Return one chunk per message of a Slack thread envelope (R315).
+
+    The envelope text is canonical JSON lines, one ``{ts, user, text}`` per message sorted by ts.
+    A chunk's text is the message text and its ``section_path`` is ``msg <ts>``. A line that is not
+    a JSON object with a valid ``ts`` is skipped, never echoed.
+    """
+    if _SLACK_ID.fullmatch(env.source_id) is None:
+        return chunk_source(env.source_id, env.path, env.text)
+    chunks: list[Chunk] = []
+    for line in env.text.split("\n"):
+        try:
+            message = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(message, dict):
+            continue
+        ts, text = message.get("ts"), message.get("text")
+        if not isinstance(ts, str) or _SLACK_TS.fullmatch(ts) is None or not isinstance(text, str):
+            continue
+        chunk = _make(env.source_id, f"msg {ts}", text)
+        if chunk:
+            chunks.append(chunk)
+    return chunks
+
+
 def chunk_envelope(env: SourceEnvelope) -> list[Chunk]:
     """Chunk an envelope by ``source_type`` first, then by the unchanged path-suffix dispatch.
 
-    ``github`` goes to ``chunk_github`` (only for a ``github:`` source id, so a ``local_fs`` root
-    that is merely labelled ``github`` keeps its suffix chunking). ``slack`` is reserved for the
-    Slack slice and falls through until then.
+    ``github`` goes to ``chunk_github`` and ``slack`` to ``chunk_slack``, each only for its own
+    source-id prefix, so a ``local_fs`` root that is merely labelled ``github`` or ``slack`` keeps
+    its suffix chunking.
     """
     if env.source_type == "github" and env.source_id.startswith("github:"):
         return chunk_github(env)
+    if env.source_type == "slack" and env.source_id.startswith("slack:"):
+        return chunk_slack(env)
     return chunk_source(env.source_id, env.path, env.text)

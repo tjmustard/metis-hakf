@@ -10,7 +10,7 @@ intent: "Ingest Slack threads through Socket Mode push (a pure handler writes co
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4, OPR.0.3.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/slack.py, src/hakf/connectors/slack_socket.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/connectors/base.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/core/models.py, tests/unit/test_slack.py, tests/unit/test_slack_socket.py, tests/unit/test_models.py, "tests/fixtures/connectors/slack/**", spec/compiled/architecture.yml]
@@ -102,11 +102,11 @@ fake connection, no socket); L1 checks the live behaviour.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing config, table and `chunk_slack` tests; implement.
-- [ ] Task 2: failing handler and inbox tests; implement the pure handler and the ack order.
-- [ ] Task 3: failing worker and backfill tests (fixture pages); implement.
-- [ ] Task 4: deletions, tombstones and the cap; tests first.
-- [ ] Task 5: `SlackWatcher` with the fake client; the import and no-leak tests. Run the oracle
+- [x] Task 1: failing config, table and `chunk_slack` tests; implement.
+- [x] Task 2: failing handler and inbox tests; implement the pure handler and the ack order.
+- [x] Task 3: failing worker and backfill tests (fixture pages); implement.
+- [x] Task 4: deletions, tombstones and the cap; tests first.
+- [x] Task 5: `SlackWatcher` with the fake client; the import and no-leak tests. Run the oracle
   (plain and extras runs).
 
 ## 4. The Negative Space (Constraints)

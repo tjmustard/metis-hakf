@@ -20,6 +20,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.5) FixtureTransport names files from the URL path and params only, so a Link next-page URL is split into path plus params before it is requested; the same split lets _next refuse any host or path but api.github.com and the endpoint itself, so the bearer cannot be sent elsewhere. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.5) bench.py copytree()s a whole instance root including queue/state, so a bench copy would hold a copy of instance_hmac.key; R338 says never copied into snapshots or candidate outputs, so slice 09/11 should exclude it there. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.5) git 2.53 marks a partial clone with remote.<n>.promisor only (no extensions.partialClone), so detection checks both keys; GIT_NO_LAZY_FETCH=1 is the second layer. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.6) slack_messages gains a thread_ts column beyond §5.4: deletion inference needs each message's thread, and (channel, ts) alone cannot give it. A tombstone key is "<thread source id>#<ts>". The worker passes a test-only fault hook to Stage A so processed_at and the chunks commit atomically. anchors: none
 
 ## Lore capture
 
