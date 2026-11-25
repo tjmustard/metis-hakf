@@ -18,7 +18,17 @@ from hakf.queue.flags import append_flag
 from hakf.queue.purge_pending import PURGE_PENDING_RELPATH, PurgeInProgress
 from hakf.queue.resolutions import append_resolution
 from hakf.store.purge import FAULT_POINTS, PurgeRefused
-from tests.unit.test_purge import SRC, World, build_world, run, tree, yes
+from tests.unit.test_purge import (
+    CANARY,
+    SRC,
+    World,
+    _ledgers,
+    _promote_unrelated,
+    build_world,
+    run,
+    tree,
+    yes,
+)
 
 
 class Crash(Exception):
@@ -91,6 +101,30 @@ def test_a_crash_at_each_named_point_resumes_to_the_uninterrupted_end_state(
     assert result.resumed is True
     assert not journals(world.root)
     assert dump(world) == expected
+
+
+@pytest.fixture(scope="module")
+def pruned_reference(tmp_path_factory):
+    """The end state of an uninterrupted purge once retention has pruned revision 1 (R342)."""
+    world = build_world(tmp_path_factory.mktemp("pruned-reference"))
+    _promote_unrelated(world)
+    plan, _ = run(world)
+    return plan.sha256, dump(world)
+
+
+@pytest.mark.parametrize("point", FAULT_POINTS)
+def test_a_crash_resumes_to_the_same_scrubbed_ledgers_when_a_bundle_was_pruned(
+    tmp_path, pruned_reference, point
+):
+    sha, expected = pruned_reference
+    world = build_world(tmp_path)
+    _promote_unrelated(world)
+    assert world.store.plan("source", SRC).sha256 == sha
+    with pytest.raises(Crash):
+        run(world, fault=crash_at(point))
+    world.store.apply("source", SRC, sha, actor="human:tj", confirm=yes, env={}, clock=world.clock)
+    assert dump(world) == expected
+    assert CANARY not in json.dumps(_ledgers(world.root))
 
 
 def test_a_crash_between_the_two_renames_of_each_snapshot_resumes(tmp_path, reference):

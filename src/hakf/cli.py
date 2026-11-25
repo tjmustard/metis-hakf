@@ -307,14 +307,21 @@ def compile(  # noqa: A001 - the command is named compile
     """Write the current snapshot's compiled hypergraph (default: graph/.compiled)."""
 
     def go() -> Path:
-        ref = _store(root).current()
-        target = out or root / "graph" / ".compiled" / "hypergraph.json"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        data = (ref.path / "hypergraph.json").read_bytes()
-        fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=".hypergraph-")
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        os.replace(tmp, target)
+        from hakf.queue.purge_pending import assert_no_purge_pending
+
+        store = _store(root)
+        with (
+            store._locked()
+        ):  # a purge holds this lock; compile waits, then sees its journal (R343)
+            assert_no_purge_pending(root)
+            ref = store.current()
+            target = out or root / "graph" / ".compiled" / "hypergraph.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = (ref.path / "hypergraph.json").read_bytes()
+            fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=".hypergraph-")
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
+            os.replace(tmp, target)
         return target
 
     target = _run(go)
@@ -765,6 +772,8 @@ _PURGE_HELP = (
     " proof of a human: the command only refuses inside an agent harness. The hashes are"
     " pseudonymous."
     " HAKF cannot change copies outside the instance root (backups, clones, git history)."
+    " A purge also scrubs the reason text of old approvals it cannot attribute to a retained"
+    " revision (counters and HITL/HOTL state are unchanged)."
     " --reason is kept in the tombstone: describe the request, never restate the content."
 )
 TargetArg = Annotated[str | None, typer.Argument(help="The id (or use --target-file).")]

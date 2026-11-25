@@ -10,7 +10,7 @@ intent: "Close the slice 09 audit gaps: a purge scrubs the reason text of every 
 depends_on: [OPR.0.3.0.8, OPR.0.3.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/cli.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -79,10 +79,10 @@ finding instead of widening this slice.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the failing P6 test (both purge kinds) and the attributable-row test.
-- [ ] Task 2: widen `_scrub_ledger` and the plan count; disclosure text.
-- [ ] Task 3: the crash-matrix case.
-- [ ] Task 4: failing compile tests; the lock and the journal check. Run the oracle.
+- [x] Task 1: the failing P6 test (both purge kinds) and the attributable-row test.
+- [x] Task 2: widen `_scrub_ledger` and the plan count; disclosure text.
+- [x] Task 3: the crash-matrix case.
+- [x] Task 4: failing compile tests; the lock and the journal check. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

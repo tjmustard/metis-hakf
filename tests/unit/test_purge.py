@@ -1025,19 +1025,13 @@ def _race_then_refuse_then_purge(w: World, race) -> None:
 
 
 def _only_source_and_pruned_ledger_rows(w: World) -> None:
-    """The canary is only in the source file, and in ledger rows of bundles no snapshot still holds.
+    """The canary is only in the source file: a purge scrubs the rows of pruned bundles too (R342).
 
     A late promote prunes revision 1 (retention 3), and with it the only record that bundle b1
-    carried the target; that row's free-text ``reason`` cannot be matched (reported to the auditor).
+    carried the target; the row's ``reason`` is scrubbed because no retained manifest lists b1.
     """
-    pruned = w.bundles["b1"]
     for rel, data in tree(w.root).items():
-        if CANARY.encode() not in data or rel == "corpus/source.md":
-            continue
-        assert rel.endswith("trust_ledger.json"), rel
-        for entry in (json.loads(data).get("templates") or {}).values():
-            for row in entry["history"]:
-                assert CANARY not in json.dumps(row) or row["bundle_id"] == pruned
+        assert CANARY.encode() not in data or rel == "corpus/source.md", rel
 
 
 def test_a_promote_in_the_confirm_window_refuses_cleanly(world):
@@ -1262,3 +1256,110 @@ def test_a_source_purge_still_removes_every_chunk_row_and_writes_purged_sources(
     assert _state_rows(w.root, f"SELECT 1 FROM processed_chunks WHERE source_id = '{SRC}'") == []
     assert len(_state_rows(w.root, "SELECT * FROM purged_sources")) == 1
     assert "flag:dddddddddddddddd" not in {f["flag_id"] for f in read_flags(w.root)}
+
+
+# -- slice 13: the unattributable-reason scrub (R342) ------------------------------------------
+
+
+def _promote_unrelated(w: World) -> int:
+    """One promote past the retention count: it prunes revision 1, and b1 with it (probe P6)."""
+    manifest = {"base_revision": w.store.current().revision, "actor": "human:x", "route": "t"}
+    extra = node("node:chem:keeper-three", KEEP)
+    bundle = w.store.stage_bundle(manifest, [extra], [], [])
+    return w.store.promote(bundle, ledger_update=_ledger_row(bundle, "unrelated approval"))
+
+
+def _ledgers(root: Path) -> dict[str, dict]:
+    return {
+        rel: json.loads(data)
+        for rel, data in tree(root).items()
+        if rel.endswith("trust_ledger.json")
+    }
+
+
+def _counters(ledger: dict) -> dict:
+    """Everything but the history rows: the counters and the HITL/HOTL state (RT-306 A)."""
+    return {
+        tid: {k: v for k, v in entry.items() if k != "history"}
+        for tid, entry in (ledger.get("templates") or {}).items()
+    }
+
+
+def _reasons(ledger: dict) -> dict[str, str]:
+    return {
+        row["bundle_id"]: row["reason"]
+        for entry in (ledger.get("templates") or {}).values()
+        for row in entry["history"]
+    }
+
+
+@pytest.mark.parametrize(
+    ("kind", "target"), [("source", SRC), ("node", TARGET_NODE)], ids=["source", "node"]
+)
+def test_p6_a_pruned_bundles_reason_is_scrubbed_in_every_ledger(world, kind, target):
+    _promote_unrelated(world)
+    b1, b3 = world.bundles["b1"], world.bundles["b3"]
+    pre = _ledgers(world.root)
+    before = {rel: _counters(ledger) for rel, ledger in pre.items()}
+    newest = _counters(pre[max(pre, key=lambda r: int(r.split("/")[2]))])
+    assert CANARY in json.dumps(pre)  # the leak exists before the purge
+    plan, result = run(world, kind, target)
+    ledgers = _ledgers(world.root)
+    assert ledgers and CANARY not in json.dumps(ledgers)
+    if kind == "source":  # a node purge leaves the source's other nodes, which are named for it
+        outside = [
+            rel
+            for rel, data in tree(world.root).items()
+            if CANARY.encode() in data and rel != "corpus/source.md"
+        ]
+        assert outside == []
+    for rel, ledger in ledgers.items():
+        assert _counters(ledger) == before.get(rel, newest)  # counters and states are unchanged
+        reasons = _reasons(ledger)
+        if b1 in reasons:
+            assert reasons[b1] == f"purged:{plan.purge_id}"
+        if b3 in reasons:  # an attributable, unrelated row keeps its reason
+            assert reasons[b3] == "third"
+    assert str(result)  # the run completed
+
+
+def test_p6_the_plan_counts_the_unattributable_rows_and_the_sha_covers_them(world):
+    before = world.store.plan("source", SRC)
+    assert before.data["counts"]["ledger_rows_unattributable"] == 0
+    _promote_unrelated(world)
+    after = world.store.plan("source", SRC)
+    count = after.data["counts"]["ledger_rows_unattributable"]
+    assert count >= 1  # b1's row, in every retained snapshot's ledger that still carries it
+    assert after.sha256 != before.sha256
+    tampered = json.loads(json.dumps(after.data))
+    tampered["counts"]["ledger_rows_unattributable"] = count + 1
+    from hakf.store.purge import _canonical
+
+    assert hashlib.sha256(_canonical(tampered).encode()).hexdigest() != after.sha256
+    assert CANARY not in json.dumps(after.data)
+
+
+def test_the_limits_and_help_say_that_old_approvals_are_scrubbed():
+    from typer.testing import CliRunner
+
+    from hakf.cli import app
+
+    assert any("cannot attribute" in line for line in LIMITS)
+    out = CliRunner().invoke(app, ["purge", "source", "--help"], terminal_width=200).output
+    assert "cannot attribute" in " ".join(out.split())
+
+
+def test_a_second_purge_leaves_an_already_scrubbed_row_as_it_is(world):
+    _promote_unrelated(world)
+    plan, _ = run(world)
+    first = _ledgers(world.root)
+    plan2 = world.store.plan("node", "node:chem:keeper-three")
+    world.store.apply(
+        "node", "node:chem:keeper-three", plan2.sha256,
+        actor="human:tj", confirm=yes, env={}, clock=world.clock,
+    )  # fmt: skip
+    for ledger in _ledgers(world.root).values():
+        assert _reasons(ledger).get(world.bundles["b1"], f"purged:{plan.purge_id}") == (
+            f"purged:{plan.purge_id}"
+        )
+    assert first

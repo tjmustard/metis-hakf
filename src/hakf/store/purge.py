@@ -90,12 +90,16 @@ FAULT_POINTS = (
     "before-tombstone",
     "before-journal-remove",
 )
+#: The reason text a scrubbed trust-ledger row carries, followed by the purge id (R306, R342).
+_SCRUBBED = "purged:"
 #: Printed after every apply (D-302 step 9, US-334, R328, R329).
 LIMITS = (
     "A TTY confirmation is not proof that a human typed it; only the absence of an agent"
     " harness in the environment is checked.",
     "The hashes in the plan, journal, tombstone and denylist are pseudonymous keyed hashes: they"
     " hide the target from anyone without the instance key, not from the key's holder.",
+    "A purge also scrubs the reason text of old trust-ledger approvals it cannot attribute to a"
+    " retained revision (their bundle was pruned); counters and HITL/HOTL state are unchanged.",
     "HAKF cannot reach copies outside the instance root: backups, clones, exports, git history"
     " and anything an agent already read are not changed.",
 )
@@ -374,6 +378,8 @@ class _Scope:
     resolution_lines: int = 0
     discard_lines: int = 0
     ledger_rows: int = 0
+    ledger_unattributable: int = 0
+    retained_bundles: list[str] = field(default_factory=list)
     templates: dict[str, int] = field(default_factory=dict)
 
     @property
@@ -444,12 +450,16 @@ def _gather(store: "GitMarkdownStore", kind: str, target: str, key: bytes) -> _S
 
     # 5. ledger rows, affected templates
     removed = set(scope.bundle_ids)
+    retained = _retained_bundles(snaps, removed)
+    scope.retained_bundles = sorted(retained)
     for base in snaps.values():
         ledger = json.loads((base / "trust_ledger.json").read_text(encoding="utf-8"))
         for entry in (ledger.get("templates") or {}).values():
             for row in entry.get("history", []):
                 if row.get("bundle_id") in removed:
                     scope.ledger_rows += 1
+                elif _unattributable(row, retained):
+                    scope.ledger_unattributable += 1
     current = json.loads((snaps[max(snaps)] / "trust_ledger.json").read_text(encoding="utf-8"))
     for tid, entry in (current.get("templates") or {}).items():
         held = {r["bundle_id"] for r in entry.get("history", []) if r.get("bundle_id") in removed}
@@ -477,6 +487,25 @@ def _gather(store: "GitMarkdownStore", kind: str, target: str, key: bytes) -> _S
         if json.loads(line).get("bundle_id") in removed:
             scope.discard_lines += 1
     return scope
+
+
+def _retained_bundles(snaps: dict[int, Path], removed: set[str]) -> set[str]:
+    """Return the bundle ids a retained manifest lists that the purge keeps (R342)."""
+    kept: set[str] = set()
+    for base in snaps.values():
+        manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+        kept |= set(manifest.get("bundle_ids", []))
+    return kept - removed
+
+
+def _unattributable(row: dict[str, Any], retained: set[str]) -> bool:
+    """A history row of a bundle no retained manifest lists, not yet scrubbed (R342)."""
+    bundle = row.get("bundle_id")
+    return (
+        bundle is not None
+        and bundle not in retained
+        and not str(row.get("reason", "")).startswith(_SCRUBBED)
+    )
 
 
 def _promoted_removed(snaps: dict[int, Path], match: _Matcher) -> list[str]:
@@ -568,6 +597,7 @@ def _plan_and_scope(
             "chunk_unrelated": scope.chunk_unrelated,
             "work_items_unrelated": scope.work_items_unrelated,
             "ledger_history_rows": scope.ledger_rows,
+            "ledger_rows_unattributable": scope.ledger_unattributable,
             "manifests": len(snaps),
         },
         "edge_unrelated_nodes": sorted(_redact(key, n) for n in scope.edge_unrelated),
@@ -717,6 +747,11 @@ class _Run:
     @property
     def removed(self) -> set[str]:
         return set(self.journal.data["bundle_ids_removed"])
+
+    @property
+    def retained(self) -> set[str]:
+        """The bundles a retained manifest lists, fixed at plan time so a resume agrees (R342)."""
+        return set(self.journal.data.get("bundle_ids_retained", []))
 
 
 def _gate(actor: str, reason: str, plan_sha: str, env: Mapping[str, str]) -> None:
@@ -938,6 +973,7 @@ def _new_journal(
         "revision_before": before,
         "revision_after": before + 1,
         "bundle_ids_removed": scope.bundle_ids,
+        "bundle_ids_retained": scope.retained_bundles,
         "bundle_ids_staged": scope.staged,
         "node_keys": sorted(hmac_sha256_hex(key, n) for n in scope.node_ids),
         "source_keys": sorted(
@@ -1014,13 +1050,17 @@ def _filter_hypergraph(path: Path, match: _Matcher) -> None:
     path.write_text(dumps_compiled(graph), encoding="utf-8")
 
 
-def _scrub_ledger(path: Path, removed: set[str], purge_id: str) -> None:
-    """Rewrite ``HistoryRow.reason`` of every row of a removed bundle; touch nothing else (R306)."""
+def _scrub_ledger(path: Path, run: "_Run") -> None:
+    """Rewrite ``HistoryRow.reason`` of every removed-bundle row and unattributable row (R342).
+
+    An unattributable row is one whose bundle no retained manifest lists. Counters and state stay.
+    """
+    removed, retained = run.removed, run.retained
     ledger = json.loads(path.read_text(encoding="utf-8"))
     for entry in (ledger.get("templates") or {}).values():
         for row in entry.get("history", []):
-            if row.get("bundle_id") in removed:
-                row["reason"] = f"purged:{purge_id}"
+            if row.get("bundle_id") in removed or _unattributable(row, retained):
+                row["reason"] = f"{_SCRUBBED}{run.purge_id}"
     path.write_text(dumps_compiled(ledger), encoding="utf-8")
 
 
@@ -1057,7 +1097,7 @@ def _step_new_revision(run: _Run) -> None:
             shutil.copytree(cur_path, tmp, copy_function=shutil.copyfile)
             _filter_files(tmp, run.match)
             store._compile(tmp)  # the normal promote path: today's canon
-            _scrub_ledger(tmp / "trust_ledger.json", run.removed, run.purge_id)
+            _scrub_ledger(tmp / "trust_ledger.json", run)
             store._write_manifest(tmp, after, before, [])
             _fsync_tree(tmp)
             fsync_dir(store._snapshots)
@@ -1111,7 +1151,7 @@ def _step_snapshots(run: _Run) -> None:
             shutil.copytree(snap, tmp, copy_function=shutil.copyfile)
             _filter_files(tmp, run.match)
             _filter_hypergraph(tmp / "hypergraph.json", run.match)  # never recompiled (R332)
-            _scrub_ledger(tmp / "trust_ledger.json", run.removed, run.purge_id)
+            _scrub_ledger(tmp / "trust_ledger.json", run)
             _rewrite_manifest(tmp, run.purge_id, run.removed)
             _fsync_tree(tmp)
             j.mark_snapshot(rev, "built")

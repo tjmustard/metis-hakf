@@ -1017,3 +1017,71 @@ def test_triage_and_curate_ingest_every_configured_connector(tmp_path, monkeypat
     inst, _store, _ = make_instance(tmp_path)
     assert hakf("triage", "--root", inst, "--scorer", "mock").exit_code == 0
     assert "local_fs" in seen
+
+
+# -- slice 13: compile honours a purge (R343) --------------------------------------------------
+
+
+def _journal(root, purge_id="0123456789abcdef"):
+    path = root / "queue" / "purge-pending" / f"{purge_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}", encoding="utf-8")
+    return path
+
+
+def test_compile_refuses_while_a_purge_journal_exists_and_writes_nothing(root):
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "elsewhere" / "g.json"
+    _journal(root)
+    result = hakf("compile", "--root", root, "--out", out)
+    assert result.exit_code == 1
+    assert "PurgeInProgress" in result.output and "0123456789abcdef" in result.output
+    assert not out.exists() and not out.parent.exists()
+    assert not (root / "graph" / ".compiled" / "hypergraph.json").exists()
+
+
+def test_compile_takes_the_store_lock(root):
+    import threading
+
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "g.json"
+    done = threading.Event()
+    seen: list[int] = []
+
+    def compile_it() -> None:
+        seen.append(hakf("compile", "--root", root, "--out", out).exit_code)
+        done.set()
+
+    worker = threading.Thread(target=compile_it)
+    with store._locked():
+        worker.start()
+        assert not done.wait(0.5)  # blocked on graph/.lock while another writer holds it
+        assert not out.exists()
+    assert done.wait(10)
+    worker.join()
+    assert seen == [0] and out.exists()
+
+
+def test_compile_waits_for_a_purge_then_refuses_on_its_journal(root):
+    import threading
+
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "g.json"
+    done = threading.Event()
+    seen: list[int] = []
+
+    def compile_it() -> None:
+        seen.append(hakf("compile", "--root", root, "--out", out).exit_code)
+        done.set()
+
+    worker = threading.Thread(target=compile_it)
+    with store._locked():
+        _journal(root)  # a purge, holding the lock, has published its journal
+        worker.start()
+        assert not done.wait(0.5)
+    assert done.wait(10)
+    worker.join()
+    assert seen == [1] and not out.exists()
