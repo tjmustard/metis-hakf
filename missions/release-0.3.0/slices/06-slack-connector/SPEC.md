@@ -86,7 +86,10 @@ fake connection, no socket); L1 checks the live behaviour.
    Tombstones never purge.
 8. **Credentials and logs (R308, R309):** the bot token goes only as `auth=` to the transport; the
    app token is unwrapped once, at `SocketModeClient(app_token=…)`; the `wss://` URL is never logged
-   (`quiet_http_loggers()` before connecting; a test with `caplog` at DEBUG).
+   (`quiet_http_loggers()` before connecting; a test with `caplog` at DEBUG). Adding the
+   `SocketModeClient` `.reveal()` site means updating
+   `tests/unit/test_transport.py::test_only_the_urllib_transport_unwraps_a_secret` to allow exactly
+   that one new site and no other (R339).
 9. **Watcher:** `SlackWatcher(config, client_factory, clock, stop_event)` connects, runs a backfill on
    connect and on every reconnect, runs the worker, and closes the client on stop. `MissingExtra`
    without `[slack]`; `MissingCredential(app_token_env)` without the app token.

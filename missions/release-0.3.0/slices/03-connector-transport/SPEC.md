@@ -10,7 +10,7 @@ intent: "Add one injectable HTTP transport whose stdlib implementation alone ope
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/http.py, src/hakf/connectors/secrets.py, src/hakf/connectors/__init__.py, tests/unit/test_transport.py, "tests/fixtures/connectors/**", spec/compiled/architecture.yml]
@@ -63,6 +63,12 @@ unparseable value falls back to the exponential schedule.
    - `with_backoff(transport, clock, sleeper, max_tries=5)`: on 403/429 with `Retry-After` (seconds
      or HTTP-date) sleep that long; on 5xx or a rate-limit without it, exponential from 1 s capped at
      60 s; after 5 tries raise `ConnectorError`.
+   - **Retry-After cap (R339, replan of this slice):** `MAX_RETRY_AFTER_S = 300`. A finite
+     `Retry-After` (seconds, or an HTTP-date measured against the injected clock) above 300 s raises
+     `ConnectorError` (id and path only, status kept) at once, without sleeping; the cursor does not
+     move, so the next run resumes. A value of 0 or below, or an HTTP-date in the past, sleeps 0 s.
+     Non-finite or unparseable values fall back to the exponential schedule. Worst case per request
+     is therefore 4 × 300 s.
 3. **`ConnectorError(connector_id, what, status=None)`**: its message holds the connector id, the URL
    path (no query string) and the status only, never headers, body or query values.
 4. **Logging (R308):** `quiet_http_loggers()` sets `urllib3`, `http.client` and `slack_sdk` loggers
@@ -71,6 +77,9 @@ unparseable value falls back to the exponential schedule.
    `repr` and fixture-transport record (the slice 2 no-leak fixture); backoff honours both
    `Retry-After` forms in zero real time; `read_token` on a missing var names it; the
    `Authorization`-in-headers refusal.
+   **R339 tests:** `Retry-After: 99999999` and an HTTP-date in year 9999 each raise `ConnectorError`
+   with no `sleeper` call; `Retry-After: 300` sleeps 300 s (fake clock); `-5` and a past date sleep
+   0 s.
 
 ## 3. Implementation Plan (Task List)
 
@@ -92,6 +101,7 @@ unparseable value falls back to the exponential schedule.
 - [x] Only `UrllibTransport` unwraps; `FixtureTransport` never sees `Authorization` (tests).
 - [x] Backoff obeys `Retry-After` and the cap with a fake clock.
 - [x] The no-leak fixture passes with a planted token.
+- [ ] A `Retry-After` above 300 s raises `ConnectorError` without sleeping (R339 tests).
 - [x] The oracle exits 0.
 
 ## Source material
