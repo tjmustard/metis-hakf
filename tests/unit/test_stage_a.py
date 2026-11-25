@@ -165,6 +165,7 @@ import hashlib  # noqa: E402
 import logging  # noqa: E402
 import sqlite3  # noqa: E402
 
+from hakf.connectors.keyed import keyed_sha256  # noqa: E402
 from hakf.connectors.scanner import SCANNER_VERSION, scan  # noqa: E402
 
 LEAKY = [
@@ -228,8 +229,13 @@ def test_the_quarantine_row_has_hashes_and_the_first_hit(tmp_path, fake_tokens):
     stage.ingest(conn)
     (row,) = _rows(inst, "quarantined_chunks")
     env = next(iter(conn.scan()))
-    assert row[2] == hashlib.sha256(env.source_id.encode()).hexdigest()
-    assert row[3] == hashlib.sha256(b"Notes").hexdigest()
+    # R338: the stored hashes are HMAC-SHA256 under the instance key, never a plain sha256
+    assert (
+        row[2]
+        == keyed_sha256(inst, env.source_id)
+        != hashlib.sha256(env.source_id.encode()).hexdigest()
+    )
+    assert row[3] == keyed_sha256(inst, "Notes") != hashlib.sha256(b"Notes").hexdigest()
     assert row[4] == "github_token" and row[1] == "local_fs"
 
 

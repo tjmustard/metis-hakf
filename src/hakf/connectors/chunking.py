@@ -9,6 +9,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from hakf.core.models import SourceEnvelope
+
 _HEADING = re.compile(r"^(#{1,3})[ \t]+(.+?)[ \t#]*$")
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _CUE_TIMING = re.compile(r"^\s*(\S+)\s+-->\s+(\S+)")
@@ -145,3 +147,38 @@ def chunk_source(source_id: str, path: str, text: str) -> list[Chunk]:
     if suffix == "vtt":
         return chunk_vtt(source_id, text)
     return chunk_text(source_id, text)
+
+
+# github:<owner>/<repo>@<sha>, #<n>, #<n>/c<comment id>, #<n>/r<review comment id> (§5.4)
+_GITHUB_ID = re.compile(
+    r"^github:[^/#@]+/[^/#@]+(?:@(?P<sha>[0-9a-f]{40,64})|#(?P<n>[0-9]+)(?:/(?P<k>[cr])(?P<id>[0-9]+))?)$"
+)
+
+
+def chunk_github(env: SourceEnvelope) -> list[Chunk]:
+    """Return the one chunk of a GitHub envelope; ``section_path`` names what it is (R315)."""
+    match = _GITHUB_ID.fullmatch(env.source_id)
+    if match is None:
+        return chunk_source(env.source_id, env.path, env.text)
+    if match["sha"]:
+        section = f"commit {match['sha'][:12]}"
+    elif match["k"] == "c":
+        section = f"comment {match['id']}"
+    elif match["k"] == "r":
+        section = f"review {match['id']}"
+    else:
+        section = f"issue #{match['n']}"
+    chunk = _make(env.source_id, section, env.text)
+    return [chunk] if chunk else []
+
+
+def chunk_envelope(env: SourceEnvelope) -> list[Chunk]:
+    """Chunk an envelope by ``source_type`` first, then by the unchanged path-suffix dispatch.
+
+    ``github`` goes to ``chunk_github`` (only for a ``github:`` source id, so a ``local_fs`` root
+    that is merely labelled ``github`` keeps its suffix chunking). ``slack`` is reserved for the
+    Slack slice and falls through until then.
+    """
+    if env.source_type == "github" and env.source_id.startswith("github:"):
+        return chunk_github(env)
+    return chunk_source(env.source_id, env.path, env.text)

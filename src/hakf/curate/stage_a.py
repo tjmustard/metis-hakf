@@ -6,17 +6,19 @@ from collections.abc import Callable
 from pathlib import Path
 
 from hakf.connectors.base import Quarantine, SourceConnector, StateStore, WorkItem
-from hakf.connectors.chunking import Chunk, chunk_source
+from hakf.connectors.chunking import Chunk, chunk_envelope
+from hakf.connectors.keyed import (
+    MissingInstanceKey,
+    hmac_sha256_hex,
+    instance_key,
+    key_exists,
+)
 from hakf.connectors.scanner import SCANNER_VERSION, scan
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.models import GapFlag
 from hakf.queue.flags import append_flag, read_flag_ids
 
 CURSOR_KEY = "scan"
-
-
-def _sha(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _strings(value: object) -> list[str]:
@@ -69,13 +71,26 @@ class StageA:
         self.store = store or StateStore(self.root, self.clock)
         self.fault = fault
 
+    def _check_key(self) -> None:
+        """Refuse to run when keyed rows exist but the key is gone or unusable (R338).
+
+        A missing key would otherwise be recreated on the next hit, and every earlier keyed row
+        (quarantined or purged content) would stop matching: a silent re-admission.
+        """
+        if key_exists(self.root):
+            instance_key(self.root, create=False)  # validates; raises MissingInstanceKey
+        elif self.store.keyed_rows_exist():
+            raise MissingInstanceKey
+
     def ingest(self, connector: SourceConnector) -> list[WorkItem]:
         """Scan ``connector`` and enqueue every chunk not seen before; return the new items."""
+        self._check_key()
         envelopes = list(connector.scan())
         downgraded = dict(connector.unratified)  # path -> sha256
         fresh: list[Chunk] = []
         quarantined: list[Quarantine] = []
         secret_sources: dict[str, tuple[list[str], set[str], int]] = {}
+        key: bytes | None = None  # created on the first hit, never before
         flag_sources: dict[str, tuple[str, list[str]]] = {}
         for env in envelopes:
             meta = {
@@ -88,23 +103,26 @@ class StageA:
                 meta["domain"] = env.domain
             # the source-level fields: a hit here quarantines every chunk of the source
             source_hits = _hit_ids(env.source_id, env.path, *_strings(meta))
-            source_sha = _sha(env.source_id)
-            for chunk in chunk_source(env.source_id, env.path, env.text):
+            for chunk in chunk_envelope(env):
                 hits = source_hits + _hit_ids(chunk.text, chunk.section_path)
                 if hits:  # before has_chunk and before anything is written
+                    if key is None:
+                        key = instance_key(self.root)
+                    # Every stored identity hash is keyed, whichever field matched (R338).
                     quarantined.append(
                         Quarantine(
-                            chunk.chunk_hash,
-                            source_sha,
-                            _sha(chunk.section_path),
+                            hmac_sha256_hex(key, chunk.chunk_hash),
+                            hmac_sha256_hex(key, env.source_id),
+                            hmac_sha256_hex(key, chunk.section_path),
                             hits[0],
                             SCANNER_VERSION,
                         )
                     )
+                    flag_digest = hmac_sha256_hex(key, env.source_id + str(SCANNER_VERSION))[:16]
                     scopes, ids, count = secret_sources.get(
-                        source_sha, (_safe_scopes(env.acl_scopes), set(), 0)
+                        flag_digest, (_safe_scopes(env.acl_scopes), set(), 0)
                     )
-                    secret_sources[source_sha] = (scopes, ids | set(hits), count + 1)
+                    secret_sources[flag_digest] = (scopes, ids | set(hits), count + 1)
                     continue
                 if self.store.has_chunk(chunk.chunk_hash):
                     continue
@@ -123,6 +141,7 @@ class StageA:
             fresh,
             fault=self.fault,
             quarantined=quarantined,
+            extra_cursors=dict(connector.cursor_updates),
         )
 
     def _flag_unratified(self, sources: dict[str, tuple[str, list[str]]]) -> None:
@@ -148,12 +167,12 @@ class StageA:
     def _flag_secrets(self, sources: dict[str, tuple[list[str], set[str], int]]) -> None:
         """Append one content-free ``secret_quarantined`` flag per source, once per scanner version.
 
-        The flag carries the source's sha256, pattern ids and a count; the scopes are the
-        source's own, so the flag is visible to whoever may see the source.
+        ``sources`` is keyed by the flag digest, ``keyed_sha256(source_id + scanner_version)[:16]``
+        (R338). The flag carries the pattern ids and a count; the scopes are the source's own, so
+        the flag is visible to whoever may see the source.
         """
         existing = read_flag_ids(self.root)
-        for source_sha, (scopes, pattern_ids, count) in sorted(sources.items()):
-            digest = hashlib.sha256(f"{source_sha}{SCANNER_VERSION}".encode()).hexdigest()[:16]
+        for digest, (scopes, pattern_ids, count) in sorted(sources.items()):
             flag_id = f"flag:secret-quarantined:{digest}"
             if flag_id in existing:
                 continue

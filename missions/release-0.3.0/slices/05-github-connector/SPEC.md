@@ -10,7 +10,7 @@ intent: "Ingest GitHub commits through a locked-down local git subprocess and is
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [.gitignore, src/hakf/connectors/keyed.py, src/hakf/connectors/base.py, "src/hakf/queue/**", tests/unit/test_stage_a.py, tests/unit/test_keyed.py, src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]
@@ -105,12 +105,12 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing config and `chunk_envelope` tests (hash pin first).
-- [ ] Task 2: config section and `chunk_envelope`/`chunk_github`; Stage A switch.
-- [ ] Task 3: failing `github_git` tests; implement.
-- [ ] Task 4: synthetic API fixtures; failing `github_api` tests; implement over `sansio`.
-- [ ] Task 5: the import test and the no-leak cases.
-- [ ] Task 6 (R338): failing keyed-hash tests, then `keyed.py`, the Stage A and flag-id change, the
+- [x] Task 1: failing config and `chunk_envelope` tests (hash pin first).
+- [x] Task 2: config section and `chunk_envelope`/`chunk_github`; Stage A switch.
+- [x] Task 3: failing `github_git` tests; implement.
+- [x] Task 4: synthetic API fixtures; failing `github_api` tests; implement over `sansio`.
+- [x] Task 5: the import test and the no-leak cases.
+- [x] Task 6 (R338): failing keyed-hash tests, then `keyed.py`, the Stage A and flag-id change, the
   migration and the `.gitignore` entry with its test. Run the oracle (plain and extras runs).
 
 ## 4. The Negative Space (Constraints)
@@ -126,15 +126,15 @@ Context the builder needs:
 
 ## Proof contract
 
-- [ ] Commits ingest once with cursor, rewrite rescan and shallow-clone refusal (tests).
-- [ ] Issues, PRs and both comment kinds ingest through `sansio` and the fixture transport, with
+- [x] Commits ingest once with cursor, rewrite rescan and shallow-clone refusal (tests).
+- [x] Issues, PRs and both comment kinds ingest through `sansio` and the fixture transport, with
   pagination, 304 and backoff (tests).
-- [ ] The child env holds no token variable; no forbidden module is imported (tests).
-- [ ] Existing `local_fs` chunk hashes are unchanged (test).
-- [ ] No plain hash of a quarantined field or its flag-id derivation is stored; the key is per
+- [x] The child env holds no token variable; no forbidden module is imported (tests).
+- [x] Existing `local_fs` chunk hashes are unchanged (test).
+- [x] No plain hash of a quarantined field or its flag-id derivation is stored; the key is per
   instance and 0600 (R338 tests).
-- [ ] `git check-ignore` covers the key at the example path and at any depth (test).
-- [ ] The oracle (plain and extras runs) exits 0.
+- [x] `git check-ignore` covers the key at the example path and at any depth (test).
+- [x] The oracle (plain and extras runs) exits 0.
 
 ## Source material
 

@@ -322,3 +322,134 @@ def test_local_fs_envelope_carries_the_root_domain(tmp_path):
     assert env.domain == "chem"
     (plain,) = _connector(tmp_path, root).scan()
     assert plain.domain is None
+
+
+# -- github config and chunk dispatch (OPR.0.3.0.5) ------------------------------------------
+
+_REPO = {"owner": "octo", "repo": "demo", "acl_scopes": ["team"]}
+
+
+def _gh_yaml(inst, **repo):
+    entry = {**_REPO, **repo}
+    entry = {k: v for k, v in entry.items() if v is not None}
+    (inst / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump({"github": {"token_env": "GH_TOK", "repos": [entry]}})
+    )
+
+
+def test_github_section_loads_with_defaults(inst):
+    _gh_yaml(inst, domain="chem")
+    cfg = load_connectors_config(inst)
+    (repo,) = cfg.github.repos
+    assert cfg.github.token_env == "GH_TOK" and cfg.roots == []
+    assert (repo.owner, repo.repo, repo.acl_scopes, repo.domain) == (
+        "octo",
+        "demo",
+        ["team"],
+        "chem",
+    )
+    assert repo.path is None and repo.include == [] and repo.rescan_days == 30
+
+
+def test_no_github_section_means_none(inst):
+    (inst / "config" / "connectors.yaml").write_text(yaml.safe_dump({"roots": []}))
+    assert load_connectors_config(inst).github is None
+
+
+@pytest.mark.parametrize("scopes", [None, []])
+def test_a_repo_without_acl_scopes_fails_closed(inst, scopes):
+    _gh_yaml(inst, acl_scopes=scopes)
+    with pytest.raises(ValidationError, match="acl_scopes"):
+        load_connectors_config(inst)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"domain": "Chem"},
+        {"owner": "a/b"},
+        {"repo": "../x"},
+        {"owner": ""},
+        {"rescan_days": 0},
+        {"unknown": 1},
+        {"acl_scopes": [""]},
+    ],
+)
+def test_github_entry_is_validated(inst, bad):
+    _gh_yaml(inst, **bad)
+    with pytest.raises(ValidationError):
+        load_connectors_config(inst)
+
+
+def test_github_token_env_must_be_an_env_name(inst):
+    (inst / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump({"github": {"token_env": "not a name", "repos": []}})
+    )
+    with pytest.raises(ValidationError, match="token_env"):
+        load_connectors_config(inst)
+
+
+# The v0.2.0 chunk hashes of tests/fixtures/sources/release.md under source id
+# "local_fs:/x/release.md". chunk_envelope must reproduce them exactly (R315).
+_PINNED_LOCAL_FS = [
+    ("Release process", "b2a68cb2d84d07c1d1a271b6d0ab5ee470e6f39d2621c6197767ebebddb770a1"),
+    ("Release process > Steps", "fdee099106dc820000baaa4441ec5c017fce701db8d5cb72c3407babce0609ba"),
+    ("Release process > Steps", "b8575ea3520f6b2c7da77ebb3a919bb7d9ccee963e0ccf2275bfb6097c859e70"),
+    (
+        "Release process > Steps > Rollback",
+        "89011a06254f630cbeccf58fda851d701ea46864c71c1291b0974b52d94cd4c3",
+    ),
+]
+
+
+def _env(source_id, source_type, path, text):
+    from hakf.core.models import SourceEnvelope
+
+    return SourceEnvelope(
+        source_id=source_id,
+        source_type=source_type,
+        acl_scopes=["team"],
+        path=path,
+        text=text,
+        sha256="0" * 64,
+        fetched_at=CLOCK.now(),
+    )
+
+
+@pytest.mark.parametrize("source_type", ["doc", "decision_record", "slack", "github"])
+def test_chunk_envelope_leaves_local_fs_chunk_hashes_unchanged(source_type):
+    from hakf.connectors.chunking import chunk_envelope
+
+    env = _env("local_fs:/x/release.md", source_type, "/x/release.md", _fixture("release.md"))
+    assert [(c.section_path, c.chunk_hash) for c in chunk_envelope(env)] == _PINNED_LOCAL_FS
+
+
+def test_chunk_envelope_dispatches_github_by_source_id_shape():
+    from hakf.connectors.chunking import chunk_envelope
+
+    cases = {
+        "github:o/r@" + "a" * 40: "commit " + "a" * 12,
+        "github:o/r#7": "issue #7",
+        "github:o/r#7/c99": "comment 99",
+        "github:o/r#7/r5": "review 5",
+    }
+    for source_id, section in cases.items():
+        (chunk,) = chunk_envelope(_env(source_id, "github", source_id, "# not a heading\n\nbody"))
+        assert chunk.section_path == section
+        assert chunk.text == "# not a heading\n\nbody"  # one chunk: no heading or paragraph split
+
+
+def test_github_chunk_hash_follows_the_text_so_an_edit_is_a_new_chunk():
+    from hakf.connectors.chunking import chunk_envelope
+
+    a = chunk_envelope(_env("github:o/r#7/c9", "github", "p", "before"))
+    b = chunk_envelope(_env("github:o/r#7/c9", "github", "p", "after"))
+    assert a[0].chunk_hash != b[0].chunk_hash
+    assert chunk_envelope(_env("github:o/r#7/c9", "github", "p", "  \n")) == []
+
+
+def test_an_unrecognised_github_source_id_falls_back_to_the_suffix_dispatch():
+    from hakf.connectors.chunking import chunk_envelope
+
+    env = _env("github:o/r#7/zz1", "github", "x.md", "# H\n\npara")
+    assert [c.section_path for c in chunk_envelope(env)] == ["H"]

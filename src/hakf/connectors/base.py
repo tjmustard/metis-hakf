@@ -9,7 +9,7 @@ import json
 import sqlite3
 import threading
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -50,6 +50,10 @@ CREATE TABLE IF NOT EXISTS quarantined_chunks (
     scanner_version INTEGER NOT NULL,
     ts TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS state_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 
@@ -66,7 +70,11 @@ class WorkItem:
 
 @dataclass(frozen=True)
 class Quarantine:
-    """One chunk withheld by the secret scanner: hashes and a pattern id, never content."""
+    """One chunk withheld by the secret scanner: keyed hashes and a pattern id, never content.
+
+    ``chunk_hash``, ``source_id_sha256`` and ``section_path_sha256`` are HMAC-SHA256 values under
+    the instance key (R338; the column names are kept), never a plain hash.
+    """
 
     chunk_hash: str
     source_id_sha256: str
@@ -81,10 +89,14 @@ class SourceConnector(ABC):
     #: Hands Stage A the ``(path, sha256)`` of sources the connector downgraded for want of a
     #: ratification (R14); empty unless a connector does so.
     unratified: list[tuple[str, str]]
+    #: Cursors the connector wants moved with this scan (key -> watermark). Stage A commits them in
+    #: the same transaction as the chunks, so a failed ingest moves none of them.
+    cursor_updates: dict[str, str]
 
     def __init__(self) -> None:
-        """Start with no downgrades recorded."""
+        """Start with no downgrades and no cursor moves recorded."""
         self.unratified = []
+        self.cursor_updates = {}
 
     @property
     @abstractmethod
@@ -112,6 +124,40 @@ class StateStore:
         self._db = sqlite3.connect(self.path, isolation_level=None)
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(_SCHEMA)
+        self._migrate_keyed_hashes()
+
+    def _migrate_keyed_hashes(self) -> None:
+        """Drop pre-R338 quarantine rows once; each ingest re-derives them keyed (R322)."""
+        self._db.execute("BEGIN IMMEDIATE")
+        try:
+            marked = self._db.execute(
+                "SELECT 1 FROM state_meta WHERE key = 'keyed_hash'"
+            ).fetchone()
+            if marked is None:
+                self._db.execute("DELETE FROM quarantined_chunks")
+                self._db.execute("INSERT INTO state_meta (key, value) VALUES ('keyed_hash', '1')")
+            self._db.execute("COMMIT")
+        except BaseException:
+            if self._db.in_transaction:
+                self._db.execute("ROLLBACK")
+            raise
+
+    def keyed_rows_exist(self) -> bool:
+        """Return True when any row that depends on the instance key exists (R338).
+
+        ``quarantined_chunks``, and any ``purged_*`` table a later slice adds.
+        """
+        tables = [
+            name
+            for (name,) in self._db.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+                " AND (name = 'quarantined_chunks' OR name LIKE 'purged\\_%' ESCAPE '\\')"
+            )
+        ]
+        return any(
+            self._db.execute(f"SELECT 1 FROM {name} LIMIT 1").fetchone()  # noqa: S608 - own names
+            for name in tables
+        )
 
     def close(self) -> None:
         """Close the connection."""
@@ -150,13 +196,15 @@ class StateStore:
         chunks: Iterable[Chunk],
         fault: Callable[[], None] | None = None,
         quarantined: Iterable[Quarantine] = (),
+        extra_cursors: Mapping[str, str] | None = None,
     ) -> list[WorkItem]:
         """Record new chunks, enqueue one work item each and move the cursor, atomically.
 
         Chunks whose hash is already processed are ignored (checked inside the transaction, so
         concurrent writers cannot both enqueue one). ``quarantined`` rows land in the same
         transaction (a rescan of a still-quarantined chunk keeps its first row). ``fault`` is a
-        test hook called after every write and before ``COMMIT``.
+        test hook called after every write and before ``COMMIT``. ``extra_cursors`` moves further
+        cursors of the same connector in the same transaction.
 
         Returns:
             The work items created by this call.
@@ -204,12 +252,15 @@ class StateStore:
                         now,
                     ),
                 )
-            self._db.execute(
-                "INSERT INTO cursors (connector_id, key, watermark, updated_at) VALUES (?, ?, ?, ?)"
-                " ON CONFLICT (connector_id, key)"
-                " DO UPDATE SET watermark = excluded.watermark, updated_at = excluded.updated_at",
-                (connector_id, cursor_key, watermark, now),
-            )
+            for key, mark in {cursor_key: watermark, **(extra_cursors or {})}.items():
+                self._db.execute(
+                    "INSERT INTO cursors (connector_id, key, watermark, updated_at)"
+                    " VALUES (?, ?, ?, ?)"
+                    " ON CONFLICT (connector_id, key)"
+                    " DO UPDATE SET watermark = excluded.watermark,"
+                    " updated_at = excluded.updated_at",
+                    (connector_id, key, mark, now),
+                )
             if fault is not None:
                 fault()
             self._db.execute("COMMIT")
