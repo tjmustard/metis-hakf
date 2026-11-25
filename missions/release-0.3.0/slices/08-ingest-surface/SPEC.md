@@ -2,7 +2,7 @@
 id: OPR.0.3.0.8
 slice: 08-ingest-surface
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Expose the connectors through hakf ingest over every configured connect
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/cli.py, tests/unit/test_cli.py, tests/unit/test_surface.py, spec/compiled/architecture.yml]

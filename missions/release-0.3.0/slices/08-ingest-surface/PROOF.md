@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/08-qa.md - qa PASS: auditor oracle 1081 passed/47 extras; no-leak on every new verb; dev4 triage/curate-all-connectors ruled intended
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

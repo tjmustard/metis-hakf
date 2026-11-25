@@ -20,7 +20,7 @@
 | OPR.0.3.0.5 | 05-github-connector | audited | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4 | 2026-11-25T17:56:01+00:00 audited |
 | OPR.0.3.0.6 | 06-slack-connector | audited | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4, OPR.0.3.0.5 | 2026-11-25T18:18:41+00:00 audited |
 | OPR.0.3.0.7 | 07-transcript-srt | audited |  | 2026-11-25T18:25:27+00:00 audited |
-| OPR.0.3.0.8 | 08-ingest-surface | executed | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7 | 2026-11-25T18:31:46+00:00 executed |
+| OPR.0.3.0.8 | 08-ingest-surface | audited | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7 | 2026-11-25T18:40:43+00:00 audited |
 | OPR.0.3.0.9 | 09-purge | compiled | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8 | 2026-11-25T16:47:49+00:00 compiled |
 | OPR.0.3.0.10 | 10-bench-ingest | compiled | OPR.0.3.0.3, OPR.0.3.0.8 | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.11 | 11-live-connectors | compiled | OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10 | 2026-11-25T16:40:46+00:00 compiled |

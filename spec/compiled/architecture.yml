@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -64,12 +64,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -121,12 +121,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -182,12 +182,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -238,12 +238,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -303,12 +303,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -417,12 +417,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
-    summary: patched description
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
+    summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -489,12 +489,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -568,12 +568,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -627,12 +627,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -704,12 +704,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -784,12 +784,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -844,12 +844,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -862,30 +862,29 @@ nodes:
   - tests/unit/test_mcp_stdio.py
   - tests/unit/test_bench.py
   description: >-
-    Tool surface and CLI (R12, R36, R225, R229; US-006, US-019, US-227). mcp_server.py:
-    Surface(root, bound_scopes, clock, store) binds an instance and launch scopes
-    (empty raises ValueError); tools use bound ∩ caller scopes, read one snapshot,
-    return schema_version 0.1, revision and etag. Seven tools: session_manifest, assemble_context_packet,
-    browse_semantics, resolve_semantics, resolve_workflow, flag_knowledge_gap and
-    propose_patch (GapFlag via append_flag; refusals no_effective_scope, rate_limited,
-    invalid_or_too_large). It never imports mcp. mcp_stdio.py: build_server registers
-    the tools on MCPServer('hakf'), lazy mcp import (MissingExtra), stdio only. confirm.py:
-    TTYConfirmer refuses without an interactive stdin, accepts only a typed yes; human_actor()
-    = human:<login>. bench.py: run_packet_bench p50/p95; run_triage_bench times StageBTriageEngine.route
-    per claim (Stage A in a throwaway state dir; nodes from the snapshot, else bootstrap
-    with mock judges in a throwaway copy, node_source snapshot|staged_seed; routes
-    from iteration one); write_baseline(root, record, relpath=baseline-v0.1.0.json,
-    *, merge_key) replaces or merges under merge_key. cli.py: typer app with --root/HAKF_ROOT:
-    version, init, bootstrap, validate (canon, drift, configs, prices.yaml (dspy:
-    no or <=0 price FAILs), manifest hashes, calibrated revision WARN), compile, flag
-    / flag dismiss, triage and curate (both build Stage B from _triage_config(root),
-    config/triage.yaml or defaults; curate has priced judges, hotl_auto, --scorer
-    mock default), judge, approve, discard, status, serve (--scopes/HAKF_SCOPES),
-    bench packet (--out; non-default adds baseline_for v0.2.0), bench triage (mock
-    default, --iterations < 1 exit 2, --out default benchmarks/baseline-v0.2.0.json
-    merged under triage), ratify, calibrate nli (scorer at the model's own pinned
-    revision; records loaded model_revision; writes only <out>/report.json and report.md;
-    exit 2 bad input, 3 suspect label_order); human verbs go through TTYConfirmer.
+    Tool surface and CLI (R12, R36, R225, R229, R303; US-006, US-019, US-227, US-304,
+    US-326). mcp_server.py: Surface(root, bound_scopes, clock, store) binds launch
+    scopes (empty: ValueError); tools use bound and caller scopes, read one snapshot,
+    return schema_version 0.1, revision and etag; seven tools incl. flag_knowledge_gap/propose_patch
+    via append_flag; never imports mcp. mcp_stdio.py: build_server, lazy mcp import
+    (MissingExtra), stdio only. confirm.py: TTYConfirmer, typed yes only; human_actor().
+    bench.py: run_packet_bench p50/p95, run_triage_bench, write_baseline (merge_key).
+    cli.py: typer app with --root/HAKF_ROOT: version, init, bootstrap, validate, compile,
+    flag / flag dismiss, triage and curate (both call _ingest, so they run every configured
+    connector; Stage B from _triage_config), judge, approve, discard, status, serve,
+    bench packet/triage, ratify, calibrate nli; human verbs go through TTYConfirmer.
+    Ingest surface: _build_connectors(root, only, transport, clock) returns _Entry(id,
+    skip, build) for local_fs, github_git, github_api and the Slack backfill (SlackWorker
+    backfill+drain) in that order; a missing extra or unset token variable is one
+    named skip line on stderr; only selects by id (unknown or skipped: exit 2). hakf
+    ingest [--connector] prints <id>: new/quarantined/tombstoned (deltas of state
+    rows); ConnectorError exit 1, id-only. hakf watch slack: no extra, slack section
+    or token variable exit 2; non-blocking flock on WATCH_LOCK_RELPATH queue/state/.watch.lock
+    (held: exit 1; purge uses the same path); SIGINT/SIGTERM stop SlackWatcher, restore
+    handlers, exit 0, release the lock. hakf quarantine list [--json]: counts by connector_id
+    and pattern_id (read-only db). hakf scan-secrets: snapshot nodes, staging, the
+    three jsonl logs, work_items.payload; prints location: pattern_id=count only;
+    exit 3 on a match. None is on the MCP surface.
   inputs:
   - data_type: snapshot_view
     source_id: hakf_store
@@ -901,6 +900,10 @@ nodes:
     external: cli_user
   - data_type: tty_confirmation
     external: terminal
+  - data_type: connector_state_rows
+    source_id: hakf_connectors
+  - data_type: posix_signal
+    external: operating_system
   outputs:
   - data_type: gap_flag
     target_id: hakf_connectors
@@ -913,6 +916,8 @@ nodes:
   - data_type: flag_resolution
     target_id: hakf_connectors
   - data_type: calibration_report_files
+    external: filesystem
+  - data_type: watch_lock
     external: filesystem
   edges:
     depends_on:
@@ -932,12 +937,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
+    summary: patched description, inputs, outputs
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -976,12 +981,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1027,12 +1032,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1068,6 +1073,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.8
   review:
-    reviewed_at: '2026-11-25T18:25:03+00:00'
-    reviewed_by: audit:OPR.0.3.0.7
+    reviewed_at: '2026-11-25T18:40:16+00:00'
+    reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
