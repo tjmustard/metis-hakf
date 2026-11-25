@@ -40,6 +40,9 @@ composition:
     - ref: slices/10-curator/slice.yaml
       order: 100
       active: true
+    - ref: slices/16-triage-novel-ref/slice.yaml
+      order: 105
+      active: true
     - ref: slices/11-bootstrap/slice.yaml
       order: 110
       active: true
@@ -52,10 +55,10 @@ composition:
     - ref: slices/14-rig-metis/slice.yaml
       order: 140
       active: true
+    - ref: slices/17-extend-retires-parent/slice.yaml
+      order: 145
+      active: true
     - ref: slices/15-golden-slice/slice.yaml
       order: 150
-      active: true
-    - ref: slices/16-triage-novel-ref/slice.yaml
-      order: 105
       active: true
 # Optional team and SDLC sections are added here.

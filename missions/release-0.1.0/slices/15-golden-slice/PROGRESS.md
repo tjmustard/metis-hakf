@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: audit_failed
 - status: active
-- last event: 2026-11-25T09:48:30+00:00 executed
+- last event: 2026-11-25T09:50:56+00:00 audit_failed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-11-25T08:50:46+00:00 blocked - usage limit reached during orientation; no files written, slice 15 not started (Start 0d8b45f)
 - 2026-11-25T09:41:18+00:00 executing - escape_tracking: v1 Start 0d8b45f resumed after usage limit
 - 2026-11-25T09:48:30+00:00 executed
+- 2026-11-25T09:50:56+00:00 audit_failed

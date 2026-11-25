@@ -234,6 +234,7 @@ Each R-row is one decision. "Accept" means the red team's proposal is adopted as
 | R40 | Replan OPR.0.1.0.1: the real `uv lock` has operands outside R20 | Lead decision (TJ informed; may overrule): add `MIT-0` (cffi), `CNRI-Python` (regex) and `BSL-1.0` (torch) to `[policy].allowed`. All three are permissive, OSI-approved and non-copyleft, so this widens the permissive list and is not a new exception; `igraph` stays the only one. Also fixed for slice 01: one allowlist entry per locked name+version (exact version, no specifiers); `+cpu` builds are evidenced from the wheel's `METADATA` (`file:<wheel>/METADATA`); a classifier maps to SPDX only through a fixed table of unambiguous classifiers (`pypi:classifier`), and an ambiguous one (`BSD License`, `Other/Proprietary`, bare `GPL`, `Public Domain`, several licence classifiers) needs the LICENSE file. Commit trailer `HACF-Replan-Of: OPR.0.1.0.1` |
 | R41 | Replan OPR.0.1.0.7 (audit of slice 10, row `…075430…`): Stage B sets no `matched_ref` on NOVEL_EXTENSION, so §5.9 step 5 cannot build the SOP's next version | Fix in a new slice 16 (`OPR.0.1.0.16`, order 105: after 10, before 11), because slice 07 is audited and no unfinished slice owns Stage B. Rule: a `neutral` NOVEL_EXTENSION carries `matched_ref` = the first retrieved candidate (RRF order, above `min_retrieval`) that has an R18-aligned sentence (token Jaccard ≥ 0.3), with that sentence's `section`; none aligned → `None` (new node); `no_retrieval` → `None`. This narrows the audit's "top retrieved ref above `min_retrieval`": RRF plus the hashing embedder put nearly every node above 0.0, so the literal rule would turn every NOVEL claim into an extension and break §5.9 step 11's new nodes. The curator is unchanged. Slice 15 now depends on 16 and records three constraints: connectors emit no `domain`, so ids are `node:general:…` (the §5.4 connector config gains no `domain` key in v0.1.0); Stage A chunks are single paragraphs, so `Owner:`/`Decision authority:` share the claim's paragraph; the step-5 claim aligns with an SOP sentence and the step-11 sources align with no existing node. No seed changes. Commit trailer `HACF-Replan-Of: OPR.0.1.0.7` |
 | R42 | Replan OPR.0.1.0.13 (audit iteration 1, row `…083834…`): slice 13 named `FastMCP` (`from mcp.server.fastmcp import FastMCP`), which does not exist in the locked `mcp` 2.3.0; there `mcp.server.fastmcp` is a stub that raises "FastMCP was renamed to MCPServer" | Lead decision (audit option A): slice 13 names `MCPServer` from `mcp.server.mcpserver` (`MCPServer("hakf")`, `@server.tool()`, `run(transport="stdio")`) in §1, Mini-req 4, Task 3/6 and the proof contract. No lock change and no `mcp<2` pin. The proof contract adds that `tests/unit/test_mcp_stdio.py` must pass with the `[mcp]` extra installed (e.g. `UV_PROJECT_ENVIRONMENT=<scratch venv> uv run --frozen --extra mcp pytest tests/unit/test_mcp_stdio.py`), not only skip offline. Only slice 13 is recompiled; no seed changes. Commit trailer `HACF-Replan-Of: OPR.0.1.0.13` |
+| R43 | Replan OPR.0.1.0.15 (audit iteration 1, row `…095120…`): an extension never retires its parent, so the rev-3 packet serves SOP@v1 ("5 kcal/mol", `valid_to` null) beside SOP@v3 ("3 kcal/mol"); and the curator reads `valid_to` from a later clock call than the new version's `valid_from`, so retired and new versions overlap | Lead decision (audit option A): every staged node with a matched parent (extend or supersede) carries the `{ref: X@vN, valid_to}` patch, so at most one version of a logical id is valid at any `as_of` (R8); the patch's `valid_to` is the new version's `valid_from` exactly, with no second clock read and no clamp, and a backwards clock escalates `validity_regression` instead. Option B (the store or packet serves the highest version per id) is rejected: it hides the gap instead of recording the retirement in history. Fix in a new slice 17 (`OPR.0.1.0.17`, node `hakf_curator`, order 145: after 14, before 15), because slice 10 is audited. Slice 15 now depends on 17 and re-runs after it; its text is corrected: req 3 (7) scope is `intra_context` (R8 and the §5.4 field map put the contradicted step in the Context Projection), req 3 (10) is asserted on the whole packet, and its integration files are registered explicitly on `hakf_golden_slice` (no `tests/integration/**` glob, no `--allow-shared`). No seed changes. Commit trailer `HACF-Replan-Of: OPR.0.1.0.15` |
 | RM | RT-M01 to RT-M11 | Applied to `HAKF_Living_Master_Plan.md` (its Change Log, 2026-11-25 resolve entry). In v0.1.0: M04 (contract suite, slice 05), M05 (= R36), M07 (frozen protocols = R6), M11 (`schema_version`, slice 13) |
 
 ### 5.1 Architecture and deviations from the seed
@@ -262,7 +263,7 @@ so nothing can be measured. Slice 01 initialises the ledger. Every slice then re
 
 ### 5.3 Execution order
 01 scaffold → 02 models → 03 canon → 04 compiler → 05 store → 06 connectors → 07 triage →
-08 judges → 09 trust → 10 curator → 16 triage NOVEL ref (R41) → 11 bootstrap → 12 packets → 13 surface+CLI → 14 rig → 15 golden.
+08 judges → 09 trust → 10 curator → 16 triage NOVEL ref (R41) → 11 bootstrap → 12 packets → 13 surface+CLI → 14 rig → 17 extend retires parent (R43) → 15 golden.
 Each slice's `depends_on` is authoritative.
 
 ### 5.4 Contracts
@@ -376,11 +377,11 @@ Each slice's `depends_on` is authoritative.
    `kinetic_sop` now has 1 unresolved attributed flag.
 5. `local_fs` ingests a transcript (`transcript`, authority 2): "novel scaffolds require human
    review before Tier-2 DFT". Stage A → Stage B gives NOVEL_EXTENSION → the synthesizer builds the
-   SOP's next version → the bundle `resolves_flags` the step-4 flag.
+   SOP's next version → the bundle `resolves_flags` the step-4 flag; the prior version gets `valid_to` (R43).
 6. Judges + Parent-vs-Candidate → human approve → rev 2. The flag is resolved.
 7. A ratified `decision_record` source (authority 4) changes the DFT energy-window threshold
    ("5 kcal/mol" → "3 kcal/mol"). Numeric divergence gives CONTRADICTION. The synthesizer writes
-   N+1 with `supersedes_version`, the prior version gets `valid_to`, and a compiled `supersedes`
+   N+1 with `supersedes_version`, the prior version gets `valid_to` = N+1's `valid_from` (R43), and a compiled `supersedes`
    edge appears.
 8. Judges + Parent-vs-Candidate → approve → rev 3.
 9. A restricted-scope node exists in the fixture. It never appears for a `public`-bound packet
@@ -485,6 +486,7 @@ Each slice's `depends_on` is authoritative.
 | OPR.0.1.0.14 | slices/14-rig-metis | Convert the seed rig/metis sketches into a real OpenRig RigSpec and AgentSpecs shipped as package data, with every seed seat permission preserved in HAKF contracts and validation skipped when rig is absent. |
 | OPR.0.1.0.15 | slices/15-golden-slice | Write the synthetic fixtures and example instance and run golden slice C end to end offline, from seed through supersession, ACL, per-template HOTL promotion at its own threshold, auto-promotion and human demotion. |
 | OPR.0.1.0.16 | slices/16-triage-novel-ref | Make a Stage B NOVEL_EXTENSION route carry the first retrieved node with an aligned sentence as matched_ref, so the curator extends that node instead of always building a new one. |
+| OPR.0.1.0.17 | slices/17-extend-retires-parent | Make every new version of an existing node retire its parent in the same bundle, with the parent's valid_to equal to the new version's valid_from, so at most one version of a logical id is valid at any as_of. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
