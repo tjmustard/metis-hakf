@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -31,28 +31,26 @@ nodes:
   description: >-
     Package scaffold for hakf: uv-managed hatchling src layout (MIT, Python >=3.10)
     with core deps and extras triage, judge (dspy>=3.5.0; vendored lm15 routes anthropic/,
-    no litellm/anthropic SDK locked; R232), connectors, mcp, hnx, and since 0.3.0.4
-    slack (slack-sdk>=3.48.0) and github (gidgethub>=6.0.1, pulls uritemplate); CPU-only
-    torch via the pytorch-cpu index; hakf.__version__, HakfError/MissingExtra, [project.scripts]
-    hakf = hakf.cli:app. tests/conftest.py blocks AF_INET/AF_INET6 connect, connect_ex
-    and getaddrinfo (NetworkBlocked) unless marked live and HAKF_LIVE=1; live and
-    live_offline tests skip unless HAKF_LIVE=1 (live_offline keeps the guard); extras-marked
-    tests skip when slack_sdk/gidgethub are absent and fail under -m extras (run in
-    the gitignored .venv-extras). It provides synthetic_tokens()/fake_tokens and assert_no_leak
-    (0.3.0.2). licenses/allowlist.toml holds one reviewed SPDX entry per locked (name,
-    version) plus numpy/scipy bundled_runtime notes (libgfortran, libquadmath) pinned
-    by test_bundled_runtime_notes_are_pinned. test_licences.py fails closed on any
-    unlisted, forbidden or disallowed package, any nvidia-* package, igraph outside
-    [hnx], and any locked aiohttp/httpx/tornado/websockets/websocket-client (R320,
-    R335); test_extras_imports.py proves the gidgethub.sansio and slack_sdk socket_mode
-    imports pull no async HTTP/websocket module. test_footprint.py keeps heavy/optional
-    packages out of the core export. scripts/licence_refresh.py (network) proposes
-    allowlist entries, never writes them. .gitignore excludes tests/candidate_outputs/,
-    .venv-extras/ and **/queue/state/ (R338, the instance HMAC key). tests/live/ holds
-    the live fixtures, replay.py, T3/T4 and (0.3.0.11) L1/L2 test_slack_live.py and
-    test_github_live.py (git leg live_offline), run by file name (R212). test_readme.py
-    pins the README authority list and (0.3.0.12) its v0.3.0 claims and scanner-clean
-    docs; README holds T0-T5, L0-L4, connector/scanner/purge docs; CHANGELOG.md releases.
+    no litellm/anthropic SDK; R232), connectors, mcp, hnx, slack (slack-sdk) and github
+    (gidgethub, uritemplate); CPU-only torch via the pytorch-cpu index; hakf.__version__,
+    HakfError/MissingExtra, [project.scripts] hakf = hakf.cli:app. tests/conftest.py
+    blocks AF_INET/AF_INET6 connect, connect_ex and getaddrinfo (NetworkBlocked) unless
+    marked live and HAKF_LIVE=1; live/live_offline tests skip unless HAKF_LIVE=1;
+    extras-marked tests skip without slack_sdk/gidgethub and fail under -m extras
+    (.venv-extras); synthetic_tokens()/fake_tokens and assert_no_leak. licenses/allowlist.toml:
+    one reviewed SPDX entry per locked package plus numpy/scipy bundled_runtime notes,
+    pinned by test. test_licences.py fails closed on unlisted/forbidden packages,
+    nvidia-*, igraph outside [hnx], locked aiohttp/httpx/tornado/websockets/websocket-client
+    (R320, R335); test_extras_imports.py, test_footprint.py. scripts/licence_refresh.py
+    (network) proposes entries, never writes. .gitignore excludes tests/candidate_outputs/,
+    .venv-extras/, **/queue/state/ (R338). tests/live/ holds fixtures, replay.py,
+    T3/T4, L1/L2 (run by file name, R212). test_readme.py pins README claims; CHANGELOG.md.
+    Since 0.3.1.2: licenses/doi_denylist.toml (two CC BY-NC-ND [[deny]] entries) and
+    licenses/corpus_sources.toml (10 corpus [[source]] DOIs, pending-source-check);
+    tests/unit/test_corpus_guard.py scans git ls-files -co --exclude-standard -- examples
+    evals for denylisted or non-allowlisted DOIs (normalised per mission 5.4) and
+    terray content, fails on any tracked *.pdf or on-disk *.pdf under examples/ or
+    evals/, names file:line, and skips with a reason without .git or a git binary.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -68,12 +66,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
+    summary: patched description
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -125,12 +123,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -186,12 +184,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -242,12 +240,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -319,12 +317,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -434,12 +432,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -506,12 +504,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -585,12 +583,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -644,12 +642,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -721,12 +719,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -798,12 +796,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -858,12 +856,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -953,12 +951,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -997,12 +995,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1050,12 +1048,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1104,12 +1102,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - evals/__init__.py
   - evals/schemas.py
@@ -1156,7 +1154,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.2
   review:
-    reviewed_at: '2026-11-25T21:14:12+00:00'
-    reviewed_by: audit:OPR.0.3.1.1
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T21:26:32+00:00'
+    reviewed_by: audit:OPR.0.3.1.2
+    summary: reviewed; nothing patched

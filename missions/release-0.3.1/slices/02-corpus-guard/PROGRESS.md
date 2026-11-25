@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T21:23:53+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T21:26:50+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-11-25T21:22:00+00:00 audit_failed - audit iteration 1 of 5: req 4 no-git-binary skip missing in test_repo_has_no_pdf
 - 2026-11-25T21:23:00+00:00 executing - execute round 2: fixing req 4 no-git-binary skip in pdf_findings; escape_tracking: v1
 - 2026-11-25T21:23:53+00:00 executed
+- 2026-11-25T21:26:50+00:00 audited

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: Corpus guard 46/46; both repo-level checks skip with a reason without git binary or .git; full suite 1356 passed; src/uv.lock untouched
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
