@@ -34,16 +34,19 @@ composition:
     - ref: slices/08-ingest-surface/slice.yaml
       order: 80
       active: true
+    - ref: slices/09-purge/slice.yaml
+      order: 85
+      active: true
     - ref: slices/10-bench-ingest/slice.yaml
       order: 90
+      active: true
+    - ref: slices/13-purge-ledger-scrub/slice.yaml
+      order: 95
       active: true
     - ref: slices/11-live-connectors/slice.yaml
       order: 100
       active: true
     - ref: slices/12-docs/slice.yaml
       order: 110
-      active: true
-    - ref: slices/09-purge/slice.yaml
-      order: 85
       active: true
 # Optional team and SDLC sections are added here.

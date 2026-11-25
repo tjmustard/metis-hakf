@@ -120,6 +120,7 @@ Plain offline command for every slice: `UV_OFFLINE=1 uv run --frozen pytest -q`,
 | 8 | `08-ingest-surface` | `hakf_surface` | `hakf ingest [--connector <id>]`, `_ingest` over every configured connector, `hakf watch slack` (watch lock, signals), `hakf quarantine list`, `hakf scan-secrets` |
 | 9 | `09-purge` | `hakf_store` | Human-only, journalled, resumable `hakf purge node|source` (R301-R306, R316, R321, R327-R329, R331, R332); trust left unchanged with an advisory flag per template (TJ, RT-306 A) |
 | 10 | `10-bench-ingest` | `hakf_surface` | `bench packet --under-ingest` with a defined load and ABAB blocks (R333), `--baseline-for` (R311), relative `--out` against the working directory (R334), `benchmarks/baseline-v0.3.0.json` (R312) |
+| 10b | `13-purge-ledger-scrub` | `hakf_store` | Runs after slice 10, before 11 (order 95): purge scrubs unattributable trust-ledger reasons and discloses the count (R342); `hakf compile` takes the store lock and refuses during a purge (R343) |
 | 11 | `11-live-connectors` | `hakf_live` | The TJ-run live harness for L1-L3: outputs, the instance-outside-repo guard, fail-not-skip, the post-run scan over the configured token names (R325, R326) |
 | 12 | `12-docs` | `hakf_scaffold` | README (connectors, Slack app and PAT setup, scanner, quarantine, purge and its stated limits), the L0-L4 runbook, CHANGELOG. No version bump (R311) |
 
@@ -141,13 +142,13 @@ exact commands. The live instance root must be outside the repository (slice 11'
 | **L4** | TJ reviews the outputs: both bundles auditable (each node's provenance resolves to a Slack ts or a commit sha), the quarantine record empty or explained, the post-run secret scan clean, `p95_ingest ≤ 1.10 × p95_idle`. TJ records the run id and result in the plan's Change Log and promotes the baseline if wanted | v0.3.0 tag |
 
 **What closes what:**
-- **Mission close:** slices 1-12 audited. No TJ-run step and no v0.2.0 event gates the mission close.
+- **Mission close:** slices 1-13 audited. No TJ-run step and no v0.2.0 event gates the mission close.
 - **The v0.3.0 tag** waits for: (1) the v0.2.0 tag (TJ's T0-T5, then the v0.2.0 release commit);
   (2) the lead's merge-forward of `feature/hakf-v0.2.0` into `feature/hakf-v0.3.0` (§5.3); (3) L0-L4;
   (4) the lead's 0.3.0 release step (§5.3). The lead holds it.
 
 ### Out of scope (v0.3.0), each in a named version
-- **v0.4.0:** docling documents; multi-paragraph chunks; the model-backed `NodeSynthesizer` (TJ, v0.2.0
+- **v0.4.0:** the purge layering clean-up (R344); docling documents; multi-paragraph chunks; the model-backed `NodeSynthesizer` (TJ, v0.2.0
   Q7 A); a real `Embedder`; drive connectors; the general external-instance guard; authenticated
   scopes (RT-M01); **GitHub comment-deletion tombstones** (R318: the API has no deletion feed).
 - **v0.5.0:** routing-threshold retuning; ONNX and GPU NLI.
@@ -250,6 +251,9 @@ mirror RT-ids. Slices cite R-ids.
 | R339 | Replan OPR.0.3.0.3 (audit row `qitem-20261125171547-9d59fc25`, deviations 2 and 9; lead's row `qitem-20261125171611-cbd0904087342644`): D-301 said "honour `Retry-After`" with no cap, so a hostile finite value (99999999 s, or an HTTP-date in year 9999) sleeps for years, up to 4 times; separately, slice 06's Socket Mode `.reveal()` site must be reconciled with slice 03's single-unwrap test | Resolve decision (the artifacts settle it). **`MAX_RETRY_AFTER_S = 300`**: five times the 60 s exponential cap, longer than Slack's and GitHub's documented rate-limit windows usually ask, short enough that one stalled request costs at most 4 × 300 s. A larger finite value raises `ConnectorError` (id and path only) at once, without sleeping; the cursor does not move, so the next run resumes. Zero, negative or past-date values sleep 0 s; non-finite or unparseable values keep the exponential fallback. Slice 03 is recompiled in place (unfinished, audit_failed). Slice 06 gains one line: when it adds the `SocketModeClient` `.reveal()` site, it updates `test_only_the_urllib_transport_unwraps_a_secret` to allow exactly that site. Commit trailer `HACF-Replan-Of: OPR.0.3.0.3` |
 | R340 | Replan from the OPR.0.3.0.5 build (mission NOTES.md; lead's row `qitem-20261125174305-20a022110c3b1177`): `bench.py:128` copytrees a whole instance root, so a bench copy carries `queue/state/instance_hmac.key`, against R338 (the key is never copied) | Resolve decision (the artifacts settle it). Checked at resolve: `bench.py:128` is the only whole-instance copy in `src/`; `git_markdown.py:392, 476` copy snapshot files under `graph/` and `instance.py:68, 74` copy packaged canon and rig data, none of which holds the key. **Every instance copy excludes all of `queue/state/`**, not only the key: a copy keeping quarantine rows without the key would trip R338's fail-closed `MissingInstanceKey`, and no copy needs connector state. One helper `copy_instance` in `bench.py`, used by the seed copy and slice 10's `--load fixture` instance, with tests and a grep guard. Placed in **slice 10** (unfinished, not in flight). Slice 11 adds a post-run check that the run dir holds no `queue/state/` and no file containing the key's bytes. Slice 05 (in audit) is unchanged. Commit trailer `HACF-Replan-Of: OPR.0.3.0.5` |
 | R341 | Replan OPR.0.3.0.9 (audit row `qitem-20261125190523-6ff1159f`, deviation 5, probe P2; lead's row `qitem-20261125190547-97751c67c4d9571c`): a node purge deleted and denylisted every chunk of every source the node cites and wrote `purged_sources`, so an unrelated node's chunks and a pending unrelated work item were destroyed, unchanged unrelated content could never be re-ingested, and the plan did not disclose it. That restores the source-keyed denylist R316 rejected | Resolve decision; no TJ question: Q4 A defines a **source** purge, slice 09's text for a node purge says only "that node", and R316 already chose chunk-level scope. **A node purge removes only the chunk rows the node was built from**: `work_items` whose payload `(source_id, section_path)` matches one of the node's provenance entries (narrowed by `quote_snippet` when a pair matches several chunks, wider set kept if narrowing empties it), and the `processed_chunks` rows joined to them by `chunk_hash`. Their keyed hashes go to `purged_chunks`; **no `purged_sources` row**. Everything else of the cited sources stays. The plan gains `chunk_unrelated` for both kinds (0 for a source purge). **No schema change** (`processed_chunks` lacks `section_path`; `work_items` payloads carry it; a processed row without a work item holds no text and is kept). A source purge is unchanged. Slice 09 is recompiled in place (requirement 12; `audit_failed` kept). Commit trailer `HACF-Replan-Of: OPR.0.3.0.9` |
+| R342 | Replan OPR.0.3.0.9 (audit row `qitem-20261125193113-6ff84907`, deviation 4, probe P6; lead's row `qitem-20261125193136-2d0ae3a44086d8ce`): once retention prunes the snapshot that proved a bundle held a target (the normal case, more promotes than `retain_snapshots`), purge's reason scrub cannot find that bundle, so its `HistoryRow.reason` (which can quote content) survives in every retained `trust_ledger.json`, for source and node purges; US-314's intent fails | Resolve decision; the lead agrees. **Option (a): scrub every unattributable row.** During a purge, a `HistoryRow` whose `bundle_id` is removed **or listed in no retained manifest** gets `reason = purged:<purge_id>`, in N+1 and every rewritten snapshot. Over-scrubs old approval reasons, content-free, no new state; disclosed as the plan count `ledger_rows_unattributable` and in the printed limits. Counters and HITL/HOTL state unchanged (RT-306 A). Rejected: (b) a durable bundle→node index (new persistent state to secure and migrate); (c) documenting only (not acceptable before live ingest). Placed in **new slice 13** (`13-purge-ledger-scrub`, order 95, after 10, before 11); slice 11 now depends on it. Slice 09 stays audited. Commit trailer `HACF-Replan-Of: OPR.0.3.0.9` |
+| R343 | Same audit, deviation 5: `hakf compile` takes no lock, so a compile racing purge step 1 can rewrite a pre-purge `graph/.compiled` | Accept: `hakf compile` takes the store lock and refuses with `PurgeInProgress` while a journal exists. Slice 13 |
+| R344 | Same audit, layering note: `purge.py` imports `hakf.curate.discard`, `hakf.confirm` and `hakf.cli.WATCH_LOCK_RELPATH` (store→curator and store→surface back-edges the ledger refuses as a cycle) | **Deferred to v0.4.0.** No functional risk; moving lock constants and confirmer types to a lower module touches several audited slices' code for graph hygiene only. Recorded in §3 Out of scope |
 | RMP | MP-301..MP-306 | Applied to `HAKF_Living_Master_Plan.md` (Change Log, 2026-11-25 resolve entry): MP-301 renumbering noted; MP-302 Done-when corrected (the mission closes on slices 1-12; the bump is a release step); MP-303 purge Done-when states the whole-root byte search; MP-304 records the diff narrowing as a decision; MP-305 notes R230/R231 is one replan; MP-306 L0 invites the bot and L3's load is defined |
 
 (RT-330 was withdrawn by the red team: H6 holds.)
@@ -311,7 +315,7 @@ mirror RT-ids. Slices cite R-ids.
 
 ### 5.3 Execution order and the lead's steps
 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12, one at a time. Dependencies: 2 on 1; 5 on 3, 4;
-6 on 2, 3, 4; 8 on 2, 5, 6, 7; 9 on 2, 8; 10 on 3, 8; 11 on 5, 6, 8, 10; 12 on 9, 11. Slice 4 runs
+6 on 2, 3, 4; 8 on 2, 5, 6, 7; 9 on 2, 8; 10 on 3, 8; 13 on 8, 9 (runs after 10, before 11); 11 on 5, 6, 8, 10, 13; 12 on 9, 11. Slice 4 runs
 early so a failed lock change triggers the fallback before any connector is built on the extras.
 
 **The lead's steps (not slices):**
@@ -351,7 +355,7 @@ early so a failed lock change triggers the fallback before any connector is buil
   purge_id)`, `purged_bundles(bundle_id PK, purge_id)`.
 - **Purge plan** (printed and hashed): `{kind, target_sha256, revision, nodes: [ids, redacted per
   R305], counts: {node_files, edge_files, snapshots, staged_bundles, flag_lines, resolution_lines,
-  discard_lines, work_items, processed_chunks, chunk_unrelated, ledger_history_rows, manifests}, edge_unrelated_nodes,
+  discard_lines, work_items, processed_chunks, chunk_unrelated, ledger_history_rows, ledger_rows_unattributable, manifests}, edge_unrelated_nodes,
   bundle_unrelated_nodes, bundle_ids, git_tracked_paths}`; `plan_sha256` = sha256 of its canonical
   JSON.
 - **Purge journal** `queue/purge-pending/<purge_id>.json`: `{purge_id, plan, plan_sha256,
@@ -483,6 +487,7 @@ early so a failed lock change triggers the fallback before any connector is buil
 | OPR.0.3.0.10 | slices/10-bench-ingest | Add hakf bench packet --under-ingest with a defined second-process load and ABAB idle/load blocks, an explicit --baseline-for stamp with the measured hakf_version, relative --out against the working directory, and commit benchmarks/baseline-v0.3.0.json. |
 | OPR.0.3.0.11 | slices/11-live-connectors | Build the TJ-run live harness for L1-L3: fail-not-skip preconditions, an instance-outside-repo guard, Slack push/backfill and GitHub checks with mock NLI and judges, content-scoped outputs under tests/candidate_outputs/v0.3.0 and a secret scan covering the configured token names. |
 | OPR.0.3.0.12 | slices/12-docs | Document v0.3.0: connector configuration, Slack app and GitHub PAT setup, the scanner and quarantine, purge and its stated limits, the L0-L4 runbook targeting live files by path, and an unreleased CHANGELOG entry, all scanner-clean and with no version bump. |
+| OPR.0.3.0.13 | slices/13-purge-ledger-scrub | Close the slice 09 audit gaps: a purge scrubs the reason text of every trust-ledger history row whose bundle no retained manifest lists (counters and state unchanged, count disclosed in the plan), and hakf compile takes the store lock and refuses during a purge. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

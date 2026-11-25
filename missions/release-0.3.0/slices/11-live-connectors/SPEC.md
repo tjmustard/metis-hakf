@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
 intent: "Build the TJ-run live harness for L1-L3: fail-not-skip preconditions, an instance-outside-repo guard, Slack push/backfill and GitHub checks with mock NLI and judges, content-scoped outputs under tests/candidate_outputs/v0.3.0 and a secret scan covering the configured token names."
-depends_on: [OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10]
+depends_on: [OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -110,4 +110,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- Slices 5, 6, 8 and 10. Slice 12's runbook carries the commands.
+- Slices 5, 6, 8 and 10, and slice 13 (R342: purge's ledger scrub lands before any live run). Slice 12's runbook carries the commands.
