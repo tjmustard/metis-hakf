@@ -33,7 +33,6 @@ from hakf.store.base import BundleNotFound, HypergraphStore, RevisionConflict
 from hakf.store.git_markdown import GitMarkdownStore
 
 CURATOR = "curator"
-SEED_ACTOR = "bootstrap"  # the actor ``bootstrap`` stages the Day-0 seed bundle under
 NOTIFICATIONS_RELPATH = Path("queue") / "notifications.jsonl"
 
 
@@ -43,10 +42,6 @@ class NeedsHuman(HakfError):
 
 class ApprovalRefused(HakfError):
     """Raised by ``approve`` for a bundle with an escalated or rejected node."""
-
-
-class EmptySeed(ApprovalRefused):
-    """Raised by ``approve`` for a Day-0 seed bundle that stages no nodes (US-215)."""
 
 
 @dataclass(frozen=True)
@@ -203,16 +198,6 @@ def _pending_for(
     return None
 
 
-def _is_seed(bundle: _Bundle) -> bool:
-    """A Day-0 seed is what ``bootstrap`` stages: actor ``bootstrap``, route ``human``, base 0."""
-    m = bundle.manifest
-    return (
-        m.get("actor") == SEED_ACTOR
-        and m.get("route") == "human"
-        and str(m.get("base_revision")) == "0"
-    )
-
-
 def _check_accepted(bundle: _Bundle) -> None:
     """Refuse a node with no recorded CONFIDENT_ACCEPT (R3: nothing escalated or rejected)."""
     for ref in bundle.nodes:
@@ -337,7 +322,6 @@ def approve(
         CanonDrift: when the Canon differs from its last ratification.
         BundleNotFound: when the bundle is not staged, or has been discarded.
         ApprovalRefused: when any node is not a recorded CONFIDENT_ACCEPT.
-        EmptySeed: for a Day-0 seed bundle that stages no nodes (discard it, bootstrap again).
         RevisionConflict: for a node-bearing bundle on a stale base; its events are carried on.
     """
     clock = clock or SystemClock()
@@ -379,12 +363,6 @@ def _approve_locked(
                 f"{exc}; the stale nodes are refused, their escalations and demotions were "
                 f"carried to bundle {carried}: approve that bundle"
             ) from exc
-    if _is_seed(bundle):
-        raise EmptySeed(
-            f"bundle {bundle_id} is a Day-0 seed that stages no nodes; approving it would leave "
-            f"the graph seeded and empty. Run `hakf discard {bundle_id} --reason ...`, then "
-            f"`hakf bootstrap` again"
-        )
     # A node-free bundle carries only pending escalations and R4 demotions, which do not depend on
     # the snapshot it was staged against: re-base it, so another promote cannot make them vanish.
     for attempt in range(_REBASE_ATTEMPTS):

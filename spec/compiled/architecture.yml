@@ -568,7 +568,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -637,14 +637,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.4
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-11-25T14:37:31+00:00'
     reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -714,7 +714,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.4
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-11-25T14:37:31+00:00'
     reviewed_by: audit:OPR.0.2.0.4
@@ -781,7 +781,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -856,14 +856,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.4
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-11-25T14:37:31+00:00'
     reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -900,14 +900,14 @@ nodes:
   spec_refs:
   - OPR.0.1.0.14
   provenance:
-    last_slice: OPR.0.2.0.4
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-11-25T14:37:31+00:00'
     reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -947,7 +947,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.2.0.4
+    last_slice: OPR.0.2.0.3
   review:
     reviewed_at: '2026-11-25T14:37:31+00:00'
     reviewed_by: audit:OPR.0.2.0.4

@@ -25,7 +25,6 @@ from hakf.core.clock import Clock, SystemClock
 from hakf.core.ids import version_ref
 from hakf.core.models import Node, SourceEnvelope
 from hakf.core.templates import TemplateRegistry
-from hakf.curate.approve import SEED_ACTOR
 from hakf.curate.claims import Claim, decompose
 from hakf.curate.curator import BundleReport
 from hakf.curate.diff_builder import DiffEntry, build_manifest, render_diff, write_diff
@@ -60,7 +59,7 @@ __all__ = [
 ]
 
 DEFAULT_CAP = 25
-BOOTSTRAP_ACTOR = SEED_ACTOR
+BOOTSTRAP_ACTOR = "bootstrap"
 KINETIC = "tpl:kinetic_sop:v1"
 DECISION = "tpl:decision_record:v1"
 CONCEPT = "tpl:domain_concept:v1"
@@ -81,7 +80,7 @@ STOPWORDS: frozenset[str] = frozenset(
 
 
 class AlreadySeeded(HakfError):
-    """Raised when the current revision is above 0: Day-0 seeding happens once."""
+    """Raised when the snapshot already holds a node: seeding happens once, into an empty graph."""
 
 
 class BootstrapConfig(BaseModel):
@@ -208,6 +207,9 @@ def bootstrap(
 ) -> BootstrapReport:
     """Stage one capped seed bundle from the corpus under the configured roots.
 
+    Seeding happens once, into an empty graph: a zero-node revision above 0 (an approved node-free
+    seed, or a node-free human edit) does not lock bootstrap out; any node does.
+
     Args:
         root: The instance root.
         cap: Most nodes to stage; overrides ``config/bootstrap.yaml`` (default 25).
@@ -221,15 +223,18 @@ def bootstrap(
         The report. ``bundle_id`` is ``None`` when no passage produced an accepted node.
 
     Raises:
-        AlreadySeeded: when the current revision is above 0.
+        AlreadySeeded: when the current snapshot already holds a node.
         ValueError: for a ``cap`` below 1.
     """
     root = Path(root)
     clock = clock or SystemClock()
     store = store or GitMarkdownStore(root, clock)
     ref = store.current()
-    if ref.revision > 0:
-        raise AlreadySeeded(f"revision {ref.revision} > 0: the graph is already seeded")
+    held = len(list((ref.path / "nodes").glob("*.md")))
+    if held:
+        raise AlreadySeeded(
+            f"revision {ref.revision} holds {held} node(s): the graph is already seeded"
+        )
     limit = load_bootstrap_config(root).cap if cap is None else cap
     if limit < 1:
         raise ValueError(f"cap must be >= 1: {limit}")

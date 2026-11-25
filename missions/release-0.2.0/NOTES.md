@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) BundleManifest is extra=forbid, so carry_key rides in the carried bundle manifest verdicts dict, not as a top-level field. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) FINDING: bootstrap pairs every escalation with an R4 event and discard refuses events, so a real empty seed (all passages rejected) cannot be discarded; the EmptySeed message advice fails. Recovery test strips events by hand. Needs a lead/resolve decision. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.4) scipy 1.15.3/1.17.1 were not in the uv archive cache but their wheels sat in an earlier session scratchpad (dl/); read locally with zipfile, no network. numpy 2.5.5 LICENSE names libgfortran only; no libquadmath. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) R228: test_a_seeded_graph_refuses_bootstrap relied on a node-free revision-1 promote; rewritten to seed a real node, since a node-free revision above 0 must no longer lock bootstrap out. anchors: none
 
 ## Lore capture
 
