@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 13
+  ADR: 19
   STORY: 9
   CANON: 0
 nodes:
@@ -903,3 +903,257 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.10
+- id: ADR-0014
+  type: decision
+  title: Purge is journalled and resumable under one writer lock order; ADR-0006 amended
+    for human purge
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0014-purge-is-journalled-and-resumable-under-one-writer-lock-orde.md
+  content_sha256: 618ab4a76a7b2e27a471206f0011123c0a4937149bd30e55ae34bfa58d7528b6
+  anchors:
+    components:
+    - hakf_store
+    - hakf_connectors
+    - hakf_curator
+    files:
+    - src/hakf/store/git_markdown.py
+    - src/hakf/queue/flags.py
+    - src/hakf/queue/resolutions.py
+    - src/hakf/curate/discard.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/store/purge.py
+  relates_to:
+  - ADR-0006
+  - ADR-0011
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0015
+  type: decision
+  title: Purge apply refuses in agent-harness environments and confirms by plan sha
+    from /dev/tty; ADR-0007 amended
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0015-purge-apply-refuses-in-agent-harness-environments-and-confir.md
+  content_sha256: dfc1200dbfb612b0a5a4bb9ecdadcc1ba8b1c37cb3b17bb187f21881cffe980e
+  anchors:
+    components:
+    - hakf_surface
+    files:
+    - src/hakf/confirm.py
+    - src/hakf/cli.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/store/purge.py
+  relates_to:
+  - ADR-0007
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0016
+  type: decision
+  title: Secret scanner at connector parse and Stage A; quarantine by hash; no allow
+    verb
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0016-secret-scanner-at-connector-parse-and-stage-a-quarantine-by.md
+  content_sha256: bdf8a33710b87ee0022cb603e46fe15bd3669a573bd088a39d2adc7d630ce2b3
+  anchors:
+    components:
+    - hakf_connectors
+    files:
+    - src/hakf/curate/stage_a.py
+    - src/hakf/connectors/base.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/scanner.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0017
+  type: decision
+  title: Connector tokens are Secret values unwrapped only by the stdlib transport
+    and the Socket Mode constructor
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0017-connector-tokens-are-secret-values-unwrapped-only-by-the-std.md
+  content_sha256: 777a6d770b96e667ee19a73e68434b02d2034e43c585b0a7be35e38d965941bb
+  anchors:
+    components:
+    - hakf_connectors
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/http.py
+    - src/hakf/connectors/secrets.py
+    - src/hakf/connectors/slack_socket.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0018
+  type: decision
+  title: Version bump is the lead release step, not a build slice; baseline stamp
+    is explicit
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0018-version-bump-is-the-lead-release-step-not-a-build-slice-base.md
+  content_sha256: 5fab8d62cf3802d46349a94ab414ae90d32e8aaae98e4d55dfd00dfd5ce0472e
+  anchors:
+    components:
+    - hakf_scaffold
+    - hakf_surface
+    files:
+    - pyproject.toml
+    - src/hakf/__init__.py
+    - uv.lock
+    - src/hakf/bench.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:55+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0019
+  type: decision
+  title: Slack push writes content-free intents to a durable inbox before ack; deletions
+    inferred only from complete reads
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0019-slack-push-writes-content-free-intents-to-a-durable-inbox-be.md
+  content_sha256: 92809f93734bb16882195d1adf627a4e98f31e7038e2ea2e580d5f45c9a60cea
+  anchors:
+    components:
+    - hakf_connectors
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/slack.py
+    - src/hakf/connectors/slack_socket.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:55+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
