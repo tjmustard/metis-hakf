@@ -2,7 +2,7 @@
 id: OPR.0.3.1.5
 slice: 05-nli-calibration-pairs
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Write at least 90 NLI calibration pairs whose premises are gold-node se
 depends_on: [OPR.0.3.1.1, OPR.0.3.1.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: ["evals/fixtures/chem_cat_opt_v1/**", tests/unit/test_nli_calibration_pairs.py]

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: auditor full run 1419 passed/57 skipped exit 0; 116 grounded synthetic rows; R31-13 max shared run 7 words; src/ uv.lock unchanged
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
