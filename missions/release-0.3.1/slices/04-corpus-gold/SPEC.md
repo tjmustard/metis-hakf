@@ -2,7 +2,7 @@
 id: OPR.0.3.1.4
 slice: 04-corpus-gold
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Turn the paper sources into the chem-cat-opt-v1 instance: hakf init rev
 depends_on: [OPR.0.3.1.1, OPR.0.3.1.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: ["examples/chem-cat-opt-v1/**", evals/corpus.py, tests/unit/test_chem_cat_instance.py, tests/unit/test_corpus_gold.py, missions/release-0.3.1/NOTES.md]

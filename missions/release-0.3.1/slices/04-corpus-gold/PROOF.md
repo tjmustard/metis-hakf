@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: auditor full run 1411 passed/57 skipped exit 0; publish_gold rev 1, provenance ok, zero skipped ids; src/ uv.lock unchanged
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
