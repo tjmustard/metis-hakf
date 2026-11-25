@@ -61,6 +61,62 @@ def test_dspy_missing_pieces_are_named():
     )
 
 
+def _routing_dspy(lm_init):
+    """A stub dspy whose ``LM.__init__`` is ``lm_init``."""
+    mod = types.ModuleType("dspy")
+    mod.LM = type("LM", (), {"__init__": lm_init})
+    mod.Prediction = type("Prediction", (), {"get_lm_usage": lambda self: {}})
+    return mod
+
+
+def test_dspy_native_anthropic_route_imports_nothing_has_no_mismatch():
+    assert check_dspy(_routing_dspy(lambda self, model, cache=None, max_tokens=None: None)) == []
+
+
+def test_dspy_anthropic_route_needing_litellm_is_named(monkeypatch):
+    import sys
+
+    monkeypatch.delitem(sys.modules, "litellm", raising=False)
+
+    def init(self, model, cache=None, max_tokens=None):
+        sys.modules["litellm"] = types.ModuleType("litellm")
+
+    try:
+        assert check_dspy(_routing_dspy(init)) == ["anthropic/ route needs litellm"]
+    finally:
+        sys.modules.pop("litellm", None)
+
+
+def test_dspy_anthropic_route_needing_the_sdk_is_named(monkeypatch):
+    import sys
+
+    monkeypatch.delitem(sys.modules, "anthropic", raising=False)
+
+    def init(self, model, cache=None, max_tokens=None):
+        sys.modules["anthropic"] = types.ModuleType("anthropic")
+
+    try:
+        assert check_dspy(_routing_dspy(init)) == ["anthropic/ route needs the anthropic SDK"]
+    finally:
+        sys.modules.pop("anthropic", None)
+
+
+def test_dspy_probe_failure_reports_type_only():
+    def init(self, model, cache=None, max_tokens=None):
+        raise ValueError("sk-ant-secret-key-material")
+
+    (msg,) = check_dspy(_routing_dspy(init))
+    assert msg == "anthropic/ route probe failed: ValueError"
+    assert "sk-ant" not in msg
+
+
+def test_dspy_already_imported_litellm_is_not_blamed_on_the_route(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "litellm", types.ModuleType("litellm"))
+    assert check_dspy(_routing_dspy(lambda self, model, cache=None, max_tokens=None: None)) == []
+
+
 def test_dspy_unimportable_reports_not_raises(monkeypatch):
     import sys
 

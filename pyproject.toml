@@ -26,7 +26,7 @@ triage = [
     "onnxruntime>=1.19",
     "torch",
 ]
-judge = ["dspy>=3.4.1"]
+judge = ["dspy>=3.5.0"]
 connectors = ["watchfiles>=1.0"]
 mcp = ["mcp"]
 hnx = ["hypernetx>=2.4"]

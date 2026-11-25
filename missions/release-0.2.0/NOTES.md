@@ -25,6 +25,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.8) bench: --out may be absolute (Path join), so the v0.2.0 baseline is measured against examples/reaction-screening yet lands in the repo-root benchmarks/; the example dir stays untouched. run_triage_bench takes an extra scorer_name kwarg for the record's scorer field. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.9) Golden shadow replay calls the test_step_* functions unchanged: it patches g.bootstrap (inject the shadow panel) and g.make_world (steps 11-12 scorer-only shadow); World gained an optional ensemble field. One golden run makes 30 shadow judge calls (12 bootstrap, 6 each at steps 5, 7, 8): the T4 call estimate for the runbook. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.9) Running tests/live whole under HAKF_LIVE=1 also runs test_licence_refresh.py, which GETs pypi.org; target the three harness files by path when checking the no-input failure. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.10) dspy 3.5.0 LM("anthropic/x") construction reads no key and imports neither litellm nor anthropic; uv lock --offline rewrites only the [judge] specifier line. anchors: none
 
 ## Lore capture
 

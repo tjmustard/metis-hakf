@@ -53,6 +53,33 @@ def check_dspy(dspy: Any = None) -> list[str]:
     has_usage = hasattr(prediction, "get_lm_usage") or "track_usage" in _context_names(dspy)
     if not has_usage:
         out.append("dspy has no usage path (Prediction.get_lm_usage or track_usage)")
+    if not out:  # probing a signature already known to be wrong would only add noise
+        out.extend(_check_native_route(dspy))
+    return out
+
+
+def _check_native_route(dspy: Any) -> list[str]:
+    """Prove the judge's ``anthropic/`` route is native: no litellm, no anthropic SDK (R232).
+
+    Builds the LM only, so there is no request. dspy 3.5.0 does not read a key at construction,
+    so any exception here is a real mismatch; it is reported by type name only, since the text
+    of an exception could carry a credential.
+    """
+    import sys
+
+    from hakf.defaults import JUDGE_PROVIDER_PREFIX
+
+    before = set(sys.modules)
+    try:
+        dspy.LM(JUDGE_PROVIDER_PREFIX + "preflight-probe", cache=False, max_tokens=1)
+    except Exception as exc:  # noqa: BLE001 - preflight reports, never raises
+        return [f"{JUDGE_PROVIDER_PREFIX} route probe failed: {type(exc).__name__}"]
+    new = set(sys.modules) - before
+    out = []
+    if "litellm" in new:
+        out.append(f"{JUDGE_PROVIDER_PREFIX} route needs litellm")
+    if "anthropic" in new:
+        out.append(f"{JUDGE_PROVIDER_PREFIX} route needs the anthropic SDK")
     return out
 
 

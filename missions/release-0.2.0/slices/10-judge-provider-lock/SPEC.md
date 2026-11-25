@@ -10,7 +10,7 @@ intent: "Record that dspy 3.5.0 already reaches Anthropic natively (no lock chan
 depends_on: [OPR.0.2.0.4, OPR.0.2.0.7, OPR.0.2.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/hakf/live/preflight.py, tests/unit/test_live_preflight.py, spec/compiled/architecture.yml]
@@ -104,9 +104,9 @@ pin.
 
 - [x] Task 1 (first build, `7bcd319`): read dspy 3.5.0's LM client and record the route. Done:
   native `lm15`, no extra needed.
-- [ ] Task 2: the `check_dspy` native-route check and its stub tests (failing first).
-- [ ] Task 3: the floor change and the `uv lock` diff check (revert rule).
-- [ ] Task 4: the scratch-env `check_dspy()` re-verification. Then the oracle.
+- [x] Task 2: the `check_dspy` native-route check and its stub tests (failing first).
+- [x] Task 3: the floor change and the `uv lock` diff check (revert rule).
+- [x] Task 4: the scratch-env `check_dspy()` re-verification. Then the oracle.
 
 ## 4. The Negative Space (Constraints)
 
