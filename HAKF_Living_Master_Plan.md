@@ -724,3 +724,9 @@ New (2026-11-25):
   `advisor-lead@kernel`): a purge leaves the trust counters and HITL/HOTL state unchanged and raises
   one advisory, non-blocking `purge_affected_template` flag per affected template. Slice 9 (purge)
   compiled; mission `release-0.3.0` now has all 12 slices compiled and lint clean.
+- `2026-11-25`: **Replan R338** (spec-resolve; slice 02 audit note, row
+  `qitem-20261125170753-38cbc562`): a plain sha256 of a source id or section path that is itself a
+  secret was a confirmation oracle. Every identity hash HAKF stores about quarantined or purged
+  content is now an HMAC with a per-instance random key (`queue/state/instance_hmac.key`), failing
+  closed if the key is lost. Placed in slice 05 (quarantine) and slice 09 (purge); slice 02 stays
+  audited. Pre-live, so existing quarantine rows are dropped once and re-derived.

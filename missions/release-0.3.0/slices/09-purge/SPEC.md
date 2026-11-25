@@ -46,6 +46,8 @@ Context the builder needs:
   denylist checks; `approve.py`, `discard.py` journal check and `purged_bundles` refusal),
   `hakf_bootstrap` (`bootstrap.py` journal check), `hakf_surface` (`cli.py` verb; `mcp_server.py`
   `flag` tool journal check), `hakf_core_models` (`GapFlag.kind` gains `purge_affected_template`).
+- **Replan R338 (`HACF-Replan-Of: OPR.0.3.0.2`):** purge's identity hashes are keyed with slice 05's
+  `keyed_sha256` (requirement 11).
 - **Code facts** (at `22c3b71`): snapshots are `graph/.snapshots/<rev>` behind
   `graph/compiled/revision.json` (`git_markdown.py:157-170, 376-383`); `_revisions()` lists digit
   names (`:344`); `_cleanup_leftovers` removes `.tmp-*` (`:347-356`); `_apply_retention` (`:425`);
@@ -141,6 +143,13 @@ committed.
       changes; other ETags do not.
     - **Gate:** each refusal in requirement 3, with nothing written.
     - **Re-ingest:** the unchanged source enqueues nothing; a changed source enqueues only new chunks.
+
+11. **Keyed hashes (R338):** `target_sha256` (plan, journal, tombstone), `purged_sources.source_id_sha256`,
+    `purged_chunks.chunk_hash` and every hash the tombstone records use `keyed_sha256(root, …)` from
+    `hakf.connectors.keyed`; Stage A compares `keyed_sha256(chunk_hash)` against `purged_chunks`. A
+    missing key with `purged_*` rows present makes Stage A and purge refuse (`MissingInstanceKey`). The
+    canary test also asserts that no plain sha256 of the canary, of the target id or of the source id
+    appears anywhere under the instance root.
 
 ## 3. Implementation Plan (Task List)
 

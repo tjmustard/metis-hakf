@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: hakf_connectors
 parent: null
-hacf_touches: [src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]
+hacf_touches: [src/hakf/connectors/keyed.py, src/hakf/connectors/base.py, "src/hakf/queue/**", tests/unit/test_stage_a.py, tests/unit/test_keyed.py, src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]
 hacf_oracle: [[env, "UV_OFFLINE=1", uv, run, "--frozen", pytest, "-q"], [env, "UV_OFFLINE=1", "UV_PROJECT_ENVIRONMENT=.venv-extras", uv, run, "--frozen", "--extra", slack, "--extra", github, pytest, "-q", "-m", extras], [uv, run, "--frozen", ruff, check, .], [uv, run, "--frozen", ruff, format, "--check", .]]
 lore_refs: []
 hacf_legacy_source: null
@@ -36,6 +36,9 @@ Context the builder needs:
   `tests/unit/test_github.py`, `tests/fixtures/connectors/github/**`; edits
   `src/hakf/connectors/config.py` (the `github:` section), `src/hakf/connectors/chunking.py`
   (`chunk_envelope`, `chunk_github`), `src/hakf/curate/stage_a.py` (calls `chunk_envelope`).
+- **Replan R338 (`HACF-Replan-Of: OPR.0.3.0.2`):** this slice also makes the quarantine's stored
+  hashes and the `secret_quarantined` flag id keyed (requirement 8). Slice 02 is audited and its spec
+  is unchanged; its code is edited here.
 - **Code facts:** `chunk_source` dispatches on the path suffix (`chunking.py:140-147`); chunk hashes
   include `source_id` and `section_path` (`chunking.py:36-39`). Slice 3 gives `HttpTransport`,
   `FixtureTransport`, `with_backoff`, `read_token`, `ConnectorError`; slice 2 gives `scan` and the
@@ -81,13 +84,30 @@ Context the builder needs:
    pages, 304, 403/429 with `Retry-After` (fake clock); no `token_env` variable in the child env; the
    no-leak fixture with a planted token in a commit message and in a malformed API fixture.
 
+8. **Keyed quarantine hashes (R338):** new `hakf.connectors.keyed`: `instance_key(root)` (creates
+   `queue/state/instance_hmac.key`, 32 random bytes, mode 0600, on first use; reads it otherwise; never
+   logs it) and `keyed_sha256(root, value: str) -> str` (HMAC-SHA256 hex). Stage A writes
+   `quarantined_chunks.chunk_hash`, `source_id_sha256` and `section_path_sha256` as keyed hashes for
+   every quarantined chunk (not only when that field matched), and the `secret_quarantined` flag id is
+   `flag:secret-quarantined:<keyed_sha256(source_id + str(scanner_version))[:16]>`. A `state_meta`
+   table holds `keyed_hash=1`; when it is absent on open, existing `quarantined_chunks` rows are deleted
+   and the marker is set. If the key file is missing while `quarantined_chunks` (or, later, `purged_*`)
+   rows exist, Stage A raises `MissingInstanceKey`. **Tests:** a source id and a section path that are
+   themselves a planted token (21 shapes, reuse slice 02's fixture): neither the plain sha256 of the
+   token, nor of the source id or section path, nor its first 16 hex, appears in the SQLite file,
+   `-wal` or `flags.jsonl`; two instances give different stored values for the same chunk; the flag is
+   still deduplicated within one instance; the migration deletes old rows once; the key file is 0600
+   and never appears in captured output; the missing-key refusal.
+
 ## 3. Implementation Plan (Task List)
 
 - [ ] Task 1: failing config and `chunk_envelope` tests (hash pin first).
 - [ ] Task 2: config section and `chunk_envelope`/`chunk_github`; Stage A switch.
 - [ ] Task 3: failing `github_git` tests; implement.
 - [ ] Task 4: synthetic API fixtures; failing `github_api` tests; implement over `sansio`.
-- [ ] Task 5: the import test and the no-leak cases. Run the oracle (plain and extras runs).
+- [ ] Task 5: the import test and the no-leak cases.
+- [ ] Task 6 (R338): failing keyed-hash tests, then `keyed.py`, the Stage A and flag-id change and the
+  migration. Run the oracle (plain and extras runs).
 
 ## 4. The Negative Space (Constraints)
 
@@ -97,6 +117,7 @@ Context the builder needs:
 - **DO NOT** record real GitHub content into fixtures; ids and text are invented.
 - **DO NOT** give a repo entry a default `acl_scopes`.
 - **DO NOT** change the Markdown, text or VTT chunkers' output.
+- **DO NOT** log, print or copy the instance key, or store any unkeyed hash of a quarantined field (R338).
 
 ## Proof contract
 
@@ -105,6 +126,8 @@ Context the builder needs:
   pagination, 304 and backoff (tests).
 - [ ] The child env holds no token variable; no forbidden module is imported (tests).
 - [ ] Existing `local_fs` chunk hashes are unchanged (test).
+- [ ] No plain hash of a quarantined field or its flag-id derivation is stored; the key is per
+  instance and 0600 (R338 tests).
 - [ ] The oracle (plain and extras runs) exits 0.
 
 ## Source material
