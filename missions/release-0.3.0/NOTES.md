@@ -14,6 +14,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 - mission scaffolded.
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) ensure-node skipped core/models.py (owned by hakf_core_models) and architecture.yml (hakf_scaffold); hakf_connectors gained config.py and local_fs.py as exact files. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.2) Scanner entropy rule: the run must not start at "=" (key=VALUE), or a hex run reads as base64 and its 3.0 hex floor never applies; the run class excludes a leading "=". anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.3) Transport: bearer is added with Request.add_unredirected_header so urllib never forwards it on a redirect; a plain 403 is not retried (only 429, or 403 with Retry-After or X-RateLimit-Remaining: 0); a Retry-After wait is not capped at 60 s, only the exponential schedule is. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.3) ensure-node --from-spec skips the glob tests/fixtures/connectors/**; set on hakf_connectors with --files (comma-separated, full list plus the glob). src/hakf/connectors/** already owned the new src files. anchors: none
 
 ## Lore capture
 

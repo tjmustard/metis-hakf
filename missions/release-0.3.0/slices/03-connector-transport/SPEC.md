@@ -10,7 +10,7 @@ intent: "Add one injectable HTTP transport whose stdlib implementation alone ope
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/http.py, src/hakf/connectors/secrets.py, src/hakf/connectors/__init__.py, tests/unit/test_transport.py, "tests/fixtures/connectors/**", spec/compiled/architecture.yml]
@@ -74,10 +74,10 @@ unparseable value falls back to the exponential schedule.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests for `Secret`/`read_token`.
-- [ ] Task 2: `secrets.py`.
-- [ ] Task 3: failing transport and backoff tests with a fake opener and fake clock.
-- [ ] Task 4: `http.py`, `ConnectorError`, `quiet_http_loggers`. Run the oracle.
+- [x] Task 1: failing tests for `Secret`/`read_token`.
+- [x] Task 2: `secrets.py`.
+- [x] Task 3: failing transport and backoff tests with a fake opener and fake clock.
+- [x] Task 4: `http.py`, `ConnectorError`, `quiet_http_loggers`. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -88,11 +88,11 @@ unparseable value falls back to the exponential schedule.
 
 ## Proof contract
 
-- [ ] `Secret` never prints its value; `read_token` reads only the environment (tests).
-- [ ] Only `UrllibTransport` unwraps; `FixtureTransport` never sees `Authorization` (tests).
-- [ ] Backoff obeys `Retry-After` and the cap with a fake clock.
-- [ ] The no-leak fixture passes with a planted token.
-- [ ] The oracle exits 0.
+- [x] `Secret` never prints its value; `read_token` reads only the environment (tests).
+- [x] Only `UrllibTransport` unwraps; `FixtureTransport` never sees `Authorization` (tests).
+- [x] Backoff obeys `Retry-After` and the cap with a fake clock.
+- [x] The no-leak fixture passes with a planted token.
+- [x] The oracle exits 0.
 
 ## Source material
 
