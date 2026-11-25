@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/11-qa.md - qa PASS: README authority list pinned to the Canon by test_readme.py; runbook commands checked against HEAD; oracle 616 passed, ruff clean
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

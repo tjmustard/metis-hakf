@@ -2,7 +2,7 @@
 id: OPR.0.2.0.11
 slice: 11-docs
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Document v0.2.0: restore the README source-authority list from the Cano
 depends_on: [OPR.0.2.0.9, OPR.0.2.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, tests/unit/test_readme.py, spec/compiled/architecture.yml]
