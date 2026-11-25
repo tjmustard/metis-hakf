@@ -2,7 +2,7 @@
 id: OPR.0.3.0.12
 slice: 12-docs
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Document v0.3.0: connector configuration, Slack app and GitHub PAT setu
 depends_on: [OPR.0.3.0.9, OPR.0.3.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, tests/unit/test_readme.py, spec/compiled/architecture.yml]

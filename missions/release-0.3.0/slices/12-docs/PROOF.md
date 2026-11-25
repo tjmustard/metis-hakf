@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/12-qa.md - qa PASS: oracle 4/4 exit 0; 8 round-1 doc claims re-verified against cli.py/purge.py/test_slack_live.py
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
