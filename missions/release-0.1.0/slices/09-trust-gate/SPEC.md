@@ -2,7 +2,7 @@
 id: OPR.0.1.0.9
 slice: 09-trust-gate
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement TrustGate's per-template HITL/HOTL ledger with the defined pa
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_gates_trust
 parent: null
 hacf_touches: [src/hakf/gates/trust.py, src/hakf/queue/resolutions.py, tests/unit/test_trust.py, spec/compiled/architecture.yml]

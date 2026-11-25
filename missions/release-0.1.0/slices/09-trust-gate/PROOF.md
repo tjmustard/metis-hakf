@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/09-qa.md - qa PASS: Oracle exit 0 (276 passed); each template promotes at its own Canon threshold and not one pass earlier
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

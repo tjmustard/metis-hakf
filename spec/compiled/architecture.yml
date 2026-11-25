@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -161,12 +161,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -217,12 +217,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -282,12 +282,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -297,30 +297,30 @@ nodes:
   - tests/unit/test_stage_a.py
   - tests/fixtures/sources/**
   description: >-
-    Source connectors and Stage A for hakf (R14, R15, R17). connectors/base.py: SourceConnector
-    ABC (connector_id, scan() -> SourceEnvelope, optional watch(stop_event), unratified
-    list of (path, sha256)); StateStore is SQLite at queue/state/connector_state.sqlite
-    (WAL) with tables cursors (connector_id, key, watermark), processed_chunks (chunk_hash
-    PK) and work_items (id wi:<hash>, chunk_hash UNIQUE, JSON payload, state pending);
-    commit_chunks writes chunks, work items and the cursor in one BEGIN IMMEDIATE
-    transaction, skips already-processed hashes inside it, calls the fault hook before
-    COMMIT and rolls back on error. connectors/chunking.py: Markdown splits at H1-H3
-    headings (frontmatter stripped, fenced code ignored, section_path 'H1 > H2 > H3')
-    then blank-line paragraphs; VTT per cue with consecutive same-<v Speaker> cues
-    merged (section_path 'cue <start>-<end>'); other files by paragraph. chunk_hash
-    = sha256(source_id NUL section_path NUL normalised text); meta is excluded from
-    the hash. connectors/config.py: Pydantic ConnectorsConfig/RootConfig (extra=forbid;
-    path, source_type, acl_scopes default [instance], include default **/*.md, *.txt,
-    *.vtt) from config/connectors.yaml; missing file means no roots. connectors/local_fs.py:
-    fixed case-insensitive deny list (.env*, *token*, .git, .cache, *.key, *.pem)
-    on every path component, checked before any open; os.walk without following symlinks;
-    resolved files must stay inside their root; non-UTF-8 skipped; source_type and
-    scopes come only from config; a decision_record whose sha256 lacks a source ratification
-    is downgraded to doc and recorded in unratified. watch() needs watchfiles, else
-    MissingExtra('connectors'). curate/stage_a.py: StageA.ingest scans, chunks, drops
-    processed hashes and enqueues the rest exactly once, appending one ratification_missing
-    GapFlag per downgraded sha256 (deduped by flag id). queue/flags.py: append-only
-    queue/flags/flags.jsonl, one flock'd fsync'd write per line.
+    Source connectors, Stage A and the flag queue for hakf (R1, R11, R14, R15, R17).
+    connectors/base.py: SourceConnector ABC (connector_id, scan() -> SourceEnvelope,
+    optional watch, unratified (path, sha256) list); StateStore is SQLite queue/state/connector_state.sqlite
+    (WAL) with cursors, processed_chunks (chunk_hash PK) and work_items (wi:<hash>,
+    chunk_hash UNIQUE, state pending); commit_chunks writes chunks, work items and
+    the cursor in one BEGIN IMMEDIATE transaction, skips processed hashes, calls the
+    fault hook before COMMIT and rolls back on error. connectors/chunking.py: Markdown
+    by H1-H3 heading then paragraph, VTT per cue with same-speaker cues merged, other
+    files by paragraph; chunk_hash = sha256(source_id NUL section_path NUL normalised
+    text), meta excluded. connectors/config.py: ConnectorsConfig/RootConfig (extra=forbid)
+    from config/connectors.yaml; acl_scopes default [instance]; missing file = no
+    roots. connectors/local_fs.py: fixed case-insensitive deny list (.env*, *token*,
+    .git, .cache, *.key, *.pem) on every path component before any open; no symlink
+    following; files confined to their root; non-UTF-8 skipped; source_type and scopes
+    only from config; an unratified decision_record is downgraded to doc and listed.
+    watch() needs watchfiles else MissingExtra('connectors'). curate/stage_a.py: StageA.ingest
+    scans, chunks, drops processed hashes, enqueues the rest once, and appends one
+    ratification_missing GapFlag per downgraded sha256 (deduped by flag id, no node_refs).
+    queue/flags.py: append-only queue/flags/flags.jsonl, one flock'd fsync'd write
+    per line. queue/resolutions.py: append_resolution appends one FlagResolution line
+    to queue/flags/resolutions.jsonl with one write under flock + fsync; unresolved_flags(root,
+    template_id, snapshot_nodes) counts gap|patch|contradiction_rejected flags with
+    no resolution line whose node_refs include a node of that template (ratification_missing
+    never counts; empty node_refs attribute to nothing).
   inputs:
   - data_type: source_files_md_txt_vtt
     external: filesystem
@@ -334,12 +334,18 @@ nodes:
     source_id: hakf_core_models
   - data_type: clock
     source_id: hakf_core_models
+  - data_type: flag_resolution_model
+    source_id: hakf_core_models
   outputs:
   - data_type: connector_state_sqlite_work_items
     external: filesystem
   - data_type: gap_flags_jsonl
     external: filesystem
   - data_type: work_item_list
+    external: caller
+  - data_type: flag_resolutions_jsonl
+    external: filesystem
+  - data_type: unresolved_flag_count
     external: caller
   edges:
     depends_on:
@@ -351,12 +357,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
+    summary: patched description, inputs, outputs
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -417,12 +423,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: patched description
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
+    summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -486,21 +492,66 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.9
   review:
-    reviewed_at: '2026-11-25T07:38:00+00:00'
-    reviewed_by: audit:OPR.0.1.0.8
-    summary: patched description, inputs, outputs, edges.depends_on
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
+    summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    TrustGate (R1, R3, R4, R13): the per-template HITL/HOTL trust ledger as pure functions.
+    gates/trust.py: Pydantic TrustLedger {templates: {template_id: TemplateTrust}}
+    (extra=forbid) with state HITL|HOTL (default HITL), consecutive_passes, total_runs,
+    human_overrides, contradictions, retrieval_count, gap_flag_count, gap_flag_rate,
+    human_edit_distance (running mean) and human_edit_count, cumulative_judge_cost_usd,
+    and append-only history rows {ts, event, from_state, to_state, reason, bundle_id}.
+    load_ledger returns an empty ledger for an absent file; dump_ledger is sort_keys
+    + compact separators; ledger_to_dict/ledger_from_dict are the dict form a store
+    ledger_update exchanges. record_bundle(ledger, nodes_by_template, ensemble_results
+    by node id, approved, bundle_id, clock, *, templates, unresolved=None) adds n_t
+    to total_runs, counts a pass per node of an approved bundle whose ensemble is
+    CONFIDENT_ACCEPT (unanimous when the template requires it) and resets to 0 on
+    any other outcome, then promotes HITL->HOTL when consecutive_passes >= the loaded
+    template's promotion_policy.min_consecutive_passes and the caller-supplied unresolved
+    count for t is 0 (absent = 0), appending a promote history row and returning promoted
+    template ids. demote(ledger, t, trigger, *, templates, clock, reason, bundle_id)
+    for human_edit|human_override (gated by demote_on_human_edit, counts human_overrides),
+    contradiction (gated by demote_on_contradiction, counts contradictions), escalate|reject
+    (always) sets HITL and passes 0 and appends history; unknown template or trigger
+    raises TrustError. ROI: record_retrieval, record_gap_flag (gap_flag_rate = gap
+    flags / retrievals, 0 with none), record_cost, edit_distance = 1 - difflib.SequenceMatcher
+    ratio, record_human_edit. No threshold literal in code; flag resolution IO lives
+    in hakf.queue.resolutions (hakf_connectors).
+  inputs:
+  - data_type: template_promotion_policy
+    source_id: hakf_canon
+  - data_type: clock
+    source_id: hakf_core_models
+  - data_type: ensemble_result
+    external: caller
+  - data_type: unresolved_flag_counts
+    external: caller
+  - data_type: trust_ledger_json
+    external: filesystem
+  outputs:
+  - data_type: trust_ledger_json
+    external: caller
+  - data_type: promoted_template_ids
+    external: caller
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_canon
+    - hakf_core_models
+    - hakf_scaffold
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.9
+  review:
+    reviewed_at: '2026-11-25T07:42:35+00:00'
+    reviewed_by: audit:OPR.0.1.0.9
+    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
+      edges.member_of
