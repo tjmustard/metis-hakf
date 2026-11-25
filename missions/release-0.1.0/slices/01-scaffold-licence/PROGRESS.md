@@ -6,11 +6,15 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executed
 - status: active
-- last event: 2026-11-25T06:32:03+00:00 compiled
+- last event: 2026-11-25T06:50:37+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-11-25T06:32:03+00:00 compiled - created by hyper_scope.py slice create
+- 2026-11-25T06:42:51+00:00 executing - escape_tracking: v1 Start: 653b127
+- 2026-11-25T06:44:09+00:00 blocked - Blocked at Task 6: locked packages cffi (MIT-0), regex (Apache-2.0 AND CNRI-Python), torch PyPI wheels (BSL-1.0 operand) carry SPDX operands outside the spec's allowed list and the spec permits no exception but igraph; policy decision needed.
+- 2026-11-25T06:46:56+00:00 executing - escape_tracking: v1 Start: 3a01b59 (resume after replan R40)
+- 2026-11-25T06:50:37+00:00 executed

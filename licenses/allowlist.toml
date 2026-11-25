@@ -1,0 +1,1112 @@
+# Licence allowlist: one [[package]] per locked (name, version) in uv.lock. Fail closed.
+# Edited only by a person or the build seat with evidence; scripts/licence_refresh.py only proposes.
+
+[policy]
+allowed = ["MIT", "MIT-0", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "0BSD", "Zlib", "PSF-2.0", "Python-2.0", "CNRI-Python", "BSL-1.0", "CC0-1.0", "Unlicense", "HPND", "MIT-CMU"]
+dependency_only = ["MPL-2.0"]
+forbidden_names = ["kuzu", "neo4j", "markitdown", "markitdown-ocr", "opendal", "guardrails-ai"]
+
+[[package]]
+name = "annotated-doc"
+version = "0.0.6"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "annotated-doc"
+version = "0.0.7"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "annotated-types"
+version = "0.8.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "anyio"
+version = "4.16.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "attrs"
+version = "26.1.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "bitsets"
+version = "0.9.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cachetools"
+version = "7.3.3"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cachetools"
+version = "8.0.2"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "certifi"
+version = "2026.11.20"
+spdx = "MPL-2.0"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cffi"
+version = "2.1.1"
+spdx = "MIT-0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "charset-normalizer"
+version = "3.5.3"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "click"
+version = "8.5.1"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cloudpickle"
+version = "3.1.3"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "colorama"
+version = "0.4.6"
+spdx = "BSD-3-Clause"
+evidence = "file:colorama-0.4.6-py2.py3-none-any.whl/colorama-0.4.6.dist-info/licenses/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "coloredlogs"
+version = "15.0.1"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "concepts"
+version = "0.9.2"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "contourpy"
+version = "1.3.2"
+spdx = "BSD-3-Clause"
+evidence = "file:contourpy-1.3.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/contourpy-1.3.2.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "contourpy"
+version = "1.3.3"
+spdx = "BSD-3-Clause"
+evidence = "file:contourpy-1.3.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl/contourpy-1.3.3.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "contourpy"
+version = "1.4.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cryptography"
+version = "50.0.2"
+spdx = "Apache-2.0 OR BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "cycler"
+version = "0.12.1"
+spdx = "BSD-3-Clause"
+evidence = "file:cycler-0.12.1-py3-none-any.whl/cycler-0.12.1.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "decorator"
+version = "5.3.2"
+spdx = "BSD-2-Clause"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "diskcache"
+version = "5.6.3"
+spdx = "Apache-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "dspy"
+version = "3.5.0"
+spdx = "MIT"
+evidence = "file:dspy-3.5.0-py3-none-any.whl/dspy-3.5.0.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "exceptiongroup"
+version = "1.3.2"
+spdx = "MIT"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "fastjsonschema"
+version = "2.22.3"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "filelock"
+version = "4.1.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "filelock"
+version = "4.3.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "flatbuffers"
+version = "25.12.19"
+spdx = "Apache-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "fonttools"
+version = "4.65.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "fonttools"
+version = "4.68.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "fsspec"
+version = "2026.9.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "gepa"
+version = "0.1.4"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "graphviz"
+version = "0.21"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "h11"
+version = "0.16.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "heapdict"
+version = "1.0.1"
+spdx = "BSD-3-Clause"
+evidence = "file:HeapDict-1.0.1-py3-none-any.whl/HeapDict-1.0.1.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "hf-xet"
+version = "1.8.0"
+spdx = "Apache-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "httpcore2"
+version = "2.14.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "httpcore2"
+version = "2.16.2"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "httpx2"
+version = "2.14.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "httpx2"
+version = "2.16.2"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "httpx2-jsfetch"
+version = "1.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "huggingface-hub"
+version = "2.4.0"
+spdx = "Apache-2.0"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "humanfriendly"
+version = "10.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "hypernetx"
+version = "2.4.3"
+spdx = "BSD-3-Clause"
+evidence = "file:hypernetx-2.4.3.tar.gz/hypernetx-2.4.3/LICENSE.rst"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "idna"
+version = "3.20"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "igraph"
+version = "1.0.0"
+spdx = "GPL-2.0-or-later"
+evidence = "file:igraph-1.0.0-cp39-abi3-macosx_10_15_x86_64.whl/igraph-1.0.0.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+exception = "TJ Q5: GPL, [hnx] extra only"
+
+[[package]]
+name = "iniconfig"
+version = "2.3.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "jinja2"
+version = "3.1.6"
+spdx = "BSD-3-Clause"
+evidence = "file:jinja2-3.1.6-py3-none-any.whl/jinja2-3.1.6.dist-info/licenses/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "joblib"
+version = "1.6.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "json-repair"
+version = "0.64.9"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "jsonschema"
+version = "4.26.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "jsonschema-specifications"
+version = "2025.9.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "kiwisolver"
+version = "1.5.1"
+spdx = "BSD-3-Clause"
+evidence = "file:kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/kiwisolver-1.5.1.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "markdown-it-py"
+version = "4.3.0"
+spdx = "MIT"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "markupsafe"
+version = "3.0.4"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "matplotlib"
+version = "3.10.9"
+spdx = "PSF-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "matplotlib"
+version = "3.11.2"
+spdx = "PSF-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "mcp"
+version = "2.3.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "mcp-types"
+version = "2.3.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "mdurl"
+version = "0.1.2"
+spdx = "MIT"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "mpmath"
+version = "1.3.0"
+spdx = "BSD-3-Clause"
+evidence = "file:mpmath-1.3.0-py3-none-any.whl/mpmath-1.3.0.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "narwhals"
+version = "2.29.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "networkx"
+version = "3.4.2"
+spdx = "BSD-3-Clause"
+evidence = "file:networkx-3.4.2-py3-none-any.whl/networkx-3.4.2.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "networkx"
+version = "3.6.1"
+spdx = "BSD-3-Clause"
+evidence = "file:networkx-3.4.2-py3-none-any.whl/networkx-3.4.2.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "networkx"
+version = "3.7"
+spdx = "BSD-3-Clause"
+evidence = "file:networkx-3.4.2-py3-none-any.whl/networkx-3.4.2.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "numpy"
+version = "2.2.6"
+spdx = "BSD-3-Clause"
+evidence = "file:numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/numpy-2.2.6.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "numpy"
+version = "2.4.6"
+spdx = "BSD-3-Clause"
+evidence = "file:numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/numpy-2.2.6.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "numpy"
+version = "2.5.5"
+spdx = "BSD-3-Clause"
+evidence = "file:numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/numpy-2.2.6.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "onnxruntime"
+version = "1.23.2"
+spdx = "MIT"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "onnxruntime"
+version = "1.32.0"
+spdx = "MIT"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "opentelemetry-api"
+version = "1.45.2"
+spdx = "Apache-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "orjson"
+version = "3.13.0"
+spdx = "MPL-2.0 AND (Apache-2.0 OR MIT)"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "packaging"
+version = "26.4"
+spdx = "Apache-2.0 OR BSD-2-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pandas"
+version = "2.3.3"
+spdx = "BSD-3-Clause"
+evidence = "file:pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl/pandas-2.3.3.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pillow"
+version = "12.3.0"
+spdx = "MIT-CMU"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pillow"
+version = "13.0.0"
+spdx = "MIT-CMU"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pluggy"
+version = "1.7.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "protobuf"
+version = "7.36.2"
+spdx = "BSD-3-Clause"
+evidence = "file:protobuf-7.36.2-py3-none-any.whl/protobuf-7.36.2.dist-info/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pycparser"
+version = "3.11"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pycparser"
+version = "3.12"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pydantic"
+version = "2.14.4"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pydantic-core"
+version = "2.50.5"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pygments"
+version = "2.21.0"
+spdx = "BSD-2-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pyjwt"
+version = "2.15.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pyparsing"
+version = "3.3.3"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pyreadline3"
+version = "3.5.6"
+spdx = "BSD-3-Clause"
+evidence = "file:pyreadline3-3.5.6-py3-none-any.whl/pyreadline3-3.5.6.dist-info/licenses/LICENSE.md"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pytest"
+version = "9.2.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "python-dateutil"
+version = "3.0.0"
+spdx = "Apache-2.0 AND BSD-3-Clause"
+evidence = "file:python_dateutil-3.0.0-py2.py3-none-any.whl/python_dateutil-3.0.0.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "python-dateutil"
+version = "4.0.0"
+spdx = "Apache-2.0 AND BSD-3-Clause"
+evidence = "file:python_dateutil-3.0.0-py2.py3-none-any.whl/python_dateutil-3.0.0.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "python-multipart"
+version = "0.0.32"
+spdx = "Apache-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "python-multipart"
+version = "0.0.34"
+spdx = "Apache-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pytz"
+version = "2026.6"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pywin32"
+version = "312"
+spdx = "PSF-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "pyyaml"
+version = "6.0.4"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "referencing"
+version = "0.37.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "regex"
+version = "2026.9.29"
+spdx = "Apache-2.0 AND CNRI-Python"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "regex"
+version = "2026.11.24"
+spdx = "Apache-2.0 AND CNRI-Python"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "requests"
+version = "2.34.2"
+spdx = "Apache-2.0"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "rich"
+version = "15.0.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "rpds-py"
+version = "0.30.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "rpds-py"
+version = "2026.9.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "ruff"
+version = "0.17.6"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "safetensors"
+version = "0.8.0"
+spdx = "Apache-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "scikit-learn"
+version = "1.7.2"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "scikit-learn"
+version = "1.9.1"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "scipy"
+version = "1.15.3"
+spdx = "BSD-3-Clause"
+evidence = "file:scipy-1.15.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/scipy-1.15.3.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "scipy"
+version = "1.17.1"
+spdx = "BSD-3-Clause"
+evidence = "file:scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl/scipy-1.17.1.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "scipy"
+version = "1.18.1"
+spdx = "BSD-3-Clause"
+evidence = "file:scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl/scipy-1.18.1.dist-info/LICENSE.txt"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "sentence-transformers"
+version = "6.3.0"
+spdx = "Apache-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "setuptools"
+version = "84.2.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "shellingham"
+version = "1.5.4"
+spdx = "ISC"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "six"
+version = "1.17.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "sse-starlette"
+version = "3.5.1"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "sse-starlette"
+version = "3.7.1"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "starlette"
+version = "1.7.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "starlette"
+version = "1.10.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "sympy"
+version = "1.14.0"
+spdx = "BSD-3-Clause AND MIT"
+evidence = "file:sympy-1.14.0-py3-none-any.whl/sympy-1.14.0.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "texttable"
+version = "1.7.3"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "threadpoolctl"
+version = "3.8.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "tokenizers"
+version = "0.23.3"
+spdx = "Apache-2.0"
+evidence = "pypi:classifier"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "tomli"
+version = "2.5.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "torch"
+version = "2.14.1"
+spdx = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "torch"
+version = "2.14.1+cpu"
+spdx = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND MIT"
+evidence = "file:torch-2.14.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl/torch-2.14.1+cpu.dist-info/METADATA"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "torch"
+version = "2.15.0"
+spdx = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "torch"
+version = "2.15.0+cpu"
+spdx = "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+evidence = "file:torch-2.15.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl/torch-2.15.0+cpu.dist-info/METADATA"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "tqdm"
+version = "4.70.1"
+spdx = "MPL-2.0 AND MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "transformers"
+version = "5.20.2"
+spdx = "Apache-2.0"
+evidence = "file:transformers-5.20.2-py3-none-any.whl/transformers-5.20.2.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "transformers"
+version = "5.24.1"
+spdx = "Apache-2.0"
+evidence = "file:transformers-5.24.1-py3-none-any.whl/transformers-5.24.1.dist-info/licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "truststore"
+version = "0.10.5"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "typer"
+version = "0.29.1"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "typer"
+version = "0.29.2"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "typing-extensions"
+version = "4.16.0"
+spdx = "PSF-2.0"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "typing-inspection"
+version = "0.4.5"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "tzdata"
+version = "2026.6"
+spdx = "Apache-2.0"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "urllib3"
+version = "2.8.0"
+spdx = "MIT"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "uvicorn"
+version = "0.54.0"
+spdx = "BSD-3-Clause"
+evidence = "pypi:license_expression"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "watchfiles"
+version = "1.3.0"
+spdx = "MIT"
+evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"

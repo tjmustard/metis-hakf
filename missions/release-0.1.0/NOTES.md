@@ -12,6 +12,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-25 - mission scaffolded.
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) uv export has no --no-extras flag; extras are excluded by default, so test_footprint runs uv export --frozen --no-dev --no-hashes (spec text differs). anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) numpy 2.2.6 and scipy wheels bundle libgfortran (GPL-3.0 with GCC exception) and libquadmath (LGPL-2.1+) per their dist-info LICENSE; allowlist records the package's own BSD-3-Clause. TJ may want a policy view on bundled runtime libs in Linux wheels. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.1) PyPI legacy license values BSD and PSF are not SPDX ids; the refresher trusts the license field only when every operand is a known policy id, otherwise needs-file. anchors: none
 
 ## Lore capture
 

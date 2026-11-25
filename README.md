@@ -23,6 +23,7 @@
 - [🤔 What is Metis?](#-what-is-metis)
 - [🧱 Core architecture](#-core-architecture)
 - [🧭 Status & Roadmap](#-status--roadmap)
+- [🧪 Running the tests](#-running-the-tests)
 - [📜 Licence & clean-room rules](#-licence--clean-room-rules)
 - [🙏 Acknowledgements](#-acknowledgements)
 
@@ -96,6 +97,19 @@ are specified but not built. The living plan is
 
 **Install instructions:** none yet. They arrive with the first buildable release.
 
+## 🧪 Running the tests
+
+The suite runs offline. A socket guard blocks every internet connection, so a test that needs the
+network fails instead of hiding a dependency on it:
+
+```bash
+UV_OFFLINE=1 uv run --frozen pytest
+```
+
+Tests marked `live` skip unless `HAKF_LIVE=1`. `python3 scripts/licence_refresh.py` (network
+allowed) proposes allowlist entries for locked packages that have none; it never writes the
+allowlist.
+
 ## 📜 Licence & clean-room rules
 
 - **MIT.** Copyright (c) 2026 Thomas J. L. Mustard Ph.D. See [`LICENSE`](LICENSE).
@@ -104,8 +118,9 @@ are specified but not built. The living plan is
 - **MPL-2.0 is allowed only unmodified and separately installed,** never vendored, copied or bundled.
 - **HyperNetX is an opt-in extra, `hakf[hnx]`,** and it is never bundled. Releases from 2.3.0 require
   the GPL `igraph` library, so install it separately.
-  > **GPL notice.** The `[hnx]` extra pulls in `hypernetx`, which requires GPL-licensed `igraph`. Users
-  > install it themselves. `igraph` is the one named licence exception, and only for `[hnx]`.
+  > **GPL notice.** `hakf[hnx]` installs HyperNetX, which requires `igraph` (GPL). It is never
+  > bundled. Installing it is your choice and its licence applies to your environment. `igraph` is
+  > the one named licence exception in `licenses/allowlist.toml`, and only for `[hnx]`.
 - **Optional extras stay out of the core.** `[judge]` holds `dspy`. `[triage]` takes CPU-only `torch`,
   so no NVIDIA wheels are in the lock.
 - **Never installed, referenced or copied:** `kuzu`, `neo4j`, `markitdown` / `markitdown-ocr`, the

@@ -10,7 +10,7 @@ intent: "Create the uv-managed MIT hakf package skeleton with ruff/pytest gates,
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, README.md, LICENSE, ".gitignore", src/hakf/__init__.py, src/hakf/errors.py, src/hakf/cli.py, tests/conftest.py, tests/unit/test_offline_guard.py, tests/unit/test_licences.py, tests/unit/test_footprint.py, "tests/live/**", "licenses/**", scripts/licence_refresh.py, spec/compiled/architecture.yml]
@@ -192,14 +192,14 @@ test pass. If you cannot classify one, stop and report it to the lead.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `git switch feature/hakf-v0.1.0` (or the branch the lead names). Never commit on
+- [x] Task 1: `git switch feature/hakf-v0.1.0` (or the branch the lead names). Never commit on
   `main`.
-- [ ] Task 2: write `pyproject.toml` (Mini-requirements 1-4). Run `uv lock`, then
+- [x] Task 2: write `pyproject.toml` (Mini-requirements 1-4). Run `uv lock`, then
   `grep -c '^name = "nvidia-' uv.lock` → `0`, then `uv sync`.
-- [ ] Task 3: the package files, `errors.py`, the `cli.py` stub, `.gitignore`, `README.md`.
-- [ ] Task 4: `tests/conftest.py` and the guard test.
-- [ ] Task 5: `scripts/licence_refresh.py`. Run it (network) to get proposals for every lock package.
-- [ ] Task 6: build `licenses/allowlist.toml` from the proposals. For each `needs-file` entry, open
+- [x] Task 3: the package files, `errors.py`, the `cli.py` stub, `.gitignore`, `README.md`.
+- [x] Task 4: `tests/conftest.py` and the guard test.
+- [x] Task 5: `scripts/licence_refresh.py`. Run it (network) to get proposals for every lock package.
+- [x] Task 6: build `licenses/allowlist.toml` from the proposals. For each `needs-file` entry, open
   the dist's licence text. `uv pip download` is **not** allowed: read it from the uv cache, or
   fetch the file the PyPI JSON (or the index) links with `curl`.
   - Set `spdx` from that text, and `evidence = "file:<dist filename>/<path in dist>"`.
@@ -216,8 +216,8 @@ test pass. If you cannot classify one, stop and report it to the lead.
     id: stop and report it to the lead. **Do not** add an exception for it.
   - **igraph:** record its real SPDX (`GPL-2.0-or-later` or as its metadata or file says, never a
     bare `GPL`) with its `exception`. The exception, not the SPDX, is what lets it pass.
-- [ ] Task 7: the licence and footprint tests.
-- [ ] Task 8: run the oracle, `ledger init`, `ensure-node`.
+- [x] Task 7: the licence and footprint tests.
+- [x] Task 8: run the oracle, `ledger init`, `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
@@ -232,19 +232,19 @@ test pass. If you cannot classify one, stop and report it to the lead.
 
 ## Proof contract
 
-- [ ] `uv lock` succeeds. `grep -c '^name = "nvidia-' uv.lock` → `0`. `uv.lock` is committed.
-- [ ] `uv run ruff check .` and `uv run ruff format --check .` → exit 0. The `D` rules are active
+- [x] `uv lock` succeeds. `grep -c '^name = "nvidia-' uv.lock` → `0`. `uv.lock` is committed.
+- [x] `uv run ruff check .` and `uv run ruff format --check .` → exit 0. The `D` rules are active
   (a test file of undocumented public functions under `src/` would fail; checked by hand once, then
   removed).
-- [ ] `test_offline_guard.py`: an INET connect raises, `asyncio` runs, and `socketpair` works.
-- [ ] `allowlist.toml` has one entry per locked `(name, version)`, with no specifiers. The `+cpu`
+- [x] `test_offline_guard.py`: an INET connect raises, `asyncio` runs, and `socketpair` works.
+- [x] `allowlist.toml` has one entry per locked `(name, version)`, with no specifiers. The `+cpu`
   torch entries carry `file:…/METADATA` evidence, and no entry has `UNKNOWN` or `needs-file`.
-- [ ] `test_licences.py` passes. Deleting any allowlist entry makes it fail and name that package
+- [x] `test_licences.py` passes. Deleting any allowlist entry makes it fail and name that package
   (shown once, then restored). `igraph` appears only in the `[hnx]` export.
-- [ ] `test_footprint.py` passes: no heavy or optional package in the core export.
-- [ ] `README.md` contains the `[hnx]` GPL notice and the offline command.
-- [ ] `spec/compiled/architecture.yml` exists and lists `hakf_scaffold`.
-- [ ] The oracle exits 0.
+- [x] `test_footprint.py` passes: no heavy or optional package in the core export.
+- [x] `README.md` contains the `[hnx]` GPL notice and the offline command.
+- [x] `spec/compiled/architecture.yml` exists and lists `hakf_scaffold`.
+- [x] The oracle exits 0.
 
 ## Source material
 
