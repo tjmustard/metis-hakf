@@ -10,7 +10,7 @@ intent: "Add the human-only hakf purge node|source: a content-free plan with a s
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/store/git_markdown.py, "src/hakf/queue/**", src/hakf/curate/stage_a.py, src/hakf/connectors/base.py, src/hakf/curate/curator.py, src/hakf/curate/approve.py, src/hakf/curate/discard.py, src/hakf/curate/bootstrap.py, src/hakf/cli.py, src/hakf/mcp_server.py, src/hakf/core/models.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_git_store.py, tests/unit/test_models.py, spec/compiled/architecture.yml]

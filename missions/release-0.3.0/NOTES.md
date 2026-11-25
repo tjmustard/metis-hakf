@@ -30,6 +30,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: a crash between a snapshot's two renames leaves that revision out of _revisions(), so step 2 takes its revision list from the journal as well as the directory, or the retention count breaks. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: the plan creates the instance key on first use (R338) because target_sha256 is keyed and apply must recompute the same sha; a plan on a fresh instance writes exactly that one file. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: hakf compile leaves graph/.compiled/hypergraph.json, a copy of the pre-purge graph with node ids in it; step 1 refreshes it when it exists. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) A promote prunes the oldest snapshot (retention 3), so purge cannot tell that bundle held a target; its trust-ledger HistoryRow.reason (free text) is not scrubbed. Pre-existing limit, not fixed in round 2. anchors: none
 
 ## Lore capture
 

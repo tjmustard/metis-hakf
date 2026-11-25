@@ -99,7 +99,6 @@ LIMITS = (
     "HAKF cannot reach copies outside the instance root: backups, clones, exports, git history"
     " and anything an agent already read are not changed.",
 )
-_GIT_TRACKED_DIRS = ("graph", "queue")
 
 
 class PurgeError(HakfError):
@@ -293,33 +292,61 @@ def _key(root: Path) -> bytes:
     return instance_key(root)
 
 
-def _chunks_of(root: Path, source_ids: set[str]) -> tuple[list[str], int]:
-    """Return the chunk hashes processed for ``source_ids`` and how many work items hold them."""
+def _chunk_rows(root: Path, source_ids: set[str]) -> dict[str, dict[str, Any] | None]:
+    """Map each chunk hash processed for ``source_ids`` to its work-item payload (None: no item)."""
     db = _ro(root)
     if db is None or not source_ids:
-        return [], 0
+        return {}
     try:
-        hashes: list[str] = []
+        rows: dict[str, dict[str, Any] | None] = {}
         for sid in sorted(source_ids):
-            hashes += [
-                r[0]
-                for r in db.execute(
-                    "SELECT chunk_hash FROM processed_chunks WHERE source_id = ?", (sid,)
-                )
-            ]
-        items = 0
+            for (digest,) in db.execute(
+                "SELECT chunk_hash FROM processed_chunks WHERE source_id = ?", (sid,)
+            ):
+                rows[digest] = None
+        hashes = sorted(rows)
         for i in range(0, len(hashes), 500):
             part = hashes[i : i + 500]
             marks = ",".join("?" * len(part))
-            items += db.execute(
-                f"SELECT COUNT(*) FROM work_items WHERE chunk_hash IN ({marks})",  # noqa: S608
+            for digest, payload in db.execute(
+                f"SELECT chunk_hash, payload FROM work_items WHERE chunk_hash IN ({marks})",  # noqa: S608
                 part,
-            ).fetchone()[0]
-        return sorted(set(hashes)), items
+            ):
+                rows[digest] = json.loads(payload)
+        return rows
     except sqlite3.OperationalError:
-        return [], 0
+        return {}
     finally:
         db.close()
+
+
+def _chunk_scope(root: Path, scope: "_Scope", provenance: list[Any]) -> None:
+    """Decide which chunk rows go (R341): a source purge all of them, a node purge its own only."""
+    rows = _chunk_rows(root, scope.source_ids)
+    if scope.kind == "source":
+        scope.chunk_hashes = sorted(rows)
+        scope.work_items = sum(1 for payload in rows.values() if payload is not None)
+        return
+    matched: set[str] = set()
+    for entry in provenance:
+        pair = [
+            h
+            for h, p in rows.items()
+            if p is not None
+            and p.get("source_id") == entry.source_id
+            and p.get("section_path") == entry.section_path
+        ]
+        if len(pair) > 1:  # narrow by the quote; keep the wider set when nothing contains it
+            narrow = [
+                h for h in pair if entry.quote_snippet in str((rows[h] or {}).get("text", ""))
+            ]
+            pair = narrow or pair
+        matched.update(pair)
+    scope.chunk_hashes = sorted(matched)
+    scope.work_items = sum(1 for h in matched if rows[h] is not None)
+    kept = [h for h in rows if h not in matched]
+    scope.chunk_unrelated = len(kept)
+    scope.work_items_unrelated = sum(1 for h in kept if rows[h] is not None)
 
 
 # -- gathering the scope --------------------------------------------------------------------
@@ -340,6 +367,8 @@ class _Scope:
     promoted: list[str] = field(default_factory=list)
     chunk_hashes: list[str] = field(default_factory=list)
     work_items: int = 0
+    chunk_unrelated: int = 0  # processed_chunks rows of the cited sources that stay (node purge)
+    work_items_unrelated: int = 0
     flag_ids: set[str] = field(default_factory=set)
     flag_lines: int = 0
     resolution_lines: int = 0
@@ -372,6 +401,7 @@ def _gather(store: "GitMarkdownStore", kind: str, target: str, key: bytes) -> _S
     for base in [*snaps.values(), *staged_dirs.values()]:
         for path in sorted((base / "nodes").glob("*.md")):
             files.append((base, _node_id_of(path), path))
+    provenance: list[Any] = []
     if kind == "node":
         if not is_node_id(target):
             raise PurgeError("the target is not a node id")
@@ -379,7 +409,8 @@ def _gather(store: "GitMarkdownStore", kind: str, target: str, key: bytes) -> _S
             scope.node_ids = {target}
         for _b, nid, path in files:
             if nid == target:
-                scope.source_ids |= {p.source_id for p in load_node(path).provenance}
+                provenance += load_node(path).provenance
+        scope.source_ids = {p.source_id for p in provenance}
     else:
         scope.source_ids = {target}
         for _b, nid, path in files:
@@ -426,10 +457,11 @@ def _gather(store: "GitMarkdownStore", kind: str, target: str, key: bytes) -> _S
             scope.templates[tid] = len(held)
 
     # 6. sqlite rows
-    scope.chunk_hashes, scope.work_items = _chunks_of(root, scope.source_ids)
+    _chunk_scope(root, scope, provenance)
 
     # 7. log lines
-    needles = {*scope.node_ids, *scope.source_ids, *removed}
+    # A node purge does not name the source: other nodes' lines may (R341).
+    needles = {*scope.node_ids, *removed, *(scope.source_ids if kind == "source" else ())}
     for line in _lines(root / FLAGS_RELPATH):
         rec = json.loads(line)
         refs = rec.get("node_refs") or []
@@ -466,13 +498,13 @@ def _promoted_removed(snaps: dict[int, Path], match: _Matcher) -> list[str]:
 
 
 def _git_tracked(root: Path, key: bytes) -> list[str]:
-    """Return the tracked paths under ``graph/`` and ``queue/``, node and edge names redacted."""
+    """Return every tracked path under the instance root, node and edge names redacted (U2)."""
     from hakf.connectors.github import _NEUTRAL_CONFIG, _child_env
 
     cmd = ["git"]
     for item in _NEUTRAL_CONFIG:
         cmd += ["-c", item]
-    cmd += ["ls-files", "-z", "--", *_GIT_TRACKED_DIRS]
+    cmd += ["ls-files", "-z"]  # cwd is the instance root: every tracked path under it
     try:
         proc = subprocess.run(  # noqa: S603 - a fixed argv, read-only, env allowlist (R317)
             cmd, cwd=root, env=_child_env(), capture_output=True, timeout=60, check=False
@@ -533,6 +565,8 @@ def _plan_and_scope(
             "discard_lines": scope.discard_lines,
             "work_items": scope.work_items,
             "processed_chunks": len(scope.chunk_hashes),
+            "chunk_unrelated": scope.chunk_unrelated,
+            "work_items_unrelated": scope.work_items_unrelated,
             "ledger_history_rows": scope.ledger_rows,
             "manifests": len(snaps),
         },
@@ -771,23 +805,21 @@ def apply_purge(
     key = _key(root)
     if resumed:
         journal = _Journal.load(root, purge_id)
-        if journal.data["plan_sha256"] != plan_sha:
-            raise PurgeRefused("the journal does not carry this plan sha")
-        if hmac_sha256_hex(key, f"{kind}:{target}") != journal.data["plan"]["target_sha256"]:
-            raise PurgeRefused("the target is not the one this purge was planned for")
+        _check_resumable(journal, plan_sha, key, kind, target)
+        counts = dict(journal.data["plan"]["counts"])
     else:
-        plan, scope, key = _plan_and_scope(store, kind, target)
+        # An early look, before a person is asked to type: the authority is the recompute under the
+        # locks below (U1), but there is no point asking about a plan that already went stale.
+        plan = _plan_and_scope(store, kind, target)[0]
         if plan.sha256 != plan_sha:
             raise PurgeRefused("the plan changed since it was printed; run the dry run again")
-        journal = _Journal(
-            root, purge_id, _new_journal(store, plan, scope, key, actor, reason, clock)
-        )
-    counts = dict(journal.data["plan"]["counts"])
+        counts = dict(plan.data["counts"])
     summary = (
-        f"purge ({journal.data['plan']['kind']}): {counts['node_files']} node files, "
+        f"purge ({kind}): {counts['node_files']} node files, "
         f"{counts['staged_bundles']} staged bundles, {counts['snapshots']} snapshots"
         + (" [resuming an interrupted purge]" if resumed else "")
     )
+    # The confirmer runs BEFORE the locks: a person typing must not hold every writer up.
     ask = confirm or tty_confirm
     if ask(summary, plan_sha[:12]) is not True:
         raise PurgeRefused("the confirmation was not given")
@@ -809,8 +841,11 @@ def apply_purge(
             stack.callback(held.close)
         state = StateStore(root, clock)
         stack.callback(state.close)
-        if not resumed:
-            _publish_journal(state, journal)
+        if resumed:
+            journal = _Journal.load(root, purge_id)  # the file under the locks is the authority
+            _check_resumable(journal, plan_sha, key, kind, target)
+        else:
+            journal = _publish_planned(state, store, kind, target, plan_sha, actor, reason, clock)
         run = _Run(
             store,
             root,
@@ -830,9 +865,57 @@ def apply_purge(
         journal.data["revision_before"],
         journal.data["revision_after"],
         resumed,
-        counts,
+        dict(journal.data["plan"]["counts"]),
         list(journal.data["plan"]["git_tracked_paths"]),
     )
+
+
+def _check_resumable(
+    journal: "_Journal", plan_sha: str, key: bytes, kind: str, target: str
+) -> None:
+    if journal.data["plan_sha256"] != plan_sha:
+        raise PurgeRefused("the journal does not carry this plan sha")
+    if hmac_sha256_hex(key, f"{kind}:{target}") != journal.data["plan"]["target_sha256"]:
+        raise PurgeRefused("the target is not the one this purge was planned for")
+
+
+def _publish_planned(
+    state: StateStore,
+    store: "GitMarkdownStore",
+    kind: str,
+    target: str,
+    plan_sha: str,
+    actor: str,
+    reason: str,
+    clock: Clock,
+) -> "_Journal":
+    """Recompute the plan WHILE every lock is held and publish the journal from that scope (R301).
+
+    The recompute runs inside the state store's ``BEGIN IMMEDIATE``: a Stage A commit either landed
+    before it (the recompute sees it and the sha differs) or waits and then finds the journal. If
+    the sha differs, nothing is written and the locks are released by the caller (U1).
+    """
+    root = store.root
+    db = state._db
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        if pending_purges(root):
+            raise PurgeRefused("a purge started while this one waited; rerun to resume it")
+        plan, scope, key = _plan_and_scope(store, kind, target)
+        if plan.sha256 != plan_sha:
+            raise PurgeRefused("the plan changed since it was printed; run the dry run again")
+        journal = _Journal(
+            root,
+            plan.purge_id,
+            _new_journal(store, plan, scope, key, actor, reason, clock),
+        )
+        journal.save()
+        db.execute("COMMIT")
+    except BaseException:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+    return journal
 
 
 def _new_journal(
@@ -857,26 +940,15 @@ def _new_journal(
         "bundle_ids_removed": scope.bundle_ids,
         "bundle_ids_staged": scope.staged,
         "node_keys": sorted(hmac_sha256_hex(key, n) for n in scope.node_ids),
-        "source_keys": sorted(hmac_sha256_hex(key, s) for s in scope.source_ids),
+        "source_keys": sorted(
+            hmac_sha256_hex(key, s) for s in scope.source_ids if scope.kind == "source"
+        ),
         "chunk_keys": sorted(hmac_sha256_hex(key, h) for h in scope.chunk_hashes),
         "flag_ids_removed": sorted(scope.flag_ids),
         "affected_templates": dict(sorted(scope.templates.items())),
         "snapshots": {},
         "steps": {},
     }
-
-
-def _publish_journal(state: StateStore, journal: _Journal) -> None:
-    """Publish the journal inside a brief ``BEGIN IMMEDIATE`` (Stage A sees it or finished)."""
-    db = state._db
-    db.execute("BEGIN IMMEDIATE")
-    try:
-        journal.save()
-        db.execute("COMMIT")
-    except BaseException:
-        if db.in_transaction:
-            db.execute("ROLLBACK")
-        raise
 
 
 def _run_steps(run: _Run) -> None:
@@ -993,13 +1065,29 @@ def _step_new_revision(run: _Run) -> None:
             tmp.rename(final)
             fsync_dir(store._snapshots)
         store._swap_pointer(after)
-    elif current != after:
+    elif current != after or not j.data["steps"].get("revision_built"):
+        # Under the locks nothing else can promote, so a revision that is not ours is never adopted.
         raise PurgeFailed("the store's revision moved during the purge")
+    _assert_purged(final, run.match)
     store._apply_retention(after)
     compiled = store._compiled / "hypergraph.json"
     if compiled.is_file():  # `hakf compile` leaves a copy of the pre-purge graph
         shutil.copyfile(final / "hypergraph.json", compiled)
     j.mark("new_revision")
+
+
+def _assert_purged(snap: Path, match: _Matcher) -> None:
+    """Step 1's postcondition: no target node, edge or compiled entry is left in revision N+1."""
+    left = any(match(_node_id_of(p)) for p in (snap / "nodes").glob("*.md"))
+    left = left or any(
+        match(_endpoint_id(ep))
+        for p in (snap / "edges").glob("*.yaml")
+        for ep in _read_edge(p).get("endpoints", [])
+    )
+    graph = json.loads((snap / "hypergraph.json").read_text(encoding="utf-8"))
+    left = left or any(match(e["id"]) for e in graph["nodes"].values())
+    if left:
+        raise PurgeFailed("the new revision still holds a purge target; nothing was adopted")
 
 
 # -- step 2: every other retained snapshot ------------------------------------------------------

@@ -304,7 +304,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
@@ -635,7 +635,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -705,14 +705,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -785,7 +785,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
@@ -845,14 +845,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -938,7 +938,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
@@ -982,7 +982,7 @@ nodes:
   spec_refs:
   - OPR.0.1.0.14
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
@@ -1033,7 +1033,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8
@@ -1074,7 +1074,7 @@ nodes:
   spec_refs:
   - OPR.0.2.0.9
   provenance:
-    last_slice: OPR.0.3.0.9
+    last_slice: 09-purge
   review:
     reviewed_at: '2026-11-25T18:40:16+00:00'
     reviewed_by: audit:OPR.0.3.0.8

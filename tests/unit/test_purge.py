@@ -961,3 +961,304 @@ def test_the_canary_planted_through_local_fs_is_gone_after_a_purge(tmp_path):
     from hakf.cli import app
 
     assert CliRunner().invoke(app, ["validate", "--root", str(root)]).exit_code == 0
+
+
+# -- U1: the plan is recomputed under every lock (audit round 1, probes P1/P1b/P1c/P1d) ---------
+
+
+def _state_rows(root: Path, sql: str) -> list[tuple]:
+    import sqlite3
+
+    db = sqlite3.connect(root / "queue" / "state" / "connector_state.sqlite")
+    try:
+        return db.execute(sql).fetchall()
+    finally:
+        db.close()
+
+
+def _pending(root: Path) -> list[Path]:
+    return list((root / "queue" / "purge-pending").glob("*.json"))
+
+
+def _stable(root: Path) -> dict[str, bytes]:
+    """The tree without lock files (a lock file's creation is the lock, not a write)."""
+    return {k: v for k, v in tree(root).items() if not k.endswith(".lock")}
+
+
+def _promote_target_v3(w: World) -> int:
+    manifest = {"base_revision": w.store.current().revision, "actor": "human:x", "route": "t"}
+    v3 = node(TARGET_NODE, SRC, 3, supersedes_version=2, supersedes_dimension="context")
+    return w.store.promote(w.store.stage_bundle(manifest, [v3], [], []), ledger_update=lambda d: d)
+
+
+def _late_chunk(w: World) -> None:
+    text = f"third {CANARY}"
+    digest = hashlib.sha256(f"{SRC}\0{text}".encode()).hexdigest()
+    state = StateStore(w.root, w.clock)
+    state.commit_chunks("stub", "scan", "x", [Chunk(SRC, "Intro", text, digest, {})])
+    state.close()
+
+
+def _stage_late_bundle(w: World) -> None:
+    manifest = {"base_revision": w.store.current().revision, "actor": "human:x", "route": "t"}
+    w.store.stage_bundle(manifest, [node(f"node:chem:{CANARY}-late", SRC)], [], [])
+
+
+def _race_then_refuse_then_purge(w: World, race) -> None:
+    """A writer lands in the confirm window: apply refuses with no journal; a re-plan then works."""
+    plan = w.store.plan("source", SRC)
+
+    def confirm_then_race(_summary: str, _expected: str) -> bool:
+        race(w)
+        return True
+
+    with pytest.raises(PurgeRefused, match="plan changed"):
+        w.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=confirm_then_race, env={},
+            clock=w.clock,
+        )  # fmt: skip
+    assert _pending(w.root) == []  # nothing published, so no writer is locked out
+    again = w.store.plan("source", SRC)
+    assert again.sha256 != plan.sha256
+    w.store.apply("source", SRC, again.sha256, actor="human:tj", confirm=yes, env={}, clock=w.clock)
+    _only_source_and_pruned_ledger_rows(w)
+
+
+def _only_source_and_pruned_ledger_rows(w: World) -> None:
+    """The canary is only in the source file, and in ledger rows of bundles no snapshot still holds.
+
+    A late promote prunes revision 1 (retention 3), and with it the only record that bundle b1
+    carried the target; that row's free-text ``reason`` cannot be matched (reported to the auditor).
+    """
+    pruned = w.bundles["b1"]
+    for rel, data in tree(w.root).items():
+        if CANARY.encode() not in data or rel == "corpus/source.md":
+            continue
+        assert rel.endswith("trust_ledger.json"), rel
+        for entry in (json.loads(data).get("templates") or {}).values():
+            for row in entry["history"]:
+                assert CANARY not in json.dumps(row) or row["bundle_id"] == pruned
+
+
+def test_a_promote_in_the_confirm_window_refuses_cleanly(world):
+    _race_then_refuse_then_purge(world, _promote_target_v3)
+
+
+def test_two_promotes_in_the_confirm_window_do_not_wedge_the_instance(world):
+    def two(w: World) -> None:
+        _promote_target_v3(w)
+        manifest = {"base_revision": w.store.current().revision, "actor": "human:x", "route": "t"}
+        v4 = node(TARGET_NODE, SRC, 4, supersedes_version=3, supersedes_dimension="context")
+        w.store.promote(w.store.stage_bundle(manifest, [v4], [], []), ledger_update=lambda d: d)
+
+    _race_then_refuse_then_purge(world, two)
+
+
+def test_a_staged_bundle_in_the_confirm_window_refuses_cleanly(world):
+    _race_then_refuse_then_purge(world, _stage_late_bundle)
+
+
+def test_a_stage_a_commit_in_the_confirm_window_refuses_cleanly(world):
+    _race_then_refuse_then_purge(world, _late_chunk)
+
+
+def test_a_stage_a_commit_after_the_locks_and_before_the_journal_refuses_cleanly(
+    world, monkeypatch
+):
+    """Stage A takes only the SQLite lock, so it can land once purge holds the file locks."""
+    from hakf.store import purge as purge_mod
+
+    real = purge_mod.curate_lock
+    hit = []
+
+    def lock_then_ingest(root):
+        cm = real(root)
+
+        class Wrapped:
+            def __enter__(self):
+                out = cm.__enter__()
+                hit.append(1)
+                _late_chunk(world)
+                return out
+
+            def __exit__(self, *exc):
+                return cm.__exit__(*exc)
+
+        return Wrapped()
+
+    monkeypatch.setattr(purge_mod, "curate_lock", lock_then_ingest)
+    plan = world.store.plan("source", SRC)
+    before = _stable(world.root)
+    with pytest.raises(PurgeRefused, match="plan changed"):
+        world.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=world.clock
+        )
+    assert hit and _pending(world.root) == []
+    after = _stable(world.root)
+    changed = {k for k in after if after[k] != before.get(k)}
+    assert changed <= {
+        "queue/state/connector_state.sqlite",
+        "queue/state/connector_state.sqlite-wal",
+    }
+
+
+def test_an_unrelated_writer_in_the_confirm_window_does_not_stop_the_purge(world):
+    """A node-free bundle does not change the plan, so the locked recompute still matches."""
+    plan = world.store.plan("source", SRC)
+
+    def confirm_then_stage(_summary: str, _expected: str) -> bool:
+        manifest = {
+            "base_revision": world.store.current().revision,
+            "actor": "human:x",
+            "route": "t",
+        }
+        world.store.stage_bundle(manifest, [], [], [])
+        return True
+
+    result = world.store.apply(
+        "source", SRC, plan.sha256, actor="human:tj", confirm=confirm_then_stage, env={},
+        clock=world.clock,
+    )  # fmt: skip
+    assert result.revision_after == 4
+    assert [r for r, d in tree(world.root).items() if CANARY.encode() in d] == ["corpus/source.md"]
+
+
+def test_a_refusal_under_the_locks_releases_them(world):
+    plan = world.store.plan("source", SRC)
+    _late_chunk(world)
+    with pytest.raises(PurgeRefused):
+        world.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=world.clock
+        )
+    _promote_target_v3(world)  # the store lock, and every other, is free again
+
+
+def test_step_one_never_adopts_a_revision_it_did_not_build(world):
+    from hakf.store import purge as purge_mod
+
+    plan = world.store.plan("source", SRC)
+
+    def fault(point: str) -> None:
+        if point == "after-journal":  # a rogue promote slips in even though writers refuse
+            raise RuntimeError("stop here")
+
+    with pytest.raises(RuntimeError):
+        world.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=world.clock,
+            fault=fault,
+        )  # fmt: skip
+    # the journal is out and revision 4 appears from somewhere else: a resume must refuse it
+    store = world.store
+    (store._snapshots / "4").mkdir()
+    for part in ("nodes", "edges"):
+        (store._snapshots / "4" / part).mkdir()
+    store._swap_pointer(4)
+    with pytest.raises(purge_mod.PurgeFailed):
+        world.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=world.clock
+        )
+
+
+def test_step_one_fails_when_a_target_is_left_in_the_new_revision(world, monkeypatch):
+    from hakf.store import purge as purge_mod
+
+    monkeypatch.setattr(purge_mod, "_filter_files", lambda *_a: None)
+    plan = world.store.plan("source", SRC)
+    with pytest.raises(purge_mod.PurgeFailed, match="still holds"):
+        world.store.apply(
+            "source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=world.clock
+        )
+
+
+# -- U2: every tracked path under the instance root ---------------------------------------------
+
+
+def test_git_tracked_paths_list_every_tracked_path_under_the_root(world):
+    import subprocess
+
+    env = {"GIT_CONFIG_GLOBAL": os.devnull, "HOME": str(world.root), "PATH": os.environ["PATH"]}
+    subprocess.run(["git", "init", "-q"], cwd=world.root, env=env, check=True)
+    subprocess.run(
+        ["git", "add", "corpus/source.md", "config", "graph/.snapshots"],
+        cwd=world.root, env=env, check=True,
+    )  # fmt: skip
+    paths = world.store.plan("source", SRC).data["git_tracked_paths"]
+    assert "corpus/source.md" in paths
+    assert any(p.startswith("config/") for p in paths)
+    assert not any(CANARY in p for p in paths)
+
+
+# -- R341: a node purge removes only its own chunk rows (audit probe P2) -----------------------
+
+
+def _p2_world(tmp_path: Path):
+    """The world plus an unrelated node U of the same source and an unrelated pending item."""
+    w = build_world(tmp_path)
+    other = {**_prov(SRC, "Other"), "quote_snippet": "unrelated"}
+    u = make_node("node:chem:unrelated-fact", 1, title="Unrelated fact", provenance=[other])
+    manifest = {"base_revision": w.store.current().revision, "actor": "human:x", "route": "t"}
+    w.store.promote(w.store.stage_bundle(manifest, [u], [], []), ledger_update=lambda d: d)
+    text = "unrelated pending fact"
+    digest = hashlib.sha256(f"{SRC}\0{text}".encode()).hexdigest()
+    state = StateStore(w.root, w.clock)
+    state.commit_chunks("stub", "scan", "y", [Chunk(SRC, "Other", text, digest, {})])
+    state.close()
+    append_flag(
+        w.root,
+        GapFlag(
+            flag_id="flag:dddddddddddddddd",
+            ts=w.clock.now(),
+            kind="gap",
+            effective_scopes=["instance"],
+            intent=f"unrelated gap about {SRC}",
+            detail="d",
+            graph_revision="3",
+        ),
+        clock=w.clock,
+    )
+    return w, text, digest
+
+
+def test_a_node_purge_removes_only_its_own_chunk_rows(tmp_path):
+    w, text, digest = _p2_world(tmp_path)
+    plan = w.store.plan("node", TARGET_NODE)
+    counts = plan.data["counts"]
+    assert counts["work_items"] == 2 and counts["processed_chunks"] == 2
+    assert counts["chunk_unrelated"] == 1 and counts["work_items_unrelated"] == 1
+    assert CANARY not in plan.render()
+    w.store.apply("node", TARGET_NODE, plan.sha256, actor="human:tj", confirm=yes, env={},
+                  clock=w.clock)  # fmt: skip
+    served = {n.id for n in w.store.read(frozenset({"public"})).nodes}
+    assert "node:chem:unrelated-fact" in served and TARGET_NODE not in served
+    left = _state_rows(w.root, f"SELECT chunk_hash FROM processed_chunks WHERE source_id = '{SRC}'")
+    assert left == [(digest,)]
+    assert _state_rows(w.root, "SELECT chunk_hash FROM work_items WHERE state = 'pending'")
+    assert _state_rows(w.root, f"SELECT 1 FROM work_items WHERE chunk_hash = '{digest}'")
+    assert _state_rows(w.root, "SELECT * FROM purged_sources") == []
+    assert len(_state_rows(w.root, "SELECT * FROM purged_chunks")) == 2
+    # the unrelated flag line that names the source is kept (step 4 drops only the node's own)
+    assert "flag:dddddddddddddddd" in {f["flag_id"] for f in read_flags(w.root)}
+    # re-ingest: the kept chunk enqueues nothing, T's chunks stay refused, a new chunk is admitted
+    state = StateStore(w.root, w.clock)
+    kept = Chunk(SRC, "Other", text, digest, {})
+    assert state.commit_chunks("stub", "scan", "z", [kept]) == []
+    first = hashlib.sha256(f"{SRC}\0first {CANARY}".encode()).hexdigest()
+    assert (
+        state.commit_chunks(
+            "stub", "scan", "z", [Chunk(SRC, "Intro", "first " + CANARY, first, {})]
+        )
+        == []
+    )
+    fresh = Chunk(SRC, "Intro", "brand new", hashlib.sha256(b"new").hexdigest(), {})
+    assert len(state.commit_chunks("stub", "scan", "z", [fresh])) == 1
+    state.close()
+
+
+def test_a_source_purge_still_removes_every_chunk_row_and_writes_purged_sources(tmp_path):
+    w, _text, _digest = _p2_world(tmp_path)
+    plan = w.store.plan("source", SRC)
+    assert plan.data["counts"]["chunk_unrelated"] == 0
+    w.store.apply("source", SRC, plan.sha256, actor="human:tj", confirm=yes, env={}, clock=w.clock)
+    assert _state_rows(w.root, f"SELECT 1 FROM processed_chunks WHERE source_id = '{SRC}'") == []
+    assert len(_state_rows(w.root, "SELECT * FROM purged_sources")) == 1
+    assert "flag:dddddddddddddddd" not in {f["flag_id"] for f in read_flags(w.root)}
