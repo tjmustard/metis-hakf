@@ -2,7 +2,7 @@
 id: OPR.0.1.0.16
 slice: 16-triage-novel-ref
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Make a Stage B NOVEL_EXTENSION route carry the first retrieved node wit
 depends_on: [OPR.0.1.0.7, OPR.0.1.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/triage.py, tests/unit/test_triage.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]

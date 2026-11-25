@@ -362,7 +362,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -391,13 +391,13 @@ nodes:
     table) rule-driven on coverage/negation with seeded N(0,0.01) noise and sha256-keyed
     table logits, reorder_logits, CrossEncoderNLIScorer lazily importing sentence_transformers
     (MissingExtra('triage') otherwise; default model hakf.defaults.NLI_MODEL, native
-    label_order contradiction/entailment/neutral). curate/triage.py: StageBTriageEngine.route/triage
-    applying temperature softmax, numeric check, contradiction and entailment thresholds
-    and the reverse veto, precedence CONTRADICTION > SKIP > NOVEL_EXTENSION; load_triage_config
+    label_order contradiction/entailment/neutral). curate/triage.py: StageBTriageEngine.route/triage:
+    temperature softmax, numeric check, contradiction/entailment thresholds, reverse
+    veto, precedence CONTRADICTION > SKIP > NOVEL_EXTENSION, neutral NOVEL takes the
+    first R18-aligned candidate as matched_ref, else None (R41); load_triage_config
     overlays config/triage.yaml on hakf.defaults.TRIAGE_DEFAULTS. hakf/defaults.py
-    is also the only file holding model-id literals: NLI_MODEL and the judge models
-    (JUDGE_MODEL_SONNET/OPUS/HAIKU), JUDGE_DEFAULTS and PERSONA_DEFAULT_MODEL, read
-    by hakf_gates_judge.
+    alone holds model-id literals (NLI_MODEL, JUDGE_MODEL_SONNET/OPUS/HAIKU, JUDGE_DEFAULTS,
+    PERSONA_DEFAULT_MODEL), read by hakf_gates_judge.
   inputs:
   - data_type: node_models_and_version_refs
     source_id: hakf_core_models
@@ -423,12 +423,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.16
   review:
-    reviewed_at: '2026-11-25T08:02:01+00:00'
-    reviewed_by: audit:OPR.0.1.0.10
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T08:09:01+00:00'
+    reviewed_by: audit:OPR.0.1.0.16
+    summary: patched description
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -492,8 +492,8 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.16
   review:
-    reviewed_at: '2026-11-25T08:02:01+00:00'
-    reviewed_by: audit:OPR.0.1.0.10
+    reviewed_at: '2026-11-25T08:09:01+00:00'
+    reviewed_by: audit:OPR.0.1.0.16
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
@@ -556,7 +556,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -622,7 +622,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.16
   review:
-    reviewed_at: '2026-11-25T08:02:01+00:00'
-    reviewed_by: audit:OPR.0.1.0.10
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T08:09:01+00:00'
+    reviewed_by: audit:OPR.0.1.0.16
+    summary: reviewed; nothing patched

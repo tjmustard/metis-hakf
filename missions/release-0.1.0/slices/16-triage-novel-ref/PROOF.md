@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/16-qa.md - qa PASS: neutral claim aligned with a retrieved node routes NOVEL_EXTENSION with that node as matched_ref and the curator extends it to @v2; oracle exit 0 (305 passed)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
