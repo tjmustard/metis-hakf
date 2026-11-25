@@ -1,0 +1,21 @@
+Third-party content notice (NLI calibration pairs)
+
+The premises in nli_calibration_pairs.jsonl are sentences of the gold nodes under
+examples/chem-cat-opt-v1/gold/. Those nodes restate facts from published papers. The credit, the
+licence name and link, and the record of what was changed are in
+examples/chem-cat-opt-v1/ATTRIBUTION.md; read that file.
+
+The third-party portions are under their own Creative Commons Attribution (CC BY) licences, as
+named in that file. They are not under the MIT licence of this repository.
+
+No endorsement by the authors or publishers of those papers is implied.
+
+The hypotheses are written by the HAKF authors. They are not claims of the cited authors. Many are
+false on purpose (contradictions) or unsupported on purpose (neutral), and every row carries
+hypothesis_origin "synthetic". The source_doi on a row names the paper the premise comes from,
+not an author of the hypothesis.
+
+Label mapping from the seed corpus draft (Stage B route names to NLI labels):
+  SKIP            -> entailment
+  CONTRADICTION   -> contradiction
+  NOVEL_EXTENSION -> neutral

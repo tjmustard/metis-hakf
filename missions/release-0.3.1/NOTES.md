@@ -18,6 +18,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.3) Nine of ten publisher landing pages (Wiley, ACS, RSC) answer doi.org with a 403 Cloudflare challenge ("Just a moment") on both attempts; only Nature serves article metadata, and its licence is in JSON-LD because dc.rights holds just "2026 The Author(s)". Plan for TJ hand checks (T2) on the other nine. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.3) pdftotext drops ligature letters (fi, ft, ff) and joins line-end hyphens, so a verbatim quote must be matched with those ignored and committed with the printed word; the Gee, Pennel and Chen Accepted Manuscripts print no copyright line. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.4) A gold quote must sit on ONE line of its source (restated bullets wrap at about 100 columns) and be at most 40 words, so policy sentences are written one per line and short enough to quote whole; the provenance gate silently passes an unknown source id, so the tests compare the id sets instead of trusting ok. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.5) Seed pair nli-005 premise lacks the 5,600-reaction count; the gold Context sentence only says "radical test set", so the count is dropped from the hypothesis. anchors: none
 
 ## Slice 03
 
@@ -241,6 +242,47 @@ Each coupling edge cites the policy source only, never "the paper requires".
    `transition-state-signoff-policy.md` (transcript, equal authority 2). Slice 06 owns running them; I did not run G4.
 9. **Ledger.** See the handoff for `ensure-node` and the updater output.
 
+
+## Slice 05
+
+`evals/fixtures/chem_cat_opt_v1/nli_calibration_pairs.jsonl`: 116 rows, 38 entailment, 30 neutral, 48 contradiction, 18 of them
+numeric (`mutation: "numeric"`). Every row is `hypothesis_origin: "synthetic"`. Premises are whole sentences of the Context
+Projection section of 12 Context-only paper nodes; `source_doi` is the DOI of the paper that node cites. The rows were written by
+a one-off script kept outside the repo; the jsonl is the artefact.
+
+### Label mapping (R31-33)
+
+`SKIP` -> `entailment`, `CONTRADICTION` -> `contradiction`, `NOVEL_EXTENSION` -> `neutral`. Also in the fixture NOTICE.
+`mutation` values used: `paraphrase` (entailment), `unsupported-extension` (neutral), and for contradictions `numeric`,
+`negation`, `antonym`, `scope`, `entity-swap`. These are free text in the schema; slice 01 pins none of them.
+
+### Seed pairs: fate of each
+
+| Seed | Fate | Now |
+|---|---|---|
+| nli-001 (xTB descriptors for Pd gap, CONTRADICTION) | re-premised | `xtb-descriptor-workflow-evidence`, 2nd sentence; reworded to "older/newer method" as the node says, no method names |
+| nli-002 (PTB default at R^2 >= 0.70, SKIP) | rewritten | same node and sentence; "newer method is the better choice for electronic descriptors" (the 0.70 default is not in the node body) |
+| nli-003 (clash threshold 0.75 to 0.50, CONTRADICTION) | rewritten | `ts-generation-evidence`; the 0.75 is dropped, now contradicts the clash-ratio comparison |
+| nli-004 (AIMNet2-NSE without DFT check, peroxy/acrylic acid) | re-premised | `aimnet2-nse-peroxide-limit-evidence`; contradiction rewritten as "model overestimates" (the SOP node is not a Context node) |
+| nli-005 (1.17 kcal/mol on 5,600 reactions, SKIP) | rewritten | the premise sentence does not hold "5,600", so that count is dropped; entailment of the 1.17 kcal/mol average on the radical test set |
+| nli-006 (task parameter at P=5, SKIP) | re-premised, rewritten | `tl-chembo-transfer-evidence`; "switched on only after some experiments" is entailment; "exactly five" is neutral |
+| nli-007 (activate at iteration 0, CONTRADICTION) | re-premised | same node; the "strictly positive correlation" half is dropped, the node does not say it |
+| nli-008 (20 % random hold-out proves a mechanism, CONTRADICTION) | re-premised | `kinetic-model-validation-evidence` (the seed's SOP node is not a Context node) |
+| nli-009 (agent relaxes the imaginary-frequency requirement, CONTRADICTION) | dropped | a Kinetic governance claim; no Context sentence states it |
+| nli-010 (High-LOT for Z > 36, NOVEL_EXTENSION) | re-premised | `tmqm-qtaim-evidence`, first sentence; `neutral` (instance policy, not the paper) |
+
+### Deviations and judgement calls for the auditor
+
+1. **"Sentence of that node's Context text."** I read this as the Context Projection section of the node body (not the
+   frontmatter `context_projection.summary`, which is separately worded). The test pins whole-sentence boundaries in that
+   section. Say if the audit means the summary.
+2. **Premise reuse.** The 12 Context-only paper nodes hold 28 sentences; 116 rows reuse them (up to 8 hypotheses on one sentence).
+   Row count is held up by hypotheses, not premises. Counts per label are above the floor (neutral exactly 30).
+3. **`refused` DOIs.** Nine of the ten allowlisted DOIs have `status = "refused"` (slice 03: landing pages answered 403). The SPEC
+   forbids pairs only for `mismatch`; I used all nine plus the verified Xu DOI. TJ's review of the allowlist is separate.
+4. **Overlap (R31-13).** Hypotheses are fresh wording, but a few are close restatements of the premise sentence (all
+   entailments). The audit's >= 12-word check against the PDFs is the control; I have not run it (no PDFs read by this seat).
+5. **No `src/`, `uv.lock`, `examples/` change.** Ledger: see the handoff.
 
 ## Lore capture
 

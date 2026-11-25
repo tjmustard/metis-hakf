@@ -10,7 +10,7 @@ intent: "Write at least 90 NLI calibration pairs whose premises are gold-node se
 depends_on: [OPR.0.3.1.1, OPR.0.3.1.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: ["evals/fixtures/chem_cat_opt_v1/**", tests/unit/test_nli_calibration_pairs.py]
@@ -70,12 +70,12 @@ and nothing here enforces a metric.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: list gold Context-only nodes and their sentences on a `tmp_path` load (no publish on
+- [x] Task 1: list gold Context-only nodes and their sentences on a `tmp_path` load (no publish on
   the repo copy).
-- [ ] Task 2: map and re-ground the seed pairs; record each one's fate (req 4).
-- [ ] Task 3: author the remaining entailment, neutral and contradiction rows (≥ 15 numeric) (req 1, 2).
-- [ ] Task 4: NOTICE with the label mapping (req 3, 4).
-- [ ] Task 5: tests; run the slice command and the oracle (req 5).
+- [x] Task 2: map and re-ground the seed pairs; record each one's fate (req 4).
+- [x] Task 3: author the remaining entailment, neutral and contradiction rows (≥ 15 numeric) (req 1, 2).
+- [x] Task 4: NOTICE with the label mapping (req 3, 4).
+- [x] Task 5: tests; run the slice command and the oracle (req 5).
 
 ## 4. The Negative Space (Constraints)
 
@@ -86,13 +86,13 @@ and nothing here enforces a metric.
 
 ## Proof contract
 
-- [ ] The jsonl has ≥ 90 valid rows, ≥ 30 per label, ≥ 15 numeric contradictions, all `synthetic`
+- [x] The jsonl has ≥ 90 valid rows, ≥ 30 per label, ≥ 15 numeric contradictions, all `synthetic`
   (tests).
-- [ ] Every row is grounded in a gold node sentence and an allowlisted DOI (tests).
-- [ ] The fixture NOTICE carries all four statements and the label mapping (test); NOTES record each
+- [x] Every row is grounded in a gold node sentence and an allowlisted DOI (tests).
+- [x] The fixture NOTICE carries all four statements and the label mapping (test); NOTES record each
   seed pair's fate.
-- [ ] `git diff 2178438 -- src uv.lock` is empty.
-- [ ] The oracle exits 0.
+- [x] `git diff 2178438 -- src uv.lock` is empty.
+- [x] The oracle exits 0.
 
 ## Source material
 
