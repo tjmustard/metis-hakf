@@ -128,7 +128,11 @@ def _fail_closed(judge: Judge, exc: Exception) -> JudgeError:
 
 
 def _enforce(outcome: Outcome, complete: bool, grounded: bool) -> Outcome:
-    """AND the deterministic invariants into a verdict; a flip to false forces REJECT."""
+    """AND the deterministic invariants into a verdict.
+
+    A flip to false forces REJECT, and so does a CONFIDENT_ACCEPT whose merged
+    ``template_complete`` or ``provenance_grounded`` is false (a judge self-reported false).
+    """
     if isinstance(outcome, JudgeError):
         return outcome
     inv = outcome.invariants
@@ -138,7 +142,8 @@ def _enforce(outcome: Outcome, complete: bool, grounded: bool) -> Outcome:
             "provenance_grounded": inv.provenance_grounded and grounded,
         }
     )
-    if merged == inv:
+    deterministic_false = not (merged.template_complete and merged.provenance_grounded)
+    if merged == inv and not (deterministic_false and outcome.verdict == "CONFIDENT_ACCEPT"):
         return outcome
     return outcome.model_copy(update={"invariants": merged, "verdict": "REJECT"})
 
@@ -180,7 +185,7 @@ class JudgeEnsemble:
 
     def run(self, candidate: Node, parent: Node | None, context: JudgeContext) -> EnsembleResult:
         """Judge ``candidate``; with a ``parent``, also run the pairwise regression check."""
-        outcomes = self._outcomes(candidate, None, context)
+        outcomes = self._outcomes(candidate, parent, context)
         verdict = _aggregate(outcomes)
         invariants = self._invariants(outcomes)
         everything = list(outcomes)

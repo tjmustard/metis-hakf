@@ -177,6 +177,36 @@ def test_parent_vs_candidate_judge_invariant_regression_escalates(ctx):
     assert res.verdict == "ESCALATE_TO_HUMAN" and res.regressions == ["no_contradiction"]
 
 
+def test_judge_self_reported_false_cannot_confident_accept(ctx):
+    incomplete = Node.model_validate(node_data(sections={}))
+    for flag in ("template_complete", "provenance_grounded"):
+        node = (
+            incomplete
+            if flag == "template_complete"
+            else Node.model_validate(node_data(provenance=[]))
+        )
+        res = panel(verdict("CONFIDENT_ACCEPT", **{flag: False})).run(node, None, ctx)
+        assert res.verdict == "REJECT" and not res.unanimous
+        assert res.outcomes[0].verdict == "REJECT"
+
+
+class SpyJudge:
+    judge_id, model = "judge:spy", "m"
+
+    def __init__(self):
+        self.parents = []
+
+    def evaluate(self, candidate, parent, context):
+        self.parents.append((candidate.version, parent))
+        return verdict()
+
+
+def test_judge_receives_the_parent(ctx):
+    spy, parent = SpyJudge(), good()
+    JudgeEnsemble([spy]).run(Node.model_validate(node_data(version=2)), parent, ctx)
+    assert spy.parents[0] == (2, parent)
+
+
 def test_parent_given_and_no_regression_accepts(ctx):
     res = JudgeEnsemble([MockJudge("judge:a", "m")]).run(
         Node.model_validate(node_data(version=2)), good(), ctx
