@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: calibrate nli loads each model at its own pin and records the loaded commit; oracle 556 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
