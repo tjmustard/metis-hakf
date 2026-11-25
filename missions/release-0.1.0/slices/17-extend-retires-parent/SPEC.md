@@ -2,7 +2,7 @@
 id: OPR.0.1.0.17
 slice: 17-extend-retires-parent
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against 520b92f (R44 replan: scratch-worktree run of tests/unit)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Make every new version of an existing node retire its parent in the sam
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.12, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/curator.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]

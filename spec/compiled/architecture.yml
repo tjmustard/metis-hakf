@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -48,12 +48,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -99,12 +99,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -159,12 +159,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
-    summary: patched description
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
+    summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -215,12 +215,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -280,12 +280,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -357,12 +357,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -423,12 +423,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -492,12 +492,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -551,12 +551,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -571,20 +571,23 @@ nodes:
     output must pass TemplateRegistry.validate else SynthesisIncomplete; derive_scopes/narrow_scopes
     implement R5(d) (non-public beats public, differing non-public sets or an empty
     flag intersection raise ScopeConflict). curator.py: route_contradiction (D-4/R14:
-    higher authority supersedes with a valid_to patch, equal escalates with nothing
-    written, lower is SKIPped with a contradiction_rejected flag) and Curator.run(work_items,
-    resolves_flags) -> BundleReport: Stage B triage, synthesis, judge ensemble with
-    parent = matched version, trust_state stamped from the trust ledger (R13), one
-    staged bundle with base_revision = current. diff_builder.py builds the bundle
-    manifest and bundle.diff.md. approve.py: approve (human actor + injected confirmer,
-    Canon drift check, only CONFIDENT_ACCEPT nodes) promotes with a ledger_update
-    that records the bundle, applies R4 demotion events and then appends flag resolutions;
-    a node-free bundle is re-based on conflict, a stale node-bearing bundle is refused
-    and its escalations/demotions are carried to a node-free bundle (carried_to sidecar).
-    auto_promote (curator) needs all-HOTL templates, unanimous CONFIDENT_ACCEPT, no
-    tier-0 node, no escalation/demotion and no other staged bundle pending for the
-    template, then appends hotl_promoted to queue/notifications.jsonl, else NeedsHuman.
-    record_human_edit demotes via TrustGate and records human_edit_distance.
+    higher authority supersedes, equal escalates with nothing written, lower is SKIPped
+    with a contradiction_rejected flag) and Curator.run(work_items, resolves_flags)
+    -> BundleReport: Stage B triage, synthesis, judge ensemble with parent = matched
+    version, trust_state stamped from the trust ledger (R13), one staged bundle with
+    base_revision = current. R43: each new version of a matched node (extend or supersede)
+    retires its parent by one {ref, valid_to} patch, valid_to = the child's valid_from
+    (no clock re-read, no clamp); a child older than its parent escalates validity_regression
+    (no node/patch/event). diff_builder.py builds the bundle manifest and bundle.diff.md.
+    approve.py: approve (human actor + injected confirmer, Canon drift check, only
+    CONFIDENT_ACCEPT nodes) promotes with a ledger_update that records the bundle,
+    applies R4 demotion events and then appends flag resolutions; a node-free bundle
+    is re-based on conflict, a stale node-bearing bundle is refused and its escalations/demotions
+    are carried to a node-free bundle (carried_to sidecar). auto_promote (curator)
+    needs all-HOTL templates, unanimous CONFIDENT_ACCEPT, no tier-0 node, no escalation/demotion
+    and no other staged bundle pending for the template, then appends hotl_promoted
+    to queue/notifications.jsonl, else NeedsHuman. record_human_edit demotes via TrustGate
+    and records human_edit_distance.
   inputs:
   - data_type: work_items
     external: caller
@@ -622,12 +625,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
+    summary: patched description
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -699,12 +702,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -759,12 +762,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -841,12 +844,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -885,13 +888,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.17
   review:
-    reviewed_at: '2026-11-25T08:49:22+00:00'
-    reviewed_by: audit:OPR.0.1.0.14
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
+    summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -907,3 +909,7 @@ nodes:
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.17
+  review:
+    reviewed_at: '2026-11-25T10:02:03+00:00'
+    reviewed_by: audit:OPR.0.1.0.17
+    summary: reviewed; nothing patched

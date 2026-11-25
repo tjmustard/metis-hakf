@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/17-qa.md - qa PASS: extend/supersede patch valid_to == child valid_from; v1 retired and unserved after approve; unit 426 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
