@@ -2,7 +2,7 @@
 id: OPR.0.3.0.4
 slice: 04-connector-deps-lock
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Under TJ one-time network grant, verify the slack-sdk and gidgethub whe
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, licenses/allowlist.toml, ".gitignore", tests/conftest.py, tests/unit/test_licences.py, tests/unit/test_extras_imports.py, spec/compiled/architecture.yml]

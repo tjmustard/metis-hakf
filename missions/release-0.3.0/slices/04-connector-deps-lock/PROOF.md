@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: oracle 4/4 exit 0 offline; gidgethub evidence names LICENSE + Third-Party-Notices.md (RECORD sha256 12NYFj...)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
