@@ -10,7 +10,7 @@ intent: "Expose the seven tool functions with launch-bound scopes and a schema v
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.11, OPR.0.1.0.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/mcp_server.py, src/hakf/mcp_stdio.py, src/hakf/cli.py, src/hakf/confirm.py, src/hakf/bench.py, src/hakf/queue/flags.py, pyproject.toml, tests/unit/test_surface.py, tests/unit/test_flags.py, tests/unit/test_cli.py, tests/unit/test_mcp_stdio.py, spec/compiled/architecture.yml]
@@ -43,9 +43,11 @@ Context the builder needs:
 ## 1. The Confidence Mandate
 
 **Score: 9/10.** Every tool signature, the scope binding, the flag line limits and the CLI verbs are
-fixed. The `mcp` SDK adapter is written against `mcp` 2.x's `FastMCP` (`from mcp.server.fastmcp
-import FastMCP`). The core suite never imports it. Its single test is
-`pytest.importorskip("mcp")`, and it only checks that the seven tools are registered.
+fixed. The `mcp` SDK adapter is written against `mcp` 2.x's `MCPServer` (`from mcp.server.mcpserver
+import MCPServer`; locked `mcp` 2.3.0). In 2.x, `mcp.server.fastmcp` is a stub that raises
+"FastMCP was renamed to MCPServer", so the adapter must not import `FastMCP` (replan R42). The core
+suite never imports it. Its single test is `pytest.importorskip("mcp")`, and it only checks that the
+seven tools are registered.
 
 ## Mini-requirements
 
@@ -76,8 +78,9 @@ import FastMCP`). The core suite never imports it. Its single test is
      the limit raises `RateLimited`, and the tool returns `{accepted: false, reason: "rate_limited"}`.
 
    It replaces slice 06's minimal writer, with the same function name.
-4. **`[mcp]` adapter (`hakf.mcp_stdio`):** `main()` builds a `FastMCP("hakf")`, registers the seven
-   tools as thin wrappers, and runs stdio. A lazy import raises `MissingExtra("mcp")`. It is exposed
+4. **`[mcp]` adapter (`hakf.mcp_stdio`):** `main()` builds an `MCPServer("hakf")` (imported lazily
+   from `mcp.server.mcpserver`), registers the seven tools as thin wrappers with `@server.tool()`,
+   and runs `server.run(transport="stdio")`. A lazy import raises `MissingExtra("mcp")`. It is exposed
    as `hakf serve --root R --scopes S`.
 5. **CLI (`hakf.cli`, typer).** The commands:
    - `init <root>`;
@@ -108,7 +111,8 @@ import FastMCP`). The core suite never imports it. Its single test is
 
 - [x] Task 1: harden `queue/flags.py` (flock, size, validation, token bucket).
 - [x] Task 2: `mcp_server.py`: `Surface` and the seven tools.
-- [x] Task 3: `mcp_stdio.py`: the adapter.
+- [ ] Task 3: `mcp_stdio.py`: the adapter, built on `MCPServer` from `mcp.server.mcpserver`, not
+  `FastMCP` (replan R42).
 - [x] Task 4: `cli.py`, the `TTYConfirmer` in `hakf/confirm.py`, and `[project.scripts] hakf = "hakf.cli:app"`.
 - [x] Task 5: `bench.py`, plus `bench packet`.
 - [x] Task 6: tests:
@@ -129,7 +133,8 @@ import FastMCP`). The core suite never imports it. Its single test is
     - `validate` catches a bad `judges.yaml`;
     - `status` output;
     - `bench packet` writes the file with the keys.
-  - `tests/unit/test_mcp_stdio.py`: `importorskip`.
+  - `tests/unit/test_mcp_stdio.py`: `importorskip`; the seven tools are registered on the
+    `MCPServer` (via `list_tools()`).
 - [x] Task 7: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
@@ -151,6 +156,10 @@ import FastMCP`). The core suite never imports it. Its single test is
 - [ ] `hakf approve` with no TTY → non-zero exit, nothing promoted.
 - [ ] `hakf validate` fails on a duplicate judge id and on Canon drift.
 - [ ] `hakf bench packet` writes `benchmarks/baseline-v0.1.0.json` with p50/p95 keys.
+- [ ] `tests/unit/test_mcp_stdio.py` passes, not skips, when run **with** the `[mcp]` extra
+  installed, for example `UV_PROJECT_ENVIRONMENT=<scratch venv> uv run --frozen --extra mcp pytest
+  tests/unit/test_mcp_stdio.py`; the offline oracle alone (where it skips) does not prove it. It
+  shows the seven tools registered on an `MCPServer` (R42).
 - [ ] The oracle exits 0.
 
 ## Source material
