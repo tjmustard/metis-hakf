@@ -46,6 +46,7 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0004](STORIES/STORY-0004-replan-r43-an-extension-retires-its-parent-no-valid-to-overl.md) Replan R43: an extension retires its parent, no valid_to overlap (slice 17)
 - [STORY-0005](STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md) Replan R44: slice 17 corrects test_curator fixture dates (slice 17)
 - [STORY-0006](STORIES/STORY-0006-replan-r228-an-empty-seed-is-approved-not-discarded-bootstra.md) Replan R228: an empty seed is approved, not discarded; bootstrap refuses only a graph with nodes (slice 03)
+- [STORY-0007](STORIES/STORY-0007-replan-r229-hakf-curate-builds-stage-b-from-config-triage-ya.md) Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)
 
 ## Where things live
 

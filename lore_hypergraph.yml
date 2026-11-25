@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 13
-  STORY: 6
+  STORY: 7
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -774,3 +774,43 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.3
+- id: STORY-0007
+  type: story
+  title: 'Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0007-replan-r229-hakf-curate-builds-stage-b-from-config-triage-ya.md
+  content_sha256: 417273f2d78b8ba408d6d108f6fd682048eb4f6b20cf1eb1a3035887e00ae8e5
+  anchors:
+    components:
+    - hakf_surface
+    - hakf_triage
+    files:
+    - src/hakf/cli.py
+    - src/hakf/curate/triage.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:50:31+00:00'
+    source: OPR.0.2.0.8
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:50:31+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.8

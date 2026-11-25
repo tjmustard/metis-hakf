@@ -6,8 +6,8 @@ status: active
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
-intent: "Add hakf bench triage to time Stage B per claim and commit benchmarks/baseline-v0.2.0.json with packet, Stage A and mock triage numbers, leaving the v0.1.0 baseline byte-identical."
-depends_on: [OPR.0.2.0.5]
+intent: "Add hakf bench triage to time Stage B per claim and commit benchmarks/baseline-v0.2.0.json with packet, Stage A and mock triage numbers, leaving the v0.1.0 baseline byte-identical, and make hakf curate build Stage B from config/triage.yaml as hakf triage does."
+depends_on: [OPR.0.2.0.5, OPR.0.2.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -29,8 +29,20 @@ Benchmark the model-bound stage, Stage B triage, per claim, with the same percen
 triage numbers. The audited `baseline-v0.1.0.json` stays byte-identical. The cross-encoder number is
 TJ's (T3, slice 9).
 
+**Replan R229 (`HACF-Replan-Of: OPR.0.2.0.5`): `hakf curate` honours `config/triage.yaml`.** The
+audit of slice 05 (row `qitem-20261125144910-60acf472`, deviation 1) found a mission gap that no
+slice owned:
+- `hakf curate` builds `Curator(...)` with no `triage_config` (`cli.py:381`; true since v0.1.0), so
+  the Curator's Stage B runs on `TriageConfig()` defaults for temperature and every threshold;
+- `label_order` does reach curate, through the config-built adapter;
+- so the T\* that TJ applies at T5 would change `hakf triage` but not `hakf curate`.
+
+This slice already edits `cli.py` (`hakf_surface`) and runs before slice 9, so the wiring lands here
+as requirement 6.
+
 Context the builder needs:
-- **Authority:** mission `missions/release-0.2.0/SPEC.md` §5.0 R224, R225; US-209.
+- **Authority:** mission `missions/release-0.2.0/SPEC.md` §5.0 R224, R225, **R229**; US-209,
+  **US-227**.
 - **Ledger:** node `hakf_surface` (`bench.py`, `cli.py`, `tests/unit/test_cli.py`).
   `benchmarks/baseline-v0.2.0.json` is under `hakf_golden_slice`'s `benchmarks/**`.
 - **Code facts (read at resolve):**
@@ -84,7 +96,24 @@ slice's step 2 already proves.
 
    The record carries `baseline_for: "v0.2.0"` beside `hakf_version`. The version bump is the
    lead's release step, not this slice's.
-5. **Tests (CLI runner):**
+6. **US-227, curate honours the triage config (R229):**
+   - **One loader:** a single helper in `cli.py`, `_triage_config(root) -> TriageConfig`, returns
+     `load_triage_config(root/config/triage.yaml)` when the file exists, else `load_triage_config(None)`.
+   - **Both commands use it:** `hakf triage` uses it (replacing its inline `cfg_path` logic), and so
+     does `hakf curate`, which passes it as `Curator(..., triage_config=_triage_config(root))`.
+     `cli.py:381` is the only `Curator(` construction in `src/` (checked at replan).
+   - **Errors:** a `TriageConfigError` from either command exits non-zero with the message, as
+     other `_run` failures do.
+   - **Tests:**
+     - with a `config/triage.yaml` whose selected model's `temperature` and `entail_threshold`
+       differ from the defaults, `hakf curate` constructs its Curator with a `TriageConfig` equal to
+       `load_triage_config(<that file>)` (capture the kwarg by monkeypatching `Curator` in the CLI
+       module);
+     - without the file it gets the defaults;
+     - `hakf triage` and `hakf curate` receive equal configs from the same file.
+   - **Interaction with slice 7:** slice 7 also edits the same `Curator(...)` line (it adds
+     `prices=load_prices(root)` to `build_ensemble`). Keep both changes.
+7. **Tests (CLI runner):**
    - triage bench on a seeded tmp instance: `node_source: snapshot` and keys present;
    - on a revision-0 copy of the example: `node_source: staged_seed`, `nodes > 0`, instance
      unchanged;
@@ -98,6 +127,8 @@ slice's step 2 already proves.
 - [ ] Task 2: `bench.py`: `write_baseline` relpath/merge, and `run_triage_bench` with the staged-seed
   fallback.
 - [ ] Task 3: `cli.py`: `bench triage`, and `bench packet --out`.
+- [ ] Task 3b (R229): `cli.py`: `_triage_config(root)`, used by `triage` and `curate`, with the
+  requirement-6 tests (failing first).
 - [ ] Task 4: generate and commit `benchmarks/baseline-v0.2.0.json` (requirement 4), recording the
   commands and machine in the report.
 - [ ] Task 5: the oracle.
@@ -109,6 +140,8 @@ slice's step 2 already proves.
   happens in a throwaway copy.
 - **DO NOT** run the cross-encoder in any test or in the committed baseline. That number is T3's.
 - **DO NOT** bump `hakf.__version__`, the pyproject version or `uv.lock`.
+- **DO NOT** change `Curator`, `StageBTriageEngine` or any threshold value. R229 is CLI wiring
+  only.
 
 ## Proof contract
 
@@ -116,6 +149,8 @@ slice's step 2 already proves.
 - [ ] `benchmarks/baseline-v0.2.0.json` is committed with `packet_ms`, `stage_a_chunk_ms` and
   `triage` (`scorer: mock`, `nodes > 0`).
 - [ ] The staged-seed fallback leaves the instance byte-identical.
+- [ ] R229: `hakf curate` and `hakf triage` both build Stage B from `config/triage.yaml` through
+  `_triage_config` (tests), so a T\* applied at T5 reaches curate.
 - [ ] The oracle exits 0.
 
 ## Source material
@@ -134,5 +169,7 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- Slice 5 (the mock CLI default, and the cross-encoder built from config).
+- Slice 5 (the mock CLI default, the cross-encoder built from config, and `load_triage_config`'s
+  per-model resolution).
+- Slice 7 runs before it (mission order) and edits the same `Curator(...)` line; see requirement 6.
 - Slice 9 depends on it (the live triage bench calls `run_triage_bench`).
