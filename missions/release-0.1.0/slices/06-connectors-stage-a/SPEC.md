@@ -10,7 +10,7 @@ intent: "Implement the SourceConnector ABC, the SQLite state store, stable chunk
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: ["src/hakf/connectors/**", src/hakf/curate/__init__.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/errors.py, tests/unit/test_connectors.py, tests/unit/test_stage_a.py, "tests/fixtures/sources/**", spec/compiled/architecture.yml]
@@ -91,21 +91,21 @@ Its test uses `pytest.importorskip("watchfiles")`, so the core suite never needs
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `connectors/__init__.py`, `base.py` (ABC, `StateStore`, `MissingExtra` in
+- [x] Task 1: `connectors/__init__.py`, `base.py` (ABC, `StateStore`, `MissingExtra` in
   `hakf/errors.py` if it is not there yet).
-- [ ] Task 2: `chunking.py`, plus tests over synthetic MD/VTT/TXT samples you write under
+- [x] Task 2: `chunking.py`, plus tests over synthetic MD/VTT/TXT samples you write under
   `tests/fixtures/sources/`.
-- [ ] Task 3: `curate/stage_a.py` with a `fault` hook before `COMMIT`.
-- [ ] Task 4: `connectors/local_fs.py` and the config loader (validated by a Pydantic model).
-- [ ] Task 5: the R14 downgrade and flag, using `load_ratifications`.
-- [ ] Task 6: tests:
+- [x] Task 3: `curate/stage_a.py` with a `fault` hook before `COMMIT`.
+- [x] Task 4: `connectors/local_fs.py` and the config loader (validated by a Pydantic model).
+- [x] Task 5: the R14 downgrade and flag, using `load_ratifications`.
+- [x] Task 6: tests:
   - `tests/unit/test_connectors.py`;
   - `tests/unit/test_stage_a.py`, including a subprocess crash test with `os._exit(1)` in the fault
     hook;
   - planted `.env` and `.cache/huggingface/token` files under a watched root (fake content written
     by the test), asserting they are never opened. Patch `builtins.open`/`Path.read_text` with a
     spy and assert no call names them.
-- [ ] Task 7: the oracle, then `ensure-node`.
+- [x] Task 7: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

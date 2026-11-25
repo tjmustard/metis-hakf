@@ -19,6 +19,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) init_instance and ratify_source also require a human actor + confirmer and verify_drift (a record must not bless a drifted Canon); missing template_id is reported as a missing field. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) ensure-node skipped file ownership of hakf_compiler: hakf_scaffold's glob already owns src/hakf/**; the updater therefore flags hakf_scaffold dirty too. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) Crash-test subprocess runners must assert empty stderr: a runner that dies on a bad argument also exits 1 and makes every os._exit crash test pass vacuously. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.6) local_fs denies by path component at any depth (.git/.cache dirs pruned during os.walk) and opens a file only after deny, include and root-confinement checks pass; unratified decision_record downgrades to doc via connector.unratified, flagged once per sha256 by Stage A (flag_id derived from the sha). anchors: none
 
 ## Lore capture
 
