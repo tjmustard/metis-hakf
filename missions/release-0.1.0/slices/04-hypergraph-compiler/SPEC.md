@@ -2,7 +2,7 @@
 id: OPR.0.1.0.4
 slice: 04-hypergraph-compiler
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Compile node versions and authored edges into a byte-identical hypergra
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_compiler
 parent: null
 hacf_touches: [src/hakf/core/compiler.py, src/hakf/store/__init__.py, src/hakf/store/incidence.py, src/hakf/store/hnx.py, tests/unit/test_compiler.py, tests/unit/test_hnx.py, spec/compiled/architecture.yml]

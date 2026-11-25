@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.4
   review:
-    reviewed_at: '2026-11-25T07:06:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
+    reviewed_at: '2026-11-25T07:10:23+00:00'
+    reviewed_by: audit:OPR.0.1.0.4
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.4
   review:
-    reviewed_at: '2026-11-25T07:06:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
-    summary: patched files
+    reviewed_at: '2026-11-25T07:10:23+00:00'
+    reviewed_by: audit:OPR.0.1.0.4
+    summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -160,13 +160,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.4
   review:
-    reviewed_at: '2026-11-25T07:06:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.3
-    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T07:10:23+00:00'
+    reviewed_by: audit:OPR.0.1.0.4
+    summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -174,12 +173,49 @@ nodes:
   - src/hakf/store/hnx.py
   - tests/unit/test_compiler.py
   - tests/unit/test_hnx.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Hypergraph compiler and query layer for hakf (R8, R27, R28, D-7, D-8). core/compiler.py:
+    HypergraphCompiler(registry).compile(versions, edges) validates each authored
+    edge with TemplateRegistry.validate_edge(authored=True) (InvalidEdge; so authored
+    self_cross scope and supersedes relation are refused), requires every authored
+    endpoint node_id to be a logical id among the versions (DanglingEndpoint), and
+    rejects repeated version refs or edge ids (DuplicateVersion). It emits compiled:self_cross:<X>@v<N>:<relation>
+    edges (scope self_cross, the node's acl_scopes, from/to endpoints on node_ref)
+    and compiled:supersedes:<X>@v<N> edges (scope intra_<supersedes_dimension>, the
+    newer version's acl_scopes, superseded/superseding endpoints; a missing X@vM raises
+    DanglingVersion). Output {schema: hakf.hypergraph/v1, nodes: {ref: id, version,
+    template_id, dimensions, acl_scopes, valid_from, valid_to}, edges sorted by id,
+    incidence: logical id -> sorted edge ids}; authored edges keep node_id endpoints.
+    dumps_compiled is json.dumps(sort_keys, compact separators, ensure_ascii=False)
+    plus a newline, byte-identical across shuffled inputs. store/incidence.py: IncidenceIndex.from_compiled
+    with edges_of, nodes_of and neighbors (relations and projection_scope filters);
+    with scopes, an edge is visible when its acl_scopes intersect them or include
+    public. store/hnx.py: to_hypernetx imports hypernetx lazily, raises MissingExtra('hnx')
+    without it, and carries the GPL notice; no core module imports it.
+  inputs:
+  - data_type: node_versions
+    source_id: hakf_core_models
+  - data_type: authored_hyperedges
+    source_id: hakf_core_models
+  - data_type: edge_validation_result
+    source_id: hakf_canon
+  outputs:
+  - data_type: compiled_hypergraph_json
+    external: caller
+  - data_type: incidence_query_result
+    external: caller
+  - data_type: hypernetx_hypergraph
+    external: hnx_extra
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_canon
+    - hakf_core_models
+    - hakf_scaffold
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.4
+  review:
+    reviewed_at: '2026-11-25T07:10:23+00:00'
+    reviewed_by: audit:OPR.0.1.0.4
+    summary: patched description, inputs, outputs, edges.depends_on

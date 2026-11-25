@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: compile() of the same versions and edges, shuffled or repeated, gives one sha256; core imports never load hypernetx or igraph
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
