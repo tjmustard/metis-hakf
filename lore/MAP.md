@@ -44,6 +44,7 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0003](STORIES/STORY-0003-replan-r42-mcp-adapter-uses-mcpserver-not-fastmcp-slice-13.md) Replan R42: MCP adapter uses MCPServer, not FastMCP (slice 13)
 - [STORY-0004](STORIES/STORY-0004-replan-r43-an-extension-retires-its-parent-no-valid-to-overl.md) Replan R43: an extension retires its parent, no valid_to overlap (slice 17)
 - [STORY-0005](STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md) Replan R44: slice 17 corrects test_curator fixture dates (slice 17)
+- [STORY-0006](STORIES/STORY-0006-replan-r228-an-empty-seed-is-approved-not-discarded-bootstra.md) Replan R228: an empty seed is approved, not discarded; bootstrap refuses only a graph with nodes (slice 03)
 
 ## Where things live
 

@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 13
-  STORY: 5
+  STORY: 6
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -731,3 +731,46 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+- id: STORY-0006
+  type: story
+  title: 'Replan R228: an empty seed is approved, not discarded; bootstrap refuses
+    only a graph with nodes (slice 03)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0006-replan-r228-an-empty-seed-is-approved-not-discarded-bootstra.md
+  content_sha256: 3e73b4fbc96754194a2ff8e76b6e9747fd69bd903f3cda40c0887c0a6f92c263
+  anchors:
+    components:
+    - hakf_curator
+    - hakf_bootstrap
+    files:
+    - src/hakf/curate/approve.py
+    - src/hakf/curate/bootstrap.py
+    - src/hakf/curate/discard.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0011
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:34:36+00:00'
+    source: OPR.0.2.0.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:34:36+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.3
