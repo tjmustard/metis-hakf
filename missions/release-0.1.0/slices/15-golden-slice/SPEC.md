@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
 intent: "Write the synthetic fixtures and example instance and run golden slice C end to end offline, from seed through supersession, ACL, per-template HOTL promotion at its own threshold, auto-promotion and human demotion."
-depends_on: [OPR.0.1.0.13, OPR.0.1.0.14]
+depends_on: [OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -34,9 +34,15 @@ C end to end, offline, with mocks:
 
 Context the builder needs:
 - **Authority:** mission `missions/release-0.1.0/SPEC.md`: §5.9 (the 12 steps, authoritative), §5.0
-  R1, R3, R5, R21, R31; US-018, US-019; §8.
+  R1, R3, R5, R21, R31, R41; US-018, US-019; §8.
 - **Fixtures:** they are **synthetic**, written from public textbook knowledge, with no Terray or
-  confidential content, using `node:chem:*` ids.
+  confidential content.
+- **Ids are `node:general:…` (R41).** Connectors emit no `domain`, the §5.4 connector config has no
+  `domain` key, and `general` is the specified default. Expect `node:general:<slug>` for every
+  synthesized node; do not add a `domain` key or hand-write ids.
+- **Stage A chunks are single paragraphs (slice 06, R41).** In every fixture, keep `Owner:` and
+  `Decision authority:` lines in the same paragraph as the claim and steps they govern, so the
+  template choice and kinetic projection see them.
 - **Ledger:** node `hakf_golden_slice` (depends on `hakf_surface`, `hakf_rig_metis`). Register it
   with
   `python3 .agents/scripts/hyper_ledger.py ensure-node --from-spec missions/release-0.1.0/slices/15-golden-slice/SPEC.md --dimension Module`.
@@ -73,8 +79,10 @@ build machine, report the timing, and do not cut the count.
      `compiled:self_cross` edge), `domain_concept` and `decision_record`;
    - **(3-4)** the packet has no review rule; the flag with `node_refs` = [SOP] exists, and
      `unresolved_flags(kinetic_sop) == 1`;
-   - **(5)** Stage B routes the transcript claim NOVEL_EXTENSION with `matched_ref` = the SOP (write
-     the fixture text so that the SOP ranks first for that claim), and the bundle `resolves_flags` the
+   - **(5)** Stage B routes the transcript claim NOVEL_EXTENSION with `matched_ref` = the SOP (R41:
+     write the fixture text so that the SOP is the first retrieved candidate with a sentence whose
+     token Jaccard with the claim is ≥ 0.3, e.g. a Tier-2 DFT step sharing "scaffolds", "review",
+     "Tier-2" and "DFT"; the claim must stay neutral, not entailed, under the mock scorer), and the bundle `resolves_flags` the
      flag;
    - **(6)** after approve: revision 2, the flag resolved, `unresolved_flags == 0`, and the ETag
      changed exactly once;
@@ -108,7 +116,8 @@ build machine, report the timing, and do not cut the count.
   module-scoped instance (in order), or one test with labelled sections.
 - [ ] Task 4: the step 11-12 parametrised test with a synthetic source generator: N distinct
   definitions or SOPs with unique terms, so each routes NOVEL_EXTENSION to a new node of that
-  template.
+  template (R41: no sentence of a generated source may reach token Jaccard 0.3 with any existing
+  node sentence, else it extends that node).
 - [ ] Task 5: `test_example_instance.py` and `test_cli_smoke.py`.
 - [ ] Task 6: run the full oracle and `hakf bench packet`, commit the baseline, then `ensure-node`.
 
@@ -150,4 +159,5 @@ N/A: a non-visual slice.
 
 ## Dependencies
 
-- Slices 13 (surface/CLI) and 14 (rig), which transitively cover all earlier slices.
+- Slices 13 (surface/CLI) and 14 (rig), which transitively cover slices 01-14, and slice 16 (the
+  NOVEL_EXTENSION `matched_ref` that step 5 needs, R41).

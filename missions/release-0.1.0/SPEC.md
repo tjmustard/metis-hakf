@@ -232,6 +232,7 @@ Each R-row is one decision. "Accept" means the red team's proposal is adopted as
 | R38 | RT-38 (Low) ruff docstyle | Accept: `select` includes `D`, `convention = "google"` |
 | R39 | Remote changed after the draft | TJ replaced "local only" with a private origin and no push during planning (row `…061443…`). The draft's "DO NOT add a git remote" is replaced by §6's push rule |
 | R40 | Replan OPR.0.1.0.1: the real `uv lock` has operands outside R20 | Lead decision (TJ informed; may overrule): add `MIT-0` (cffi), `CNRI-Python` (regex) and `BSL-1.0` (torch) to `[policy].allowed`. All three are permissive, OSI-approved and non-copyleft, so this widens the permissive list and is not a new exception; `igraph` stays the only one. Also fixed for slice 01: one allowlist entry per locked name+version (exact version, no specifiers); `+cpu` builds are evidenced from the wheel's `METADATA` (`file:<wheel>/METADATA`); a classifier maps to SPDX only through a fixed table of unambiguous classifiers (`pypi:classifier`), and an ambiguous one (`BSD License`, `Other/Proprietary`, bare `GPL`, `Public Domain`, several licence classifiers) needs the LICENSE file. Commit trailer `HACF-Replan-Of: OPR.0.1.0.1` |
+| R41 | Replan OPR.0.1.0.7 (audit of slice 10, row `…075430…`): Stage B sets no `matched_ref` on NOVEL_EXTENSION, so §5.9 step 5 cannot build the SOP's next version | Fix in a new slice 16 (`OPR.0.1.0.16`, order 105: after 10, before 11), because slice 07 is audited and no unfinished slice owns Stage B. Rule: a `neutral` NOVEL_EXTENSION carries `matched_ref` = the first retrieved candidate (RRF order, above `min_retrieval`) that has an R18-aligned sentence (token Jaccard ≥ 0.3), with that sentence's `section`; none aligned → `None` (new node); `no_retrieval` → `None`. This narrows the audit's "top retrieved ref above `min_retrieval`": RRF plus the hashing embedder put nearly every node above 0.0, so the literal rule would turn every NOVEL claim into an extension and break §5.9 step 11's new nodes. The curator is unchanged. Slice 15 now depends on 16 and records three constraints: connectors emit no `domain`, so ids are `node:general:…` (the §5.4 connector config gains no `domain` key in v0.1.0); Stage A chunks are single paragraphs, so `Owner:`/`Decision authority:` share the claim's paragraph; the step-5 claim aligns with an SOP sentence and the step-11 sources align with no existing node. No seed changes. Commit trailer `HACF-Replan-Of: OPR.0.1.0.7` |
 | RM | RT-M01 to RT-M11 | Applied to `HAKF_Living_Master_Plan.md` (its Change Log, 2026-11-25 resolve entry). In v0.1.0: M04 (contract suite, slice 05), M05 (= R36), M07 (frozen protocols = R6), M11 (`schema_version`, slice 13) |
 
 ### 5.1 Architecture and deviations from the seed
@@ -260,7 +261,7 @@ so nothing can be measured. Slice 01 initialises the ledger. Every slice then re
 
 ### 5.3 Execution order
 01 scaffold → 02 models → 03 canon → 04 compiler → 05 store → 06 connectors → 07 triage →
-08 judges → 09 trust → 10 curator → 11 bootstrap → 12 packets → 13 surface+CLI → 14 rig → 15 golden.
+08 judges → 09 trust → 10 curator → 16 triage NOVEL ref (R41) → 11 bootstrap → 12 packets → 13 surface+CLI → 14 rig → 15 golden.
 Each slice's `depends_on` is authoritative.
 
 ### 5.4 Contracts
@@ -482,6 +483,7 @@ Each slice's `depends_on` is authoritative.
 | OPR.0.1.0.13 | slices/13-tool-surface-cli | Expose the seven tool functions with launch-bound scopes and a schema version, a hardened flag queue, an [mcp] stdio adapter, the hakf CLI with TTY-confirmed human verbs, and hakf bench packet. |
 | OPR.0.1.0.14 | slices/14-rig-metis | Convert the seed rig/metis sketches into a real OpenRig RigSpec and AgentSpecs shipped as package data, with every seed seat permission preserved in HAKF contracts and validation skipped when rig is absent. |
 | OPR.0.1.0.15 | slices/15-golden-slice | Write the synthetic fixtures and example instance and run golden slice C end to end offline, from seed through supersession, ACL, per-template HOTL promotion at its own threshold, auto-promotion and human demotion. |
+| OPR.0.1.0.16 | slices/16-triage-novel-ref | Make a Stage B NOVEL_EXTENSION route carry the first retrieved node with an aligned sentence as matched_ref, so the curator extends that node instead of always building a new one. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

@@ -55,4 +55,7 @@ composition:
     - ref: slices/15-golden-slice/slice.yaml
       order: 150
       active: true
+    - ref: slices/16-triage-novel-ref/slice.yaml
+      order: 105
+      active: true
 # Optional team and SDLC sections are added here.
