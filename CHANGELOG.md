@@ -4,6 +4,32 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
+### v0.3.0 (unreleased)
+
+The version number is not bumped here; the lead's release step does that (R311). Mission `release-0.3.0` (OPR.0.3.0).
+
+**Added**
+- **Connectors config (slice 01):** an optional `domain` per root, repository and channel (one lowercase slug; unset keeps every id as it was), and `github:` and `slack:` sections in `config/connectors.yaml` whose `token_env` / `app_token_env` hold environment variable **names**. `acl_scopes` is required on every live entry.
+- **Secret scanner and quarantine (slice 02):** a pure, bounded pattern table (`SCANNER_VERSION` 1). A chunk that matches is never stored; Stage A records keyed hashes, the pattern id and the scanner version, and raises one content-free `secret_quarantined` flag per source. The hashes are HMAC-SHA256 under `queue/state/instance_hmac.key`, which is git-ignored and never copied. There is no allow verb: re-admission is a scanner-table change with a `SCANNER_VERSION` bump.
+- **Connector transport (slice 03):** an HTTP transport that adds the credential itself, environment-only tokens wrapped so they never print, backoff with a 300 s `Retry-After` cap, and errors that carry ids only.
+- **`[slack]` and `[github]` extras (slice 04):** `slack-sdk` (MIT) and `gidgethub` (Apache-2.0), added to `uv.lock` additions-only, with the `extras` pytest marker and a separate `.venv-extras/` run. The new allowlist entries are marked `pending TJ review`.
+- **GitHub connectors (slice 05):** `github_git` (a local clone through a locked-down `git` child process) and `github_api` (issues, pull requests and both kinds of comments through `gidgethub.sansio`). GitHub comment deletions are not tombstoned (the API has no deletion feed).
+- **Slack connector (slice 06):** Socket Mode push into a durable `slack_inbox`, a worker, a polling backfill over `lag_window_hours`, edits as new chunks, and tombstones and flags for deletions (inferred ones capped by `max_inferred_deletions`). In polling-only operation a new reply on a thread older than the lag window is missed (R313).
+- **`.srt` transcripts (slice 07):** an in-house SRT chunker, and `.srt` in the local file connector's default include.
+- **Ingest surface (slice 08):** `hakf ingest [--connector <id>]`, `hakf watch slack`, `hakf quarantine list [--json]` and `hakf scan-secrets` (exit 3 on a match).
+- **`hakf purge node|source` (slices 09, 13):** a human-only, journalled, resumable erasure. A dry-run plan with a sha, `--apply --plan-sha`, a confirmation read from `/dev/tty` with the first 12 hex characters typed back, no bypass flag, and a refusal inside an agent harness. A purge scrubs old trust-ledger reasons it cannot attribute to a retained revision and discloses the count as `ledger_rows_unattributable`. Trust counters and HITL/HOTL state are unchanged, and one advisory `purge_affected_template` flag is raised per affected template. `hakf compile` takes the store lock and refuses while a purge is pending. HAKF cannot reach copies outside the instance root.
+- **`hakf bench packet --under-ingest` (slice 10):** packet timings in alternating idle and ingest-load blocks (`--load fixture|instance`, `--blocks`, `--warmup`, `--per-block`), with the gate `p95_ingest <= 1.10 * p95_idle` and the v0.2.0 p95 as a reference. `--baseline-for` stamps the version written with `--out`, and the record carries `hakf_version`. `benchmarks/baseline-v0.3.0.json` is committed.
+- **Live connector harness (slice 11):** `tests/live/test_slack_live.py` and `tests/live/test_github_live.py` for TJ's L1 and L2, with outputs in `tests/candidate_outputs/v0.3.0/<run_id>/`, an instance-outside-the-repository guard, named failures instead of skips, and a post-run scan over the configured token names and the instance key.
+- **Docs (slice 12):** the README sections for connectors, the L0 Slack and GitHub setup, the scanner, purge and its limits, and the L0-L4 runbook; `tests/unit/test_readme.py` now also runs the scanner over `README.md` and `CHANGELOG.md`.
+
+**Changed**
+- **`hakf bench packet --out` is resolved against the working directory (R334).** A relative path used to be joined to the instance root; it now lands in the directory you run the command from, and an absolute path is used as is. Scripts that passed a relative `--out` and expected it under the root must pass an absolute path, or run from the root.
+- **`hakf triage` and `hakf curate` run every configured connector.** With `github` or `slack` configured and a token exported, they use the network. A connector whose extra or token variable is missing is skipped with a one-line note.
+
+**Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
+
+**Owed before the v0.3.0 tag (TJ-run, see the README runbook):** the v0.2.0 tag first; L0 the Slack app, the GitHub token and the instance; L1 live Slack; L2 live GitHub; L3 the ingest-load benchmark; L4 review. TJ should also run one manual `hakf purge --apply` on a scratch instance. The `pending TJ review` allowlist entries are reviewed before the v0.8.0 release candidate.
+
 ### v0.2.0 (unreleased)
 
 The version number is not bumped here; that is TJ's call. Mission `release-0.2.0` (OPR.0.2.0).

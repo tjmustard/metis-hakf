@@ -10,7 +10,7 @@ intent: "Document v0.3.0: connector configuration, Slack app and GitHub PAT setu
 depends_on: [OPR.0.3.0.9, OPR.0.3.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, tests/unit/test_readme.py, spec/compiled/architecture.yml]
@@ -70,9 +70,9 @@ steps in Slack's UI, which the runbook states as scopes and settings, not screen
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the failing scanner-clean docs test.
-- [ ] Task 2: README sections 1-5 from the shipped code.
-- [ ] Task 3: CHANGELOG. Run the oracle.
+- [x] Task 1: the failing scanner-clean docs test.
+- [x] Task 2: README sections 1-5 from the shipped code.
+- [x] Task 3: CHANGELOG. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
