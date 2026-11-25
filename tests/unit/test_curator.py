@@ -15,6 +15,7 @@ from hakf.core.templates import TemplateRegistry
 from hakf.curate.approve import (
     ApprovalRefused,
     NeedsHuman,
+    _attributed_resolving,
     approve,
     auto_promote,
     record_human_edit,
@@ -33,7 +34,7 @@ from hakf.gates.judge import JudgeEnsemble, MockJudge
 from hakf.gates.trust import TrustError
 from hakf.instance import init_instance
 from hakf.queue.flags import append_flag
-from hakf.queue.resolutions import read_resolved_ids
+from hakf.queue.resolutions import read_resolved_ids, unresolved_flags
 from hakf.store.git_markdown import GitMarkdownStore
 from tests.unit.test_provenance import node_data, sha
 
@@ -410,6 +411,15 @@ def test_approve_refuses_on_canon_drift(world):
     with pytest.raises(CanonDrift):
         approve(root, report.bundle_id, "human:tj", lambda s: True, store=store)
     assert store.current().revision == 0
+
+
+def test_resolving_a_ratification_missing_flag_balances_the_count(world):
+    root, _, _ = world
+    append_flag(root, flag("flag:r1", ["team"], kind="ratification_missing", refs=["n1"]))
+    nodes = {"n1": DC}
+    assert unresolved_flags(root, DC, nodes) == 1
+    attributed = _attributed_resolving(root, DC, nodes, {"flag:r1"})
+    assert unresolved_flags(root, DC, nodes) - attributed == 0
 
 
 def test_approve_promotes_records_trust_and_resolves_flags(world):

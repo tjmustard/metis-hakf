@@ -1,7 +1,8 @@
 """Append-only flag resolutions at ``queue/flags/resolutions.jsonl`` and flag attribution (R1).
 
-A flag is attributed to a template through its ``node_refs``. It blocks HOTL promotion of that
-template until a resolution line names its ``flag_id``. Resolution lines are never rewritten.
+A flag of any kind is attributed to a template through its ``node_refs``. It blocks HOTL
+promotion of that template until a resolution line names its ``flag_id``. Resolution lines are
+never rewritten.
 """
 
 import fcntl
@@ -15,7 +16,6 @@ from hakf.core.models import FlagResolution
 from hakf.queue.flags import flags_path
 
 RESOLUTIONS_RELPATH = Path("queue") / "flags" / "resolutions.jsonl"
-BLOCKING_KINDS = frozenset({"gap", "patch", "contradiction_rejected"})
 
 
 def resolutions_path(root: Path | str) -> Path:
@@ -55,8 +55,17 @@ def read_resolved_ids(root: Path | str) -> set[str]:
     return {r["flag_id"] for r in _read_lines(resolutions_path(root))}
 
 
+def blocks(flag: Mapping[str, Any], resolved: set[str]) -> bool:
+    """Return True when ``flag`` is unresolved and attributed to at least one node (R211).
+
+    The kind is deliberately ignored: any flag with ``node_refs`` blocks, so the count here and
+    the resolving subtraction in ``approve`` share one predicate and cannot drift apart.
+    """
+    return flag.get("flag_id") not in resolved and bool(flag.get("node_refs"))
+
+
 def unresolved_flags(root: Path | str, template_id: str, snapshot_nodes: Mapping[str, Any]) -> int:
-    """Count unresolved gap, patch and contradiction_rejected flags attributed to a template.
+    """Count unresolved flags of any kind attributed to a template.
 
     Args:
         root: The instance root.
@@ -75,8 +84,8 @@ def unresolved_flags(root: Path | str, template_id: str, snapshot_nodes: Mapping
 
     count = 0
     for flag in _read_lines(flags_path(root)):
-        if flag.get("kind") not in BLOCKING_KINDS or flag["flag_id"] in resolved:
+        if not blocks(flag, resolved):
             continue
-        if any(template_of(ref) == template_id for ref in flag.get("node_refs") or []):
+        if any(template_of(ref) == template_id for ref in flag["node_refs"]):
             count += 1
     return count

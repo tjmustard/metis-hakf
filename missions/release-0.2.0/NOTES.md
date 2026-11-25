@@ -13,6 +13,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 - 2026-11-25 - mission scaffolded.
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) ensure-node skipped spec/compiled/architecture.yml (owned by hakf_scaffold), so the updater marked hakf_scaffold dirty too; the updater also marked lore ADR-0009..0013 stale. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.2) BLOCKING_KINDS removed; resolutions.blocks() is the single kind-free predicate shared by unresolved_flags and approve._attributed_resolving. min_provenance_refs validator is mode=before and strict (bool/str/float rejected); load now names the template file in CanonLoadError. anchors: none
 
 ## Lore capture
 

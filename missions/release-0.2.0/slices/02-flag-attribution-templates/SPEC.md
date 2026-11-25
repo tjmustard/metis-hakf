@@ -10,7 +10,7 @@ intent: "Make any flag with node_refs block its templates until resolved (one ki
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_gates_trust
 parent: null
 hacf_touches: [src/hakf/queue/resolutions.py, src/hakf/curate/approve.py, src/hakf/core/templates.py, tests/unit/test_trust.py, tests/unit/test_canon.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]
@@ -70,14 +70,14 @@ report, not something to weaken.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write the failing tests first (requirements 3, 4 and 5). Run them on the unchanged code
+- [x] Task 1: write the failing tests first (requirements 3, 4 and 5). Run them on the unchanged code
   and record that they fail.
-- [ ] Task 2: `queue/resolutions.py`: add `blocks`, rewrite the `unresolved_flags` filter with it,
+- [x] Task 2: `queue/resolutions.py`: add `blocks`, rewrite the `unresolved_flags` filter with it,
   remove `BLOCKING_KINDS`, and update the docstring ("any attributed flag").
-- [ ] Task 3: `curate/approve.py`: update the import and `_attributed_resolving`.
-- [ ] Task 4: `core/templates.py`: the `>= 1` validation at the point where `min_provenance_refs` is
+- [x] Task 3: `curate/approve.py`: update the import and `_attributed_resolving`.
+- [x] Task 4: `core/templates.py`: the `>= 1` validation at the point where `min_provenance_refs` is
   parsed.
-- [ ] Task 5: the oracle (the full suite: the golden slice is in the blast radius).
+- [x] Task 5: the oracle (the full suite: the golden slice is in the blast radius).
 
 ## 4. The Negative Space (Constraints)
 

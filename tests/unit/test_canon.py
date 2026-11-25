@@ -1,6 +1,7 @@
 """TemplateRegistry, CanonGuard and init_instance."""
 
 import hashlib
+import shutil
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ import pytest
 from hakf.core import canon as cg
 from hakf.core.models import Hyperedge
 from hakf.core.paths import PathEscape
-from hakf.core.templates import TemplateRegistry
+from hakf.core.templates import CanonLoadError, TemplateRegistry
 from hakf.instance import AlreadyInitialised, init_instance
 
 PACKAGED = Path(cg.PACKAGED_CANON)
@@ -252,3 +253,19 @@ def test_init_requires_a_human_confirmer(tmp_path):
         with pytest.raises(cg.CanonViolation):
             init_instance(tmp_path / "i", actor, conf)
     assert not (tmp_path / "i" / "canon").exists()
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", '"1"', "1.5", "true"])
+def test_min_provenance_refs_must_be_an_int_of_at_least_one(tmp_path, bad):
+    canon = tmp_path / "canon"
+    shutil.copytree(PACKAGED, canon)
+    path = canon / "templates" / "domain_concept.yaml"
+    text = path.read_text()
+    assert "min_provenance_refs: 1" in text
+    path.write_text(text.replace("min_provenance_refs: 1", f"min_provenance_refs: {bad}"))
+    with pytest.raises(CanonLoadError, match="domain_concept.yaml"):
+        TemplateRegistry.load(canon)
+
+
+def test_starter_templates_all_require_one_provenance_ref(reg):
+    assert {t.min_provenance_refs for t in reg.templates.values()} == {1}

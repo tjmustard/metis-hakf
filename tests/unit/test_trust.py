@@ -147,13 +147,15 @@ def test_unresolved_flag_blocks_and_resolution_unblocks(tmp_path):
     append_flag(tmp_path, flag("f1", "gap", ["n1"]))
     append_flag(tmp_path, flag("f2", "gap", []))  # attributed to nothing
     append_flag(tmp_path, flag("f3", "gap", ["n2"]))  # another template
-    append_flag(tmp_path, flag("f4", "ratification_missing", ["n1"]))  # does not block
-    assert unresolved_flags(tmp_path, tid, nodes) == 1
+    append_flag(tmp_path, flag("f4", "ratification_missing", ["n1"]))  # any kind blocks (R211)
+    assert unresolved_flags(tmp_path, tid, nodes) == 2
     ledger = trust.TrustLedger()
     blocked = run(ledger, tid, need, unresolved={tid: unresolved_flags(tmp_path, tid, nodes)})
     assert blocked == [] and ledger.get(tid).state == "HITL"
     assert ledger.get(tid).consecutive_passes == need
     append_resolution(tmp_path, resolution("f1"))
+    assert unresolved_flags(tmp_path, tid, nodes) == 1
+    append_resolution(tmp_path, resolution("f4"))
     assert unresolved_flags(tmp_path, tid, nodes) == 0
     assert run(ledger, tid, 1, unresolved={tid: 0}) == [tid]
 

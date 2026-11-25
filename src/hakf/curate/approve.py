@@ -25,7 +25,7 @@ from hakf.curate.diff_builder import build_manifest
 from hakf.errors import HakfError
 from hakf.gates import trust
 from hakf.queue.flags import flags_path
-from hakf.queue.resolutions import BLOCKING_KINDS, append_resolution, read_resolved_ids
+from hakf.queue.resolutions import append_resolution, blocks, read_resolved_ids
 from hakf.queue.resolutions import unresolved_flags as count_unresolved
 from hakf.store.base import BundleNotFound, HypergraphStore, RevisionConflict
 from hakf.store.git_markdown import GitMarkdownStore
@@ -174,7 +174,7 @@ def _check_accepted(bundle: _Bundle) -> None:
 def _attributed_resolving(
     root: Path | str, tid: str, owners: Mapping[str, str], resolving: set[str]
 ) -> int:
-    """Count open blocking flags this bundle resolves that are attributed to template ``tid``."""
+    """Count open flags this bundle resolves that are attributed to template ``tid``."""
     path = flags_path(root)
     if not path.exists() or not resolving:
         return 0
@@ -182,10 +182,8 @@ def _attributed_resolving(
     n = 0
     for line in path.read_text(encoding="utf-8").splitlines():
         rec = json.loads(line) if line.strip() else {}
-        if rec.get("flag_id") in resolving and rec.get("flag_id") not in done:
-            if rec.get("kind") in BLOCKING_KINDS and any(
-                owners.get(r) == tid for r in rec.get("node_refs") or []
-            ):
+        if rec.get("flag_id") in resolving and blocks(rec, done):
+            if any(owners.get(r) == tid for r in rec["node_refs"]):
                 n += 1
     return n
 
