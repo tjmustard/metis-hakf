@@ -10,7 +10,7 @@ intent: "Land the DOI denylist (both CC BY-NC-ND items), the 10-DOI corpus allow
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [licenses/doi_denylist.toml, licenses/corpus_sources.toml, tests/unit/test_corpus_guard.py]
@@ -68,11 +68,11 @@ allowlist grows only with a verified source.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write both TOML files (req 1, 2).
-- [ ] Task 2: write the scanner helpers in `tests/unit/test_corpus_guard.py` (normalisation, scope
+- [x] Task 1: write both TOML files (req 1, 2).
+- [x] Task 2: write the scanner helpers in `tests/unit/test_corpus_guard.py` (normalisation, scope
   listing, denylist/allowlist matchers) with unit tests on synthetic inputs (req 1, 2, 5).
-- [ ] Task 3: add the repo-level checks (DOIs, PDFs, Terray) and the no-git skip (req 3, 4).
-- [ ] Task 4: run the module and the oracle; record counts in PROGRESS.
+- [x] Task 3: add the repo-level checks (DOIs, PDFs, Terray) and the no-git skip (req 3, 4).
+- [x] Task 4: run the module and the oracle; record counts in PROGRESS.
 
 ## 4. The Negative Space (Constraints)
 
