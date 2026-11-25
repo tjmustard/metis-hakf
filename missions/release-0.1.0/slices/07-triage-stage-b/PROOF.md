@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-qa.md - qa PASS: oracle exit 0 (203 passed); numeric, veto, routes, RRF, cross-process embedding and MissingExtra proofs pass; label_order verified against model id2label
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

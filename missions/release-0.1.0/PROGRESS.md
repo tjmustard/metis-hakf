@@ -19,7 +19,7 @@
 | OPR.0.1.0.4 | 04-hypergraph-compiler | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:10:46+00:00 audited |
 | OPR.0.1.0.5 | 05-snapshot-store | audited | OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4 | 2026-11-25T07:17:33+00:00 audited |
 | OPR.0.1.0.6 | 06-connectors-stage-a | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:24:31+00:00 audited |
-| OPR.0.1.0.7 | 07-triage-stage-b | executed | OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6 | 2026-11-25T07:27:41+00:00 executed |
+| OPR.0.1.0.7 | 07-triage-stage-b | audited | OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6 | 2026-11-25T07:30:02+00:00 audited |
 | OPR.0.1.0.8 | 08-gates-judges | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.9 | 09-trust-gate | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.10 | 10-curator | compiled | OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.7, OPR.0.1.0.8, OPR.0.1.0.9 | 2026-11-25T06:32:04+00:00 compiled |

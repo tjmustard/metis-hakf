@@ -2,7 +2,7 @@
 id: OPR.0.1.0.7
 slice: 07-triage-stage-b
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement Stage B triage: BM25 plus hashing-embedder RRF retrieval, cla
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/retrieval.py, src/hakf/curate/claims.py, src/hakf/curate/quantities.py, src/hakf/curate/nli.py, src/hakf/curate/triage.py, src/hakf/defaults.py, tests/unit/test_triage.py, tests/unit/test_retrieval.py, spec/compiled/architecture.yml]
