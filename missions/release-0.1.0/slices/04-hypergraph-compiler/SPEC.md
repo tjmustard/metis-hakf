@@ -10,7 +10,7 @@ intent: "Compile node versions and authored edges into a byte-identical hypergra
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_compiler
 parent: null
 hacf_touches: [src/hakf/core/compiler.py, src/hakf/store/__init__.py, src/hakf/store/incidence.py, src/hakf/store/hnx.py, tests/unit/test_compiler.py, tests/unit/test_hnx.py, spec/compiled/architecture.yml]
@@ -73,10 +73,10 @@ never installs GPL `igraph` (TJ Q5).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `core/compiler.py`: `HypergraphCompiler`, `dumps_compiled`, errors.
-- [ ] Task 2: `store/incidence.py`: `IncidenceIndex`.
-- [ ] Task 3: `store/hnx.py`.
-- [ ] Task 4: `tests/unit/test_compiler.py`:
+- [x] Task 1: `core/compiler.py`: `HypergraphCompiler`, `dumps_compiled`, errors.
+- [x] Task 2: `store/incidence.py`: `IncidenceIndex`.
+- [x] Task 3: `store/hnx.py`.
+- [x] Task 4: `tests/unit/test_compiler.py`:
   - byte-identity over 2 compiles, and over shuffled inputs;
   - one self_cross edge per relation;
   - one supersedes edge with scope `intra_kinetic` for a fixture `supersedes_dimension: kinetic`;
@@ -86,7 +86,7 @@ never installs GPL `igraph` (TJ Q5).
 
   `tests/unit/test_hnx.py` uses `importorskip`. Plus a subprocess test: `import hakf.core.compiler,
   hakf.store.incidence` leaves `hypernetx` and `igraph` absent from `sys.modules`.
-- [ ] Task 5: the oracle, then `ensure-node`.
+- [x] Task 5: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
@@ -97,13 +97,13 @@ never installs GPL `igraph` (TJ Q5).
 
 ## Proof contract
 
-- [ ] Two compiles (and a shuffled-input compile) → identical sha256.
-- [ ] A node with one `governs_execution` relation → exactly one `compiled:self_cross:…` edge.
-- [ ] `X@v2` with `supersedes_version: 1` and `supersedes_dimension: kinetic` → one
+- [x] Two compiles (and a shuffled-input compile) → identical sha256.
+- [x] A node with one `governs_execution` relation → exactly one `compiled:self_cross:…` edge.
+- [x] `X@v2` with `supersedes_version: 1` and `supersedes_dimension: kinetic` → one
   `compiled:supersedes:X@v2` edge, scope `intra_kinetic`, roles superseded and superseding.
-- [ ] Authored `self_cross` or `supersedes` → refused. A dangling endpoint or version → raises.
-- [ ] Importing the core leaves `hypernetx` and `igraph` unloaded (subprocess test).
-- [ ] The oracle exits 0.
+- [x] Authored `self_cross` or `supersedes` → refused. A dangling endpoint or version → raises.
+- [x] Importing the core leaves `hypernetx` and `igraph` unloaded (subprocess test).
+- [x] The oracle exits 0.
 
 ## Source material
 

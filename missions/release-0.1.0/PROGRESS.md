@@ -16,7 +16,7 @@
 | OPR.0.1.0.1 | 01-scaffold-licence | audited |  | 2026-11-25T06:56:17+00:00 audited |
 | OPR.0.1.0.2 | 02-core-models | audited | OPR.0.1.0.1 | 2026-11-25T07:01:37+00:00 audited |
 | OPR.0.1.0.3 | 03-canon | audited | OPR.0.1.0.2 | 2026-11-25T07:07:02+00:00 audited |
-| OPR.0.1.0.4 | 04-hypergraph-compiler | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:03+00:00 compiled |
+| OPR.0.1.0.4 | 04-hypergraph-compiler | executed | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:08:47+00:00 executed |
 | OPR.0.1.0.5 | 05-snapshot-store | compiled | OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.6 | 06-connectors-stage-a | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.7 | 07-triage-stage-b | compiled | OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6 | 2026-11-25T06:32:04+00:00 compiled |

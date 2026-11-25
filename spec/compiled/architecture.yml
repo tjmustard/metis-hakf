@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -49,14 +49,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.3
+    last_slice: OPR.0.1.0.4
   review:
     reviewed_at: '2026-11-25T07:06:48+00:00'
     reviewed_by: audit:OPR.0.1.0.3
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -99,14 +99,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.3
+    last_slice: OPR.0.1.0.4
   review:
     reviewed_at: '2026-11-25T07:06:48+00:00'
     reviewed_by: audit:OPR.0.1.0.3
     summary: patched files
 - id: hakf_canon
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -158,9 +158,28 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.3
+    last_slice: OPR.0.1.0.4
   review:
     reviewed_at: '2026-11-25T07:06:48+00:00'
     reviewed_by: audit:OPR.0.1.0.3
     summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
       edges.member_of
+- id: hakf_compiler
+  dimension: Module
+  status: dirty
+  files:
+  - src/hakf/core/compiler.py
+  - src/hakf/store/__init__.py
+  - src/hakf/store/incidence.py
+  - src/hakf/store/hnx.py
+  - tests/unit/test_compiler.py
+  - tests/unit/test_hnx.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.4
