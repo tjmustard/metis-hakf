@@ -6,11 +6,14 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executing
 - status: active
-- last event: 2026-11-25T06:32:05+00:00 compiled
+- last event: 2026-11-25T09:41:18+00:00 executing
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-11-25T06:32:05+00:00 compiled - created by hyper_scope.py slice create
+- 2026-11-25T08:50:46+00:00 executing - escape_tracking: v1 slice 15 execution begun; usage limit reached before any file was written
+- 2026-11-25T08:50:46+00:00 blocked - usage limit reached during orientation; no files written, slice 15 not started (Start 0d8b45f)
+- 2026-11-25T09:41:18+00:00 executing - escape_tracking: v1 Start 0d8b45f resumed after usage limit

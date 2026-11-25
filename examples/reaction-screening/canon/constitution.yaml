@@ -1,0 +1,46 @@
+version: "1.0.0"
+tier: 0
+immutability:
+  agent_write_allowed: false
+  amendment_authority: "human_steward_only"
+  require_signed_provenance: true
+
+closed_enums:
+  node_families:
+    - "term"
+    - "entity"
+    - "sop"
+    - "role"
+    - "constraint"
+    - "evidence"
+  dimensions:
+    - "context"
+    - "kinetic"
+  hyperedge_scopes:
+    - "intra_context"
+    - "intra_kinetic"
+    - "inter"
+    - "self_cross"
+  decay_rates:
+    - "immutable"
+    - "low"
+    - "medium"
+    - "high"
+  trust_states:
+    - "HITL"
+    - "HOTL"
+
+source_authority_precedence:
+  canon: 5
+  decision_record: 4
+  github: 3
+  transcript: 2
+  doc: 2
+  slack: 1
+
+global_invariants:
+  - "Every Tier 1 node must instantiate a registered Tier 0 template_id."
+  - "Every non-trivial claim requires at least one provenance entry with source_id, source_hash, and quote_snippet."
+  - "Higher-authority updates supersede lower-authority nodes non-destructively via valid_to and a supersedes hyperedge."
+  - "Equal-authority contradictions must escalate to ESCALATE_TO_HUMAN rather than auto-merging."
+  - "Live agent queries must read only atomically promoted graph_revision snapshots filtered by caller_scopes."

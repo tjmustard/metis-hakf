@@ -10,7 +10,7 @@ intent: "Write the synthetic fixtures and example instance and run golden slice 
 depends_on: [OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: ["examples/**", "tests/integration/**", tests/unit/test_example_instance.py, "benchmarks/**", spec/compiled/architecture.yml]
@@ -108,18 +108,18 @@ build machine, report the timing, and do not cut the count.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write the 6 source files (synthetic). Generate `examples/reaction-screening/` with
+- [x] Task 1: write the 6 source files (synthetic). Generate `examples/reaction-screening/` with
   `hakf init`, and add `config/connectors.yaml`.
-- [ ] Task 2: `tests/integration/conftest.py`: the fixture instance copy, `FixedClock`, the
+- [x] Task 2: `tests/integration/conftest.py`: the fixture instance copy, `FixedClock`, the
   confirmer, the helper that runs one source through the pipeline.
-- [ ] Task 3: `test_golden_slice.py`, steps 1-10 as separate test functions sharing a
+- [x] Task 3: `test_golden_slice.py`, steps 1-10 as separate test functions sharing a
   module-scoped instance (in order), or one test with labelled sections.
-- [ ] Task 4: the step 11-12 parametrised test with a synthetic source generator: N distinct
+- [x] Task 4: the step 11-12 parametrised test with a synthetic source generator: N distinct
   definitions or SOPs with unique terms, so each routes NOVEL_EXTENSION to a new node of that
   template (R41: no sentence of a generated source may reach token Jaccard 0.3 with any existing
   node sentence, else it extends that node).
-- [ ] Task 5: `test_example_instance.py` and `test_cli_smoke.py`.
-- [ ] Task 6: run the full oracle and `hakf bench packet`, commit the baseline, then `ensure-node`.
+- [x] Task 5: `test_example_instance.py` and `test_cli_smoke.py`.
+- [x] Task 6: run the full oracle and `hakf bench packet`, commit the baseline, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

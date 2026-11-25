@@ -1,0 +1,5 @@
+name: judge-panel
+version: 0.1.0
+description: >-
+  Heterogeneous multi-model verification panel. Judges a staged proposal bundle against the
+  Canon invariants and reports a verdict; it never writes Canon or the published graph.

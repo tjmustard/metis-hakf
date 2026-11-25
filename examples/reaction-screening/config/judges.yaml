@@ -1,0 +1,11 @@
+backend: mock
+judges:
+- id: judge:schema-auditor
+  persona: SchemaProvenanceAuditor
+  model: null
+- id: judge:contradiction-critic
+  persona: ContradictionCritic
+  model: null
+- id: judge:kinetic-reviewer
+  persona: KineticCompletenessReviewer
+  model: null

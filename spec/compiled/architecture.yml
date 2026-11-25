@@ -889,3 +889,19 @@ nodes:
     reviewed_by: audit:OPR.0.1.0.14
     summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
       edges.member_of
+- id: hakf_golden_slice
+  dimension: Module
+  status: dirty
+  files:
+  - examples/**
+  - tests/unit/test_example_instance.py
+  - benchmarks/**
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - hakf_surface
+    - hakf_rig_metis
+    implements: []
+    member_of: []

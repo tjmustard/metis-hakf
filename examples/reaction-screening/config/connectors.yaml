@@ -1,0 +1,17 @@
+roots:
+- path: sources/docs
+  source_type: doc
+  acl_scopes:
+  - public
+- path: sources/decisions
+  source_type: decision_record
+  acl_scopes:
+  - public
+- path: sources/transcripts
+  source_type: transcript
+  acl_scopes:
+  - public
+- path: sources/restricted
+  source_type: doc
+  acl_scopes:
+  - restricted:leadership
