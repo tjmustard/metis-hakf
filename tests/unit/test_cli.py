@@ -446,3 +446,72 @@ def test_a_discarded_bundle_cannot_be_approved_from_the_cli(tmp_path, monkeypatc
 def test_judge_of_a_live_bundle_has_no_discarded_line(tmp_path):
     inst, _store, bundle = staged_escalation(tmp_path)
     assert "DISCARDED" not in hakf("judge", bundle, "--root", inst).output
+
+
+# -- the NLI scorer default and the triage config checks (US-204, US-205, US-225) ---------------
+
+
+def test_triage_and_curate_default_to_the_mock_scorer(tmp_path):
+    for verb in ("triage", "curate"):
+        help_text = hakf(verb, "--help").output
+        assert "default: mock" in " ".join(help_text.split())
+        assert "opt-in" in help_text
+    inst, store, _ = make_instance(tmp_path)
+    assert hakf("triage", "--root", inst).exit_code == 0  # no --scorer: offline, no extra needed
+
+
+def test_the_cross_encoder_is_built_from_the_instance_config(tmp_path, monkeypatch):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 4.0\n  label_order: [entailment, neutral, contradiction]\n"
+    )
+    seen = {}
+
+    class Spy:
+        def __init__(self, *args, config=None, **kw):
+            seen["config"] = config
+
+    monkeypatch.setattr("hakf.curate.nli.CrossEncoderNLIScorer", Spy)
+    cli._scorer("cross-encoder", inst)
+    assert seen["config"].temperature == 4.0
+    assert seen["config"].label_order == ("entailment", "neutral", "contradiction")
+
+
+def test_validate_fails_a_triage_file_with_both_shapes(root):
+    (root / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 2.0\n  models:\n    dleemiller/ModernCE-base-nli:\n"
+        "      temperature: 1.0\n      label_order: [contradiction, entailment, neutral]\n"
+    )
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL config/triage.yaml: TriageConfigError" in result.output
+
+
+def test_validate_fails_when_the_selected_model_has_no_entry(root):
+    (root / "config" / "triage.yaml").write_text("nli:\n  model: org/missing\n")
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1 and "org/missing" in result.output
+
+
+MISMATCH = (
+    "nli:\n  models:\n    dleemiller/ModernCE-base-nli:\n      temperature: 1.0\n"
+    "      label_order: [contradiction, entailment, neutral]\n      revision: aaa\n"
+    "      calibrated: {model_revision: bbb}\n"
+)
+
+
+def test_validate_warns_on_a_calibrated_revision_mismatch_but_stays_valid(root):
+    (root / "config" / "triage.yaml").write_text(MISMATCH)
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 0, result.output
+    assert "WARN config/triage.yaml" in result.output and "bbb" in result.output
+    assert result.output.rstrip().endswith("valid")
+
+
+def test_validate_is_quiet_when_the_revisions_agree_or_one_is_unset(root):
+    (root / "config" / "triage.yaml").write_text(MISMATCH.replace("bbb", "aaa"))
+    assert "WARN" not in hakf("validate", "--root", root).output
+    (root / "config" / "triage.yaml").write_text(
+        MISMATCH.replace("revision: aaa", "revision: null")
+    )
+    assert "WARN" not in hakf("validate", "--root", root).output

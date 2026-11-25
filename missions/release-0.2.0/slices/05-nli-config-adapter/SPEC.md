@@ -10,7 +10,7 @@ intent: "Move NLI temperature, label order and revision into a per-model config 
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/nli.py, src/hakf/curate/triage.py, src/hakf/defaults.py, config/triage.yaml, src/hakf/cli.py, tests/unit/test_triage.py, tests/unit/test_nli_adapter.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -94,15 +94,15 @@ the report.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the failing tests: the four merge rules, the adapter kwargs stub, the grep test, the
+- [x] Task 1: the failing tests: the four merge rules, the adapter kwargs stub, the grep test, the
   CLI default, the validate FAIL and WARN.
-- [ ] Task 2: `defaults.py` and `config/triage.yaml` in the new shape (one commit, equality test
+- [x] Task 2: `defaults.py` and `config/triage.yaml` in the new shape (one commit, equality test
   green).
-- [ ] Task 3: `curate/triage.py`: `TriageConfigError`, merge rules, resolved `TriageConfig`,
+- [x] Task 3: `curate/triage.py`: `TriageConfigError`, merge rules, resolved `TriageConfig`,
   `load_nli_models`.
-- [ ] Task 4: `curate/nli.py`: the adapter.
-- [ ] Task 5: `cli.py`: the scorer default and wiring, and the validate checks.
-- [ ] Task 6: the oracle. Confirm that `tests/unit/test_protocols_frozen.py` passes.
+- [x] Task 4: `curate/nli.py`: the adapter.
+- [x] Task 5: `cli.py`: the scorer default and wiring, and the validate checks.
+- [x] Task 6: the oracle. Confirm that `tests/unit/test_protocols_frozen.py` passes.
 
 ## 4. The Negative Space (Constraints)
 

@@ -15,7 +15,8 @@ from hakf.curate.claims import Claim, decompose
 from hakf.curate.nli import LABELS, NLIScorer
 from hakf.curate.quantities import numeric_divergence
 from hakf.curate.retrieval import HybridNodeIndex, tokenize
-from hakf.defaults import TRIAGE_DEFAULTS
+from hakf.defaults import NLI_MODEL, TRIAGE_DEFAULTS
+from hakf.errors import HakfError
 
 
 class RouteLabel(str, Enum):
@@ -42,7 +43,11 @@ class Route:
 
 @dataclass(frozen=True)
 class TriageConfig:
-    """Stage B thresholds (defaults live in ``config/triage.yaml``)."""
+    """Stage B thresholds and the selected NLI model (defaults live in ``config/triage.yaml``).
+
+    ``temperature`` and ``label_order`` are resolved from the selected model's entry, so the
+    engine reads them as flat fields.
+    """
 
     k: int = 5
     min_retrieval: float = 0.0
@@ -53,29 +58,96 @@ class TriageConfig:
     veto_threshold: float = 0.5
     numeric_rel_tol: float = 0.01
     label_order: tuple[str, ...] = ("contradiction", "entailment", "neutral")
+    model: str = NLI_MODEL
+    device: str = "cpu"
+    local_files_only: bool = True
+    batch_size: int = 16
+    max_length: int = 1024
+    revision: str | None = None
 
 
-def load_triage_config(path: Path | str | None = None) -> TriageConfig:
-    """Load ``triage.yaml`` over the built-in defaults; a missing file gives the defaults."""
+class TriageConfigError(HakfError):
+    """Raised when ``triage.yaml`` mixes the two NLI shapes or selects a model with no entry."""
+
+
+def _merge_file(data: dict[str, Any], loaded: dict[str, Any]) -> None:
+    """Merge a parsed ``triage.yaml`` into ``data`` under the per-model rules (R218)."""
+    nli_in = loaded.get("nli")
+    if nli_in is not None and not isinstance(nli_in, dict):
+        raise TriageConfigError("`nli` must be a mapping")
+    nli_in = dict(nli_in or {})
+    legacy = {k: nli_in.pop(k) for k in ("temperature", "label_order") if k in nli_in}
+    if legacy and "models" in nli_in:
+        raise TriageConfigError(
+            f"nli has both the v0.1.0 field(s) {sorted(legacy)} and `models`: "
+            "move them into the model's entry under `models`, or remove `models`"
+        )
+    nli = data["nli"]
+    for key, val in nli_in.items():
+        nli[key] = copy.deepcopy(val)  # a file's `models` replaces the default mapping whole
+    if legacy:
+        models = nli["models"]
+        if nli["model"] not in models:
+            raise TriageConfigError(f"nli.model {nli['model']!r} has no entry in nli.models")
+        models[nli["model"]].update(legacy)
+    for key, val in loaded.items():
+        if key == "nli":
+            continue
+        if isinstance(val, dict) and isinstance(data.get(key), dict):
+            data[key].update(val)
+        else:
+            data[key] = val
+
+
+def _resolve(path: Path | str | None) -> dict[str, Any]:
+    """Return the defaults overlaid with ``path``'s content; a missing file gives the defaults."""
     data: dict[str, Any] = copy.deepcopy(TRIAGE_DEFAULTS)
     if path is not None and Path(path).is_file():
         loaded = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-        for key, val in loaded.items():
-            if isinstance(val, dict) and isinstance(data.get(key), dict):
-                data[key].update(val)
-            else:
-                data[key] = val
+        if not isinstance(loaded, dict):
+            raise TriageConfigError("triage.yaml must be a mapping")
+        _merge_file(data, loaded)
+    nli = data["nli"]
+    if not isinstance(nli.get("models"), dict) or nli["model"] not in nli["models"]:
+        raise TriageConfigError(f"nli.model {nli['model']!r} has no entry in nli.models")
+    return data
+
+
+def load_nli_models(path: Path | str | None = None) -> dict[str, dict[str, Any]]:
+    """Return the full per-model NLI mapping (``model id -> entry``) after the merge rules."""
+    return _resolve(path)["nli"]["models"]
+
+
+def load_triage_config(path: Path | str | None = None) -> TriageConfig:
+    """Load ``triage.yaml`` over the built-in defaults; a missing file gives the defaults.
+
+    Raises:
+        TriageConfigError: when the file mixes the two NLI shapes or selects a missing model.
+    """
+    data = _resolve(path)
     nli, ret = data["nli"], data["retrieval"]
+    entry = nli["models"][nli["model"]]
+    try:
+        temperature, label_order = float(entry["temperature"]), tuple(entry["label_order"])
+    except KeyError as exc:
+        raise TriageConfigError(f"nli.models.{nli['model']} lacks {exc.args[0]!r}") from exc
+    revision = entry.get("revision")
     return TriageConfig(
         k=int(ret["k"]),
         min_retrieval=float(ret["min_retrieval"]),
-        temperature=float(nli["temperature"]),
+        temperature=temperature,
         entail_threshold=float(nli["entail_threshold"]),
         contra_threshold=float(nli["contra_threshold"]),
         veto_band_hi=float(nli["veto_band_hi"]),
         veto_threshold=float(nli["veto_threshold"]),
         numeric_rel_tol=float(data["numeric_rel_tol"]),
-        label_order=tuple(nli["label_order"]),
+        label_order=label_order,
+        model=str(nli["model"]),
+        device=str(nli["device"]),
+        local_files_only=bool(nli["local_files_only"]),
+        batch_size=int(nli["batch_size"]),
+        max_length=int(nli["max_length"]),
+        revision=None if revision is None else str(revision),
     )
 
 

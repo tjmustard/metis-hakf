@@ -3,13 +3,15 @@
 import hashlib
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 import numpy as np
 
 from hakf.curate.retrieval import tokenize
-from hakf.defaults import NLI_MODEL, TRIAGE_DEFAULTS
 from hakf.errors import MissingExtra
+
+if TYPE_CHECKING:
+    from hakf.curate.triage import TriageConfig
 
 LABELS = ("entailment", "neutral", "contradiction")
 _NEGATIONS = frozenset({"not", "no", "never", "without"})
@@ -83,10 +85,20 @@ class MockNLIScorer:
 
 
 class CrossEncoderNLIScorer:
-    """Adapter over ``sentence_transformers.CrossEncoder`` (needs the ``triage`` extra)."""
+    """Adapter over ``sentence_transformers.CrossEncoder`` (needs the ``triage`` extra).
 
-    def __init__(self, model_id: str | None = None, label_order: Sequence[str] | None = None):
-        """Load the model lazily.
+    It never downloads, never sends a token and never runs remote code: the model must already
+    be on disk (``local_files_only``), and the credential argument is pinned to ``False``.
+    """
+
+    def __init__(
+        self,
+        model_id: str | None = None,
+        label_order: Sequence[str] | None = None,
+        *,
+        config: "TriageConfig | None" = None,
+    ):
+        """Load the model lazily; with ``config`` every value comes from it.
 
         Raises:
             MissingExtra: when ``sentence_transformers`` is not installed.
@@ -95,10 +107,32 @@ class CrossEncoderNLIScorer:
             from sentence_transformers import CrossEncoder
         except ImportError as exc:
             raise MissingExtra("triage") from exc
-        self.label_order = list(label_order or TRIAGE_DEFAULTS["nli"]["label_order"])
-        self.model = CrossEncoder(model_id or NLI_MODEL)
+        from hakf.curate.triage import TriageConfig
+
+        cfg = config or TriageConfig()
+        self.config = cfg
+        self.model_id = cfg.model if config else (model_id or cfg.model)
+        self.label_order = list(cfg.label_order if config else (label_order or cfg.label_order))
+        self.batch_size = cfg.batch_size
+        self.model = CrossEncoder(
+            self.model_id,
+            device=cfg.device,
+            local_files_only=cfg.local_files_only,
+            token=False,
+            trust_remote_code=False,
+            revision=cfg.revision,
+            max_length=cfg.max_length,
+        )
+
+    @property
+    def model_revision(self) -> str | None:
+        """The loaded model's commit hash, read as an attribute of its config (never a path)."""
+        cfg = getattr(self.model, "config", None) or getattr(
+            getattr(self.model, "model", None), "config", None
+        )
+        return getattr(cfg, "_commit_hash", None)
 
     def score(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray:
         """Return the model's raw logits mapped into ``LABELS`` order."""
-        raw = self.model.predict(list(pairs), apply_softmax=False)
+        raw = self.model.predict(list(pairs), apply_softmax=False, batch_size=self.batch_size)
         return reorder_logits(raw, self.label_order)

@@ -49,7 +49,12 @@ ScopesOpt = Annotated[
     ),
 ]
 ScorerOpt = Annotated[
-    str, typer.Option("--scorer", help="NLI scorer: cross-encoder (needs [triage]) or mock.")
+    str,
+    typer.Option(
+        "--scorer",
+        help="NLI scorer: mock (default, offline) or cross-encoder. The cross-encoder is opt-in:"
+        " it needs the [triage] extra and local model weights, and never downloads.",
+    ),
 ]
 
 
@@ -81,13 +86,15 @@ def _store(root: Path):
     return GitMarkdownStore(root)
 
 
-def _scorer(name: str):
+def _scorer(name: str, root: Path):
     from hakf.curate.nli import CrossEncoderNLIScorer, MockNLIScorer
+    from hakf.curate.triage import load_triage_config
 
     if name == "mock":
         return MockNLIScorer()
     if name == "cross-encoder":
-        return CrossEncoderNLIScorer()
+        path = root / "config" / "triage.yaml"
+        return CrossEncoderNLIScorer(config=load_triage_config(path if path.is_file() else None))
     raise _fail(f"unknown scorer {name!r}: use cross-encoder or mock", 2)
 
 
@@ -189,10 +196,29 @@ def validate(root: RootOpt = Path(".")) -> None:
     triage = root / "config" / "triage.yaml"
     if triage.is_file():
         check("config/triage.yaml", lambda: load_triage_config(triage))
+        _warn_stale_revisions(triage)
     check("snapshot manifest hashes", lambda: _verify_manifests(root))
     if failures:
         raise _fail(f"{len(failures)} check(s) failed: {', '.join(failures)}")
     typer.echo("valid")
+
+
+def _warn_stale_revisions(path: Path) -> None:
+    """WARN (never fail) when a model's calibration was fitted on other weights (US-225)."""
+    from hakf.curate.triage import load_nli_models
+
+    try:
+        models = load_nli_models(path)
+    except HakfError:
+        return  # the config check above already reported it
+    for model_id, entry in models.items():
+        fitted = (entry.get("calibrated") or {}).get("model_revision")
+        pinned = entry.get("revision")
+        if fitted and pinned and fitted != pinned:
+            typer.echo(
+                f"WARN config/triage.yaml: {model_id} was calibrated on revision {fitted} "
+                f"but revision {pinned} is pinned; recalibrate (hakf calibrate nli)"
+            )
 
 
 def _verify_manifests(root: Path) -> None:
@@ -307,7 +333,7 @@ def _ingest(root: Path):
 
 
 @app.command()
-def triage(root: RootOpt = Path("."), scorer: ScorerOpt = "cross-encoder") -> None:
+def triage(root: RootOpt = Path("."), scorer: ScorerOpt = "mock") -> None:
     """Scan the sources and report how Stage B would route each pending passage (stages nothing)."""
     from hakf.curate.retrieval import HybridNodeIndex
     from hakf.curate.triage import StageBTriageEngine, load_triage_config
@@ -321,7 +347,7 @@ def triage(root: RootOpt = Path("."), scorer: ScorerOpt = "cross-encoder") -> No
         cfg_path = root / "config" / "triage.yaml"
         engine = StageBTriageEngine(
             HybridNodeIndex(list(latest.values())),
-            _scorer(scorer),
+            _scorer(scorer, root),
             load_triage_config(cfg_path if cfg_path.is_file() else None),
         )
         counts: dict[str, int] = {}
@@ -342,7 +368,7 @@ def curate(
     resolves: Annotated[
         list[str] | None, typer.Option("--resolves", help="A flag id the bundle resolves.")
     ] = None,
-    scorer: ScorerOpt = "cross-encoder",
+    scorer: ScorerOpt = "mock",
 ) -> None:
     """Triage the pending passages, judge them and stage one bundle."""
     from hakf.curate.approve import NeedsHuman, auto_promote
@@ -352,7 +378,7 @@ def curate(
     def go():
         items = _ingest(root)
         store = _store(root)
-        curator = Curator(root, store, _scorer(scorer), build_ensemble(load_config(root)))
+        curator = Curator(root, store, _scorer(scorer, root), build_ensemble(load_config(root)))
         report = curator.run(items, resolves or [])
         promoted = None
         if report.bundle_id and report.route == "hotl_auto":

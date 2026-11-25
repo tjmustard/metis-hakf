@@ -3,18 +3,33 @@
 from typing import Any
 
 NLI_MODEL = "dleemiller/ModernCE-base-nli"
+NLI_MODEL_LARGE = "dleemiller/ModernCE-large-nli"
+
+
+def _nli_entry() -> dict[str, Any]:
+    """One per-model entry: native column order; the live calibration checks it (US-203)."""
+    return {
+        "temperature": 1.0,
+        "label_order": ["contradiction", "entailment", "neutral"],
+        "revision": None,
+        "calibrated": None,
+    }
+
 
 #: Mirrors ``config/triage.yaml``; a test keeps the two equal.
 TRIAGE_DEFAULTS: dict[str, Any] = {
     "retrieval": {"k": 5, "min_retrieval": 0.0},
     "nli": {
-        "temperature": 1.0,
+        "model": NLI_MODEL,
+        "device": "cpu",
+        "local_files_only": True,
+        "batch_size": 16,
+        "max_length": 1024,
+        "models": {NLI_MODEL: _nli_entry(), NLI_MODEL_LARGE: _nli_entry()},
         "entail_threshold": 0.6,
         "contra_threshold": 0.5,
         "veto_band_hi": 0.9,
         "veto_threshold": 0.5,
-        # Native column order of the cross-encoder adapter's model.
-        "label_order": ["contradiction", "entailment", "neutral"],
     },
     "numeric_rel_tol": 0.01,
 }
