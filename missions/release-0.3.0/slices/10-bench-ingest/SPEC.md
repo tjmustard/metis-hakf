@@ -35,6 +35,9 @@ Context the builder needs:
   baseline is recorded for reference"). Mission `SPEC.md` §5.0 R311, R312, R333, R334; US-318, US-319.
 - **Ledger:** `hakf_surface` (`src/hakf/bench.py`, `src/hakf/cli.py`, `tests/unit/test_bench.py`),
   `hakf_golden_slice` (`benchmarks/baseline-v0.3.0.json`).
+- **Replan R340 (`HACF-Replan-Of: OPR.0.3.0.5`):** `_staged_seed_nodes` (`bench.py:125-128`)
+  copytrees the whole instance root, so the copy carries `queue/state/instance_hmac.key` (found by the
+  slice 05 builder, mission NOTES.md). Requirement 7 fixes it.
 - **Code facts:** `bench_packet` (`cli.py:533-556`): with a non-default `--out` it hard-codes
   `baseline_for: "v0.2.0"` and `write_baseline(root, record, out)` joins `out` under `root`
   (`bench.py:203`). `hakf.__version__` reads `0.1.0` at `22c3b71` and is **not** bumped in this
@@ -74,11 +77,22 @@ gate is TJ's at L3.
 6. **Tests:** `--baseline-for` and `hakf_version`; relative and absolute `--out`; a short
    `--under-ingest` run (`--blocks 1 --warmup 1 --per-block 5`) with the fixture load writes every
    field; the load process exits when the bench ends (no orphan).
+7. **Instance copies exclude `queue/state/` (R340):** one helper `copy_instance(src, dst)` in
+   `bench.py` copies an instance root with `shutil.ignore_patterns`-style exclusion of the whole
+   `queue/state/` directory (the HMAC key, `connector_state.sqlite` and its `-wal`/`-shm`); every
+   instance copy in `bench.py` uses it (`_staged_seed_nodes` and the `--load fixture` temp instance).
+   Excluding only the key would make the copied quarantine rows trip `MissingInstanceKey` (R338), and
+   the copies need no connector state (the seed copy only bootstraps; the fixture instance starts
+   fresh). **Tests:** an instance with a key file, a state DB and a quarantine row: the copy holds no
+   `queue/state/` and no file whose bytes contain the key, the bench still runs, and the source
+   instance is unchanged; a grep test that `shutil.copytree(` on an instance root appears in `src/`
+   only inside `copy_instance` (the store's snapshot copies under `graph/` are allowed and named).
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Task 1: failing tests for requirements 1-2; implement.
 - [ ] Task 2: failing tests for the under-ingest record shape; implement the load process and ABAB.
+- [ ] Task 2b (R340): failing copy tests, then `copy_instance` and its call sites.
 - [ ] Task 3: generate and commit `baseline-v0.3.0.json`; the pins. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
@@ -87,6 +101,7 @@ gate is TJ's at L3.
 - **DO NOT** bump `hakf.__version__` or `pyproject.toml`'s version (R311).
 - **DO NOT** promote on a `--load instance` run.
 - **DO NOT** open a socket; the fixture load uses `FixtureTransport`.
+- **DO NOT** copy an instance's `queue/state/` (the HMAC key) anywhere (R340).
 - **DO NOT** fail the bench on the p95 gate overnight.
 
 ## Proof contract
@@ -97,6 +112,7 @@ gate is TJ's at L3.
 - [ ] `benchmarks/baseline-v0.3.0.json` is committed with `baseline_for: "v0.3.0"`.
 - [ ] `git diff --exit-code 22c3b71 -- benchmarks/baseline-v0.1.0.json benchmarks/baseline-v0.2.0.json`
   is clean.
+- [ ] No instance copy contains `queue/state/` or the key's bytes (R340 tests).
 - [ ] The oracle exits 0.
 
 ## Source material

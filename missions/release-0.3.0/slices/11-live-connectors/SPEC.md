@@ -65,6 +65,8 @@ shape drift, which is exactly what L1/L2 exist to catch (a mismatch is a replan,
    channel and repo ids, counts and `hakf_version`; never a token, never message text outside the
    bundle files. After writing, `scan_for_secrets` runs over the run dir and fails the test on a hit
    (comparing in memory, printing nothing of the value).
+   The run dir never holds a copy of `queue/state/` or a file containing the instance HMAC key's
+   bytes (R340); the post-run check asserts both, comparing in memory and printing nothing of the key.
 5. **L3 record:** a helper `record_bench(run_dir, bench_json_path)` copies the `--under-ingest`
    record into `bench_packet_ingest.json`, with the v0.2.0 packet p95 beside it.
 6. **Offline tests** (`tests/unit/test_live_connectors.py`): each precondition failure; the extended
