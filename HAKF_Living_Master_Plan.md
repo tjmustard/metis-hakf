@@ -4,9 +4,11 @@
 > `incoming/handoff-v0.1.3/HAKF_Living_Master_Plan.md`, which keeps the history before 2026-11-25.
 > **v0.1.0 is built, audited and mission-closed** (`missions/release-0.1.0/`, OPR.0.1.0, 17 slices,
 > 5 replans), merged to `main` (`73fac65`), tagged `v0.1.0` and pushed. Its closing commit is `6c63702`
-> (the message-only rewrite of `f82eb52`; sha map in `missions/release-0.1.0/NOTES.md`). The release in
-> planning is **v0.2.0**, compiled (not dispatched) as the mission `missions/release-0.2.0/SPEC.md`
-> (OPR.0.2.0) on `feature/hakf-v0.2.0`. Its Draft PRD and red-team report are archived.
+> (the message-only rewrite of `f82eb52`; sha map in `missions/release-0.1.0/NOTES.md`).
+> **v0.2.0 is built and mission-closed** (`missions/release-0.2.0/`, OPR.0.2.0, 11 slices, 4 replans) at
+> `22c3b71` on `feature/hakf-v0.2.0`, **awaiting TJ's live steps T0-T5**; its tag and push wait on them.
+> The release in planning is **v0.3.0** on `feature/hakf-v0.3.0` (cut from `22c3b71`); its Draft PRD
+> is `spec/active/Draft_PRD.md`.
 >
 > **Version note.** The seed's "v0.1.3" was a *spec revision* (`HAKF_SPEC.md`), not a release. Its
 > "v0.2" storage is now **v0.6.0** (LadybugDB) and **v1.1.0** (PostgreSQL; TJ, Q3 A). Release numbers below
@@ -152,11 +154,19 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - the licence test reports 0 forbidden, copyleft or unknown packages;
   - `rig/metis/` validates.
 
-### v0.2.0 — Real models, calibrated (Stage 0 completion)
-> Draft PRD: `spec/active/Draft_PRD.md` (2026-11-25). TJ's answers, relayed by `advisor-lead@kernel`
-> on row `qitem-20261125135038-a95c7e9aebc834fb`, are cited as (TJ, v0.2.0 Qn X).
-- **Overnight-buildable** (no credentials, no network, no TJ; all tests offline):
-  - [ ] **Follow-up fixes:**
+### v0.2.0 — Real models, calibrated (Stage 0 completion) — BUILT, awaiting TJ T0-T5
+> Mission `missions/release-0.2.0/` (OPR.0.2.0): **11 slices, all audited**, mission closed at
+> `22c3b71` on `feature/hakf-v0.2.0`. **Replans (4):** R228 (an empty seed is approved; bootstrap
+> refuses only a graph with nodes), R229 (`hakf curate` uses `config/triage.yaml`), R230/R231 (a
+> non-positive price is refused before spend; charge key `cost_usd`), R232 (dspy 3.5.0 reaches
+> Anthropic natively, so no lock change); stories STORY-0006..0009.
+> - **Result:** `UV_OFFLINE=1 uv run --frozen pytest -q` gives 616 passed, 7 skipped.
+> - **Not tagged or pushed.** The tag waits on TJ-run T0-T5, which TJ runs in a separate worktree.
+>   The lead then merges v0.2.0 to `main`, tags and pushes, and merges it forward into v0.3.0.
+> - TJ's answers, relayed by `advisor-lead@kernel` on row `qitem-20261125135038-a95c7e9aebc834fb`,
+>   are cited as (TJ, v0.2.0 Qn X).
+- **Overnight-buildable** (no credentials, no network, no TJ; all tests offline) — all built and audited:
+  - [x] **Follow-up fixes:**
     - the trust gate follows mission R1: any flag with `node_refs` blocks, whatever its kind;
     - carried-bundle dedupe under the writer lock;
     - a human-only `hakf discard` (an append-only record, no store-ABC change);
@@ -164,30 +174,30 @@ Each milestone has a "done when". Seed Stage → version mapping:
     - `min_provenance_refs >= 1`;
     - the numpy/scipy bundled `libgfortran`/`libquadmath` recorded as `bundled_runtime` notes, pinned by
       a test (TJ, v0.2.0 Q4 A).
-  - [ ] **NLI configuration and adapter:**
+  - [x] **NLI configuration and adapter:**
     - per-model `temperature`/`label_order`/`calibrated` in `config/triage.yaml`;
     - the `CrossEncoderNLIScorer` adapter takes `device=cpu`, `local_files_only=True` and
       `token=False`;
     - the CLI default scorer becomes `mock` (TJ, v0.2.0 Q3 A).
-  - [ ] **The T\* calibration harness** `hakf calibrate nli`:
+  - [x] **The T\* calibration harness** `hakf calibrate nli`:
     - numpy-only NLL fit, with a split half for evaluation;
     - ECE over 15 bins, a reliability report and a label-order check;
     - it proposes a config patch and never writes config;
     - the dev sets are MNLI `dev_mismatched` **and** SNLI `dev` (TJ, v0.2.0 Q1 B, not the recommendation),
       read from local files TJ provides;
     - one T\* per model, with ECE reported per set and pooled.
-  - [ ] **Judge cost metering:**
+  - [x] **Judge cost metering:**
     - `config/prices.yaml` (USD per Mtok, keyed by model id, with `source`/`as_of`);
     - `DspyJudge` records real tokens and cost;
     - `hakf validate` refuses an unpriced judge model;
     - a spend cap `HAKF_LIVE_MAX_USD` (default $5; TJ, Q6 A) fails closed.
-  - [ ] **`hakf bench triage`** (Stage B per claim), and `benchmarks/baseline-v0.2.0.json` holding the
+  - [x] **`hakf bench triage`** (Stage B per claim), and `benchmarks/baseline-v0.2.0.json` holding the
         packet, Stage A and mock triage numbers. `bench packet` alone never calls a model, so
         re-baselining it "with real models" measured nothing.
-  - [ ] **The live harness:** calibration, the golden rerun and the triage bench, all
+  - [x] **The live harness:** calibration, the golden rerun and the triage bench, all
         `@pytest.mark.live`, plus a mock-vs-live route diff. Outputs go to
         `tests/candidate_outputs/v0.2.0/<run_id>/`.
-  - [ ] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
+  - [x] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
 - **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
   mission `release-0.2.0` §3 and the README runbook:
   - [ ] **T0:** enter real, positive prices for the three judge models in `config/prices.yaml`
@@ -223,25 +233,82 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - The mission can close on the overnight slices; **the v0.2.0 tag waits for T0-T5.**
 
 ### v0.3.0 — Live engineering loop: GitHub and Slack (Stage 1)
-- [ ] A GitHub connector: local `git` diff first. An API adapter (issues and PRs) needs a client
-      choice (`PyGithub`/`gidgethub`); `dlt` (Apache-2.0, verified 1.32.0) is a candidate `[github]`
-      extra after a transitive licence audit.
-- [ ] A Slack connector: `slack-sdk` Socket Mode, a lag-window lookback, edits and tombstones, and
-      cursors.
-- [ ] Transcript parsers (`webvtt-py`, `pysrt`) and `markdown-it-py`, with their SPDX licences
-      verified first.
-- [ ] Credentials come from the environment at run time, and only TJ provides them. No test needs
-      them.
-- [ ] A connector `domain` key in the connector config (v0.1.0 connectors emit none, so ids are
-      `node:general:…`; R41 follow-up).
-- [ ] **Data erasure before live sources (RT-M03):**
-  - a human-only `hakf purge <node|source>` rewrites history for that content across node
-    versions, snapshots, flags and the processed-chunk store, and leaves a tombstone;
-  - a Stage A secret scanner quarantines chunks that match token patterns.
-- **Done when:**
-  - the curator turns a live Slack thread and a GitHub commit into auditable staging bundles;
-  - packet p95 latency stays within ±10% of the v0.2.0 baseline while ingestion runs;
-  - `purge` and the secret scanner are tested.
+> Draft PRD: `spec/active/Draft_PRD.md` (spec-architect, 2026-11-25; base `22c3b71`, branch
+> `feature/hakf-v0.3.0`). TJ answered v0.3.0 Q1-Q6 (answers row
+> `qitem-20261125161515-f11c4daeb00bdf13`): Q1 C, Q2 B, Q3 B (not the recommendations), Q4 A, Q5 A,
+> Q6 A. Cited as (TJ, v0.3.0 Qn X).
+- **Overnight-buildable** (no credentials; all tests offline against synthetic fixtures shaped like
+  the documented API responses and events; the network only in the one lock-change slice):
+  - [ ] A connector `domain` key on every connector entry; the default stays `general`, so existing
+        ids do not change (R41 follow-up).
+  - [ ] **The Stage A secret scanner:** a versioned token-pattern table plus an entropy rule over each
+        chunk's text, section path and meta, run before anything is written. A hit quarantines the
+        chunk by hash and raises a flag; the match is never written anywhere (logs, flags, SQLite,
+        exceptions, test output).
+  - [ ] An injectable HTTP transport (stdlib `urllib`, fixture transport for tests, `Retry-After`
+        backoff) and an env-only credential reader whose value never prints.
+  - [ ] **One lock-change slice** (TJ, v0.3.0 Q1 C; a one-time network grant for that slice only,
+        R201 A rules): `slack-sdk` in `[slack]` and `gidgethub` in `[github]`. The licences are
+        verified from the actual wheels, including gidgethub's transitive tree. New allowlist entries
+        are marked pending TJ review. Any failure means no lock change, and the connectors fall back
+        to stdlib REST and polling only.
+  - [ ] **GitHub:** `github_git` (local `git log` as a subprocess, never a network git command) and
+        `github_api` (issues, PRs and comments through `gidgethub.sansio` over the HAKF transport;
+        TJ, v0.3.0 Q2 B). **Decision (MP-304):** the earlier "local `git` diff first" is narrowed:
+        a commit is ingested as subject, body and changed paths, with diffs only for files matching
+        the repo entry's `include` globs (default none), because diffs are where secrets live.
+  - [ ] **Slack:** Socket Mode push via slack-sdk's built-in client (an `xapp-` app token; `hakf
+        watch slack` is the long-running process; TJ, v0.3.0 Q3 B), with Web API polling and the
+        72 h lookback as backfill on start and on every reconnect. Edits become new chunks. Deletions
+        become tombstones whose flag blocks HOTL for the citing nodes' templates.
+  - [ ] An in-house SRT chunker beside the existing VTT chunker.
+  - [ ] `hakf ingest` over every configured connector, `hakf watch slack`, `hakf quarantine list`,
+        `hakf scan-secrets`.
+  - [ ] **Data erasure (RT-M03):** a human-only `hakf purge node|source`: a dry-run plan with a sha,
+        `--apply --plan-sha` with a TTY confirm and the target typed back, fixed lock order, a new
+        revision first, every retained snapshot rewritten (TJ, v0.3.0 Q5 A), bundles/flags/resolutions/work
+        items removed, SQLite scrubbed (`secure_delete`, `VACUUM`), a re-ingest denylist, and a
+        `queue/purges.jsonl` tombstone holding hashes only. A source purge removes every citing node
+        with all its versions (TJ, v0.3.0 Q4 A).
+        Purge is a separate `Purgeable` protocol, not an ABC change (H6).
+  - [ ] **Bench:** `bench packet --under-ingest` (paired idle vs ingest p95; TJ, v0.3.0 Q6 A); `baseline_for`
+        from an explicit `--baseline-for` (default from `hakf.__version__`; resolve R311) and a relative `--out` against the working directory (slice 08
+        audit, deviations 3-4); `benchmarks/baseline-v0.3.0.json`.
+  - [ ] The TJ-run live harness for L1-L3 (`@pytest.mark.live`; the instance root must be outside
+        the repository).
+  - [ ] Docs: README connector setup and the L0-L4 runbook; CHANGELOG. **The `0.3.0` version
+        bump is not a slice** (resolve R311): it is the lead's release step before the tag, after the
+        v0.2.0 merge-forward, as v0.2.0's was.
+- **TJ-run** (TJ's tokens, a TJ-chosen test channel and test repository; outputs to
+  `tests/candidate_outputs/v0.3.0/<run_id>/`; no seat runs or promotes them):
+  - [ ] **L0:** a Slack app with Socket Mode (an `xapp-` app token, a read-only bot token) and a
+        read-only fine-grained GitHub PAT for one test repository, in env vars the instance config
+        names. TJ invites the bot to the test channel (MP-306).
+  - [ ] **L1:** a synthetic Slack thread (one reply edited, one deleted) → staging bundle, tombstone
+        and flag (mock NLI and judges; no spend).
+  - [ ] **L2:** a synthetic commit and an issue comment → staging bundle.
+  - [ ] **L3:** packet p95 measured while a second process runs `hakf ingest` over the configured
+        connectors, curates and stages in a loop (`--load instance`; it does not rely on the
+        watcher, which polls only on reconnect; MP-306).
+  - [ ] **L4:** TJ reviews the outputs and records the result in the Change Log.
+- **Not in v0.3.0:** `webvtt-py`, `pysrt` (GPL-3.0, unverified), `markdown-it-py` as the chunker
+  (it would change every existing chunk hash), `dlt`, `PyGithub` (LGPL-3.0, unverified) and any
+  async HTTP client. Purge never reaches copies outside the instance root (backups, an
+  operator's git history of the instance, the original source); it says so on every apply.
+- **Done when** (each item is a test or a record):
+  - **tested offline:** the scanner (no planted token byte appears in any log, flag, SQLite file,
+    exception or output) and purge (a canary planted across 3 revisions is found nowhere by a byte
+    search of the whole instance root, SQLite pages included, outside the original source file; the
+    plan sha, human gate, journal resume and crash matrix pass; MP-303);
+  - **L1/L2:** the curator turns a live Slack thread and a GitHub commit into auditable staging
+    bundles whose provenance resolves to the Slack ts and the commit sha;
+  - **L3:** packet p95 while ingesting is ≤ 1.10 × the idle p95 on the same machine in the same
+    session (TJ, v0.3.0 Q6 A; the v0.2.0 baseline is recorded beside it);
+  - **H6:** `tests/unit/test_protocols_frozen.py` passes unchanged; `uv.lock` changes only by the
+    verified `[slack]`/`[github]` packages and the `hakf` self-entry version.
+  - The mission closes on slices 1-12 audited, none of which waits on TJ or on v0.2.0 (MP-302,
+    resolve R311); **the v0.3.0 tag waits for the v0.2.0 tag, the lead's merge-forward, L0-L4 and
+    the lead's 0.3.0 release step.**
 
 ### v0.4.0 — Documents, drives and the external instance (Stage 2a)
 - [ ] `docling-parse` document ingestion, with multi-paragraph chunks (v0.1.0 Stage A chunks are
@@ -427,6 +494,9 @@ inspected offline is marked pending TJ review (MP-3, RT-213).
   - (b) fixtures-only synthetic analogues in the repo plus a private instance.
 - **OQ-6 (v0.3.0): the GitHub API client.** `PyGithub` vs `gidgethub` vs `dlt`. Decide after a
   transitive licence audit.
+  **Decided (TJ, v0.3.0 Q2 B):** `gidgethub` (Apache-2.0) in `[github]`, used through
+  `gidgethub.sansio`; its licence and transitive tree are verified from the wheels in v0.3.0's
+  lock-change slice.
 - **OQ-7 (v0.6.0): LadybugDB health.** Licence and release cadence must be re-verified before
   committing. Kuzu's archival is the precedent.
 - **Resolved, seed OQ1 (the rig YAML format):** `rig spec validate` on the seed `rig.yaml` reports
@@ -583,3 +653,70 @@ New (2026-11-25):
   - **No lock change** (the lead's ruling, keeping TJ's intent).
   - Slice 10 now pins the native route in the live preflight and raises the `[judge]` floor to
     `dspy>=3.5.0` if the lock diff is one line.
+- `2026-11-25`: **v0.3.0 architected** (spec-architect, row `qitem-20261125155132-b61306dfd50c0ae2`);
+  the Draft PRD is `spec/active/Draft_PRD.md`, base `22c3b71`, branch `feature/hakf-v0.3.0`.
+  - **v0.2.0 marked built, awaiting TJ T0-T5:** 11 slices audited, 4 replans (R228-R232), 616 passed
+    and 7 skipped offline, mission closed at `22c3b71`; not tagged or pushed.
+  - **Scope:** connector `domain` key; a Stage A secret scanner with quarantine; an injectable
+    stdlib HTTP transport and env-only credentials; GitHub (`github_git` + `github_api`) and Slack
+    (polling, lag-window lookback, edits, tombstones) connectors; SRT transcripts; `hakf ingest`;
+    the human-only `hakf purge` with a plan sha, tombstone and re-ingest denylist; the ingest-load
+    packet bench. Split as v0.2.0 was: 11 overnight slices and TJ-run L0-L4. The tag waits on L0-L4
+    and on the v0.2.0 tag.
+  - **No H6 finding:** purge is a separate `Purgeable` protocol, not a `HypergraphStore` change.
+  - **Follow-ups placed:**
+    - into v0.3.0: the connector `domain` key (slice 1); `bench packet --out`'s hard-coded
+      `baseline_for` and relative `--out` (slice 9); the package version, still `0.1.0` at `22c3b71`
+      (slice 11);
+    - the stale mission `release-0.2.0` §3 T3 text (names `tests/live/` whole; the README is
+      right): resolve appends an errata note to `missions/release-0.2.0/NOTES.md` when it compiles
+      v0.3.0; no slice;
+    - the README T1 claim that both ModernCE models are MIT: already checked against the HF model
+      cards (mission `release-0.2.0` §5.6); closed;
+    - TJ's: the 138 allowlist entries (v0.8.0 gate, TJ v0.2.0 Q5 B); lore approvals (ADR-0001..0013,
+      STORY-0001..0009 PROPOSED); the commit-msg hook rule rejecting `Co-Authored-By` trailers; the
+      check of `tests/candidate_outputs/`;
+    - the lead's: the `.git/info/exclude` entries.
+  - **v0.3.0 Q1-Q6 sent to TJ** as one batched row to `advisor-lead@kernel`: Q1 lock change (rec A:
+    none), Q2 GitHub client (rec A: stdlib), Q3 Slack mode (rec A: polling), Q4 what a source purge
+    removes (rec A: whole citing nodes), Q5 older snapshots (rec A: rewrite all retained), Q6 the
+    p95 measure (rec A: paired same-session).
+- `2026-11-25`: **TJ answered v0.3.0 Q1-Q6** (question row `qitem-20261125155823-93f4b087acdc0afc`;
+  answers row `qitem-20261125161515-f11c4daeb00bdf13`, relayed by `advisor-lead@kernel`).
+  - **Q1 C, Q2 B, Q3 B (not the recommendations):** `slack-sdk` in a `[slack]` extra for Socket Mode
+    push, with polling and the 72 h lookback as backfill, and `gidgethub` in a `[github]` extra. There
+    is one slice-scoped, one-time network grant under the R201 A rules: licences verified from the
+    actual wheels, including gidgethub's transitive tree; new entries pending TJ review; no lock
+    change if anything fails.
+  - **Q4 A:** a purge removes every citing node with all its versions.
+  - **Q5 A:** every retained snapshot is rewritten.
+  - **Q6 A:** the p95 test is paired, on TJ's machine, in one session.
+  - **Draft updated:** 12 slices, slice 4 being the lock change.
+  - **Architect's choices within the answers:**
+    - gidgethub is used through `gidgethub.sansio` over HAKF's sync transport, so no async HTTP
+      client is added;
+    - Socket Mode uses slack-sdk's built-in, stdlib-based client;
+    - a fallback to stdlib REST and polling applies if the lock slice stops.
+- `2026-11-25`: **v0.3.0 resolved** (spec-resolve, row `qitem-20261125162846-0bc9fe07`): mission
+  `missions/release-0.3.0/` (OPR.0.3.0), compiled from the Draft and the RedTeam report (36 Draft
+  findings, 6 plan findings; copies in `~/.hacf/metis-hakf-hacf/drafts/release-0.3.0/`). Every
+  finding is disposed of in the mission's §5.0 (R301-R337, RMP).
+  - **Purge:** a journal in `queue/purge-pending/` makes a crashed purge resumable (RT-301); one
+    lock order covers every writer, and every writer refuses while a journal exists (RT-302);
+    older snapshots are filtered, never recompiled, and keep their revision numbers (RT-304,
+    RT-332); node ids are redacted in the plan and the human types back the plan sha (RT-305);
+    `--apply` refuses in agent-harness environments (RT-328).
+  - **RT-306 trust counters after a purge** went to TJ (row
+    `qitem-20261125163121-36acf401f8a3c4b4`, recommendation A); slice 9 (purge) is compiled after
+    the answer. The other 11 slices are compiled and lint clean.
+  - **Version (RT-311):** the 0.3.0 bump left the build slices and is the lead's release step before
+    the tag, so the mission close waits on nothing of TJ's; the bench stamp is an explicit
+    `--baseline-for`.
+  - **Plan fixes:** MP-301: the "Follow-ups placed" entry above numbers slices before slice 4 was
+    inserted; read its slice 9 as slice 10 and its slice 11 as slice 12, and "11 overnight slices" as
+    12. MP-302: Done-when corrected (the mission closes on slices 1-12). MP-303: the purge Done-when
+    states the whole-root byte search. MP-304: the GitHub diff narrowing is recorded as a decision.
+    MP-305: "4 replans R228-R232" is right as a count, since R230/R231 was one replan. MP-306: L0
+    invites the bot; L3's load is a second-process `hakf ingest` loop.
+  - **Errata:** mission `release-0.2.0` §3 T3 names `tests/live/` whole; a note in its `NOTES.md`
+    says to target the files by path, as its README does.
