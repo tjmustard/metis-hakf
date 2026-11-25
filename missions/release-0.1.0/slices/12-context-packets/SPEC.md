@@ -76,9 +76,9 @@ counter is the default heuristic (R-6), and it is pluggable.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `core/context.py`: `TokenCounter`, `HeuristicCounter`, `ContextCompiler`.
-- [ ] Task 2: `config/packet.yaml` loading (`min_budget` ≥ 1).
-- [ ] Task 3: `tests/unit/test_context_packets.py` over a small synthetic snapshot built with slice
+- [x] Task 1: `core/context.py`: `TokenCounter`, `HeuristicCounter`, `ContextCompiler`.
+- [x] Task 2: `config/packet.yaml` loading (`min_budget` ≥ 1).
+- [x] Task 3: `tests/unit/test_context_packets.py` over a small synthetic snapshot built with slice
   05's store. Assert:
   - budget respected for 3 budgets;
   - Canon items first;
@@ -91,7 +91,7 @@ counter is the default heuristic (R-6), and it is pluggable.
   - a node with `valid_to` in the past is absent at `as_of` = now and present at an earlier
     `as_of`;
   - determinism.
-- [ ] Task 4: the oracle, then `ensure-node`.
+- [x] Task 4: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
