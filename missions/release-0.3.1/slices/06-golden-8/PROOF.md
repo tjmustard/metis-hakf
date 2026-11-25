@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: auditor full run 1427 passed/57 skipped exit 0; Golden 8 all pass, none xfail/skip; src/ and frozen tests unchanged since 2178438
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
