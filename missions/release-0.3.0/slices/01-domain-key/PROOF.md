@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: domain: chem -> node:chem:, unset -> node:general:, benchmarks/examples byte-identical; 625 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

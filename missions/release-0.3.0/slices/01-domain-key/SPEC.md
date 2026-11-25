@@ -2,7 +2,7 @@
 id: OPR.0.3.0.1
 slice: 01-domain-key
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add an optional, validated domain to every connector source and carry i
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/config.py, src/hakf/connectors/local_fs.py, src/hakf/curate/stage_a.py, src/hakf/core/models.py, tests/unit/test_connectors.py, tests/unit/test_stage_a.py, spec/compiled/architecture.yml]
