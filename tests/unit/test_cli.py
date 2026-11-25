@@ -680,8 +680,9 @@ def test_bench_triage_on_a_revision_zero_instance_seeds_a_copy(tmp_path):
 def test_bench_triage_merges_under_the_packet_numbers(tmp_path):
     inst, store, _ = make_instance(tmp_path)
     publish(store, [make_node()])
-    out = V020.as_posix()
-    assert hakf("bench", "packet", "--root", inst, "--iterations", "2", "--out", out).exit_code == 0
+    out = (inst / V020).as_posix()  # absolute: a relative --out is against the working directory
+    packet = ["bench", "packet", "--root", inst, "--iterations", "2", "--out", out]
+    assert hakf(*packet, "--baseline-for", "v0.2.0").exit_code == 0
     assert hakf("bench", "triage", "--root", inst, "--iterations", "2").exit_code == 0
     record = json.loads((inst / V020).read_text())
     assert record["baseline_for"] == "v0.2.0" and "hakf_version" in record

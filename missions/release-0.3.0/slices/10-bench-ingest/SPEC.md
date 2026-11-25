@@ -10,7 +10,7 @@ intent: "Add hakf bench packet --under-ingest with a defined second-process load
 depends_on: [OPR.0.3.0.3, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/bench.py, src/hakf/cli.py, tests/unit/test_bench.py, benchmarks/baseline-v0.3.0.json, spec/compiled/architecture.yml]
@@ -90,10 +90,10 @@ gate is TJ's at L3.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests for requirements 1-2; implement.
-- [ ] Task 2: failing tests for the under-ingest record shape; implement the load process and ABAB.
-- [ ] Task 2b (R340): failing copy tests, then `copy_instance` and its call sites.
-- [ ] Task 3: generate and commit `baseline-v0.3.0.json`; the pins. Run the oracle.
+- [x] Task 1: failing tests for requirements 1-2; implement.
+- [x] Task 2: failing tests for the under-ingest record shape; implement the load process and ABAB.
+- [x] Task 2b (R340): failing copy tests, then `copy_instance` and its call sites.
+- [x] Task 3: generate and commit `baseline-v0.3.0.json`; the pins. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -106,14 +106,14 @@ gate is TJ's at L3.
 
 ## Proof contract
 
-- [ ] `baseline_for` comes from the flag and `hakf_version` is recorded (tests).
-- [ ] Relative `--out` resolves against the working directory (test); CHANGELOG note left to slice 12.
-- [ ] `--under-ingest` writes both distributions and the ratio with ABAB blocks (test).
-- [ ] `benchmarks/baseline-v0.3.0.json` is committed with `baseline_for: "v0.3.0"`.
-- [ ] `git diff --exit-code 22c3b71 -- benchmarks/baseline-v0.1.0.json benchmarks/baseline-v0.2.0.json`
+- [x] `baseline_for` comes from the flag and `hakf_version` is recorded (tests).
+- [x] Relative `--out` resolves against the working directory (test); CHANGELOG note left to slice 12.
+- [x] `--under-ingest` writes both distributions and the ratio with ABAB blocks (test).
+- [x] `benchmarks/baseline-v0.3.0.json` is committed with `baseline_for: "v0.3.0"`.
+- [x] `git diff --exit-code 22c3b71 -- benchmarks/baseline-v0.1.0.json benchmarks/baseline-v0.2.0.json`
   is clean.
-- [ ] No instance copy contains `queue/state/` or the key's bytes (R340 tests).
-- [ ] The oracle exits 0.
+- [x] No instance copy contains `queue/state/` or the key's bytes (R340 tests).
+- [x] The oracle exits 0.
 
 ## Source material
 

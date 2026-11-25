@@ -1,13 +1,21 @@
 """``hakf bench triage`` and the v0.2.0 baseline: sha pin, merge, staged-seed fallback."""
 
+import ast
 import hashlib
 import json
+import multiprocessing
+import os
 import subprocess
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
-from hakf.bench import run_triage_bench, write_baseline
+import hakf
+from hakf.bench import copy_instance, run_triage_bench, run_under_ingest_bench, write_baseline
+from hakf.cli import app
+from hakf.connectors.base import StateStore
+from hakf.connectors.keyed import KEY_RELPATH, instance_key
 from hakf.curate.nli import MockNLIScorer
 from tests.contract.store_contract import make_node, publish
 from tests.unit.test_bootstrap import make_instance
@@ -98,3 +106,308 @@ def test_the_committed_v020_baseline_has_the_three_sections():
     assert record["baseline_for"] == "v0.2.0"
     assert {"packet_ms", "stage_a_chunk_ms", "triage"} <= set(record)
     assert record["triage"]["scorer"] == "mock" and record["triage"]["nodes"] > 0
+
+
+# -- slice 10: the stamp, --out, --under-ingest and the instance copies ---------------------------
+
+RUNNER = CliRunner()
+V020_SHA_BASE = "22c3b71"
+SMALL = ["--iterations", "2"]
+
+
+def _cli_instance(tmp_path):
+    inst, _store, _clock = make_instance(tmp_path)
+    return inst
+
+
+def test_baseline_for_defaults_to_v_plus_the_package_version(tmp_path, monkeypatch):
+    inst = _cli_instance(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = RUNNER.invoke(
+        app, ["bench", "packet", "--root", str(inst), *SMALL, "--out", "out.json"]
+    )
+    assert result.exit_code == 0, result.output
+    record = json.loads((tmp_path / "out.json").read_text())
+    assert record["baseline_for"] == "v" + hakf.__version__
+    assert record["hakf_version"] == hakf.__version__
+
+
+def test_baseline_for_flag_sets_the_stamp_and_hakf_version_stays_measured(tmp_path, monkeypatch):
+    inst = _cli_instance(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = RUNNER.invoke(
+        app,
+        [
+            "bench",
+            "packet",
+            "--root",
+            str(inst),
+            *SMALL,
+            "--out",
+            "o.json",
+            "--baseline-for",
+            "v9.9.9",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    record = json.loads((tmp_path / "o.json").read_text())
+    assert record["baseline_for"] == "v9.9.9"
+    assert record["hakf_version"] == hakf.__version__  # measured, never the stamp
+
+
+def test_without_out_the_default_file_is_written_under_the_root_and_unstamped(
+    tmp_path, monkeypatch
+):
+    inst = _cli_instance(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = RUNNER.invoke(app, ["bench", "packet", "--root", str(inst), *SMALL])
+    assert result.exit_code == 0, result.output
+    record = json.loads((inst / "benchmarks" / "baseline-v0.1.0.json").read_text())
+    assert "baseline_for" not in record and record["hakf_version"] == hakf.__version__
+
+
+def test_a_relative_out_resolves_against_the_working_directory(tmp_path, monkeypatch):
+    inst = _cli_instance(tmp_path)
+    cwd = tmp_path / "elsewhere"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    result = RUNNER.invoke(
+        app, ["bench", "packet", "--root", str(inst), *SMALL, "--out", "sub/b.json"]
+    )
+    assert result.exit_code == 0, result.output
+    assert (cwd / "sub" / "b.json").is_file()
+    assert not (inst / "sub").exists()
+
+
+def test_an_absolute_out_is_used_as_is(tmp_path, monkeypatch):
+    inst = _cli_instance(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "abs" / "b.json"
+    result = RUNNER.invoke(
+        app, ["bench", "packet", "--root", str(inst), *SMALL, "--out", str(target)]
+    )
+    assert result.exit_code == 0, result.output
+    assert target.is_file()
+
+
+def test_packet_help_says_a_relative_out_is_against_the_working_directory():
+    result = RUNNER.invoke(app, ["bench", "packet", "--help"])
+    assert "working directory" in " ".join(result.output.split())
+
+
+UNDER_FIELDS = {
+    "idle",
+    "ingest",
+    "ratio_p95",
+    "blocks",
+    "warmup",
+    "per_block",
+    "load",
+    "gate",
+    "gate_met",
+    "reference_baseline",
+}
+
+
+def test_under_ingest_writes_every_field_and_leaves_no_orphan(tmp_path):
+    inst = _cli_instance(tmp_path)
+    before = _tree_hash(inst)
+    record = run_under_ingest_bench(inst, blocks=1, warmup=1, per_block=5, load="fixture")
+    assert set(record) >= UNDER_FIELDS
+    assert (record["blocks"], record["warmup"], record["per_block"]) == (1, 1, 5)
+    assert record["load"] == "fixture"
+    assert record["gate"] == "p95_ingest <= 1.10 * p95_idle"
+    for side in ("idle", "ingest"):
+        assert len(record[side]["samples_ms"]) == 5
+        assert record[side]["p95"] >= record[side]["p50"] > 0
+    assert record["ratio_p95"] == pytest.approx(
+        record["ingest"]["p95"] / record["idle"]["p95"], rel=1e-3
+    )
+    assert record["gate_met"] == (record["ratio_p95"] <= 1.10)
+    assert record["reference_baseline"] is None  # no v0.2.0 baseline under this root
+    assert record["load_loops"] >= 1 and record["load_errors"] == 0
+    assert multiprocessing.active_children() == []  # the load process exited with the bench
+    assert _tree_hash(inst) == before  # the fixture load runs on its own temp instance
+
+
+def test_under_ingest_records_the_v020_packet_p95_as_reference(tmp_path):
+    inst = _cli_instance(tmp_path)
+    write_baseline(
+        inst,
+        {"packet_ms": {"p50": 1.0, "p95": 2.5}},
+        Path("benchmarks") / "baseline-v0.2.0.json",
+    )
+    record = run_under_ingest_bench(inst, blocks=1, warmup=0, per_block=2)
+    assert record["reference_baseline"] == 2.5
+
+
+def test_under_ingest_rejects_bad_arguments(tmp_path):
+    inst = _cli_instance(tmp_path)
+    for bad in ({"blocks": 0}, {"per_block": 0}, {"warmup": -1}, {"load": "nope"}):
+        with pytest.raises(ValueError):
+            run_under_ingest_bench(inst, **{"blocks": 1, "per_block": 1, "warmup": 0, **bad})
+
+
+def test_the_load_process_is_stopped_when_a_block_raises(tmp_path):
+    inst = _cli_instance(tmp_path)
+    calls = {"n": 0}
+
+    def timer() -> float:
+        calls["n"] += 1
+        if calls["n"] > 6:
+            raise RuntimeError("boom")
+        return float(calls["n"])
+
+    with pytest.raises(RuntimeError):
+        run_under_ingest_bench(inst, blocks=1, warmup=0, per_block=5, timer=timer)
+    assert multiprocessing.active_children() == []
+
+
+def test_the_cli_under_ingest_adds_an_under_ingest_section(tmp_path, monkeypatch):
+    inst = _cli_instance(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = RUNNER.invoke(
+        app,
+        [
+            "bench", "packet", "--root", str(inst), *SMALL, "--out", "u.json",
+            "--baseline-for", "v0.3.0", "--under-ingest", "--blocks", "1", "--warmup", "1",
+            "--per-block", "5",
+        ],
+    )  # fmt: skip
+    assert result.exit_code == 0, result.output
+    record = json.loads((tmp_path / "u.json").read_text())
+    assert record["baseline_for"] == "v0.3.0"
+    assert set(record["under_ingest"]) >= UNDER_FIELDS
+    assert record["under_ingest"]["blocks"] == 1
+
+
+def test_the_cli_rejects_a_bad_load_and_bad_counts(tmp_path):
+    inst = _cli_instance(tmp_path)
+    base = ["bench", "packet", "--root", str(inst), *SMALL, "--under-ingest"]
+    assert RUNNER.invoke(app, [*base, "--load", "nope"]).exit_code == 2
+    assert RUNNER.invoke(app, [*base, "--blocks", "0"]).exit_code == 2
+
+
+# -- R340: instance copies never carry queue/state/ -------------------------------------------
+
+
+def _instance_with_state(tmp_path):
+    inst, _store, clock = make_instance(tmp_path)
+    key = instance_key(inst)
+    state = StateStore(inst, clock)
+    state._db.execute(  # noqa: SLF001 - a quarantine row for the test
+        "INSERT INTO quarantined_chunks VALUES ('h', 'local_fs', 's', 'p', 'x', 1, '2026-06-01')"
+    )
+    state.close()
+    for suffix in ("-wal", "-shm"):  # the sidecar files a live WAL database has
+        (inst / "queue" / "state" / f"connector_state.sqlite{suffix}").write_bytes(b"x")
+    return inst, key
+
+
+def _all_state_hash(root: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and p.name != "connector_state.sqlite-shm":
+            h.update(str(p.relative_to(root)).encode())
+            if p.suffix not in {".sqlite", ".sqlite-wal"}:
+                h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def test_copy_instance_drops_queue_state_and_every_byte_of_the_key(tmp_path):
+    inst, key = _instance_with_state(tmp_path)
+    assert (inst / KEY_RELPATH).is_file() and len(key) == 32
+    before = _all_state_hash(inst)
+    dst = tmp_path / "copy"
+    copy_instance(inst, dst)
+    assert not (dst / "queue" / "state").exists()
+    assert (dst / "queue" / "flags").is_dir()  # the rest of queue/ is copied
+    assert (dst / "graph").is_dir() and (dst / "canon").is_dir()
+    for dirpath, _dirs, files in os.walk(dst):
+        for name in files:
+            assert key not in (Path(dirpath) / name).read_bytes(), name
+    assert _all_state_hash(inst) == before  # the source instance is unchanged
+    assert (inst / KEY_RELPATH).read_bytes() == key
+
+
+def test_the_bench_still_runs_on_an_instance_holding_state(tmp_path):
+    inst, key = _instance_with_state(tmp_path)
+    record = run_triage_bench(inst, MockNLIScorer(), 1)  # seeds a throwaway copy
+    assert record["node_source"] == "staged_seed"
+    assert (inst / KEY_RELPATH).read_bytes() == key
+
+
+def test_copy_instance_does_not_exclude_a_state_directory_elsewhere(tmp_path):
+    src = tmp_path / "src"
+    (src / "queue" / "state").mkdir(parents=True)
+    (src / "queue" / "state" / "k").write_text("secret")
+    (src / "other" / "state").mkdir(parents=True)
+    (src / "other" / "state" / "f").write_text("kept")
+    copy_instance(src, tmp_path / "dst")
+    assert not (tmp_path / "dst" / "queue" / "state").exists()
+    assert (tmp_path / "dst" / "other" / "state" / "f").read_text() == "kept"
+
+
+#: Every ``copytree`` call in ``src/``: the instance copy is ``bench.copy_instance`` alone. The
+#: others copy snapshot files under ``graph/`` (the store, purge) or packaged canon and rig data.
+ALLOWED_COPYTREE = {
+    ("hakf/bench.py", "copy_instance"),
+    ("hakf/instance.py", "init_instance"),
+    ("hakf/store/git_markdown.py", "promote"),
+    ("hakf/store/purge.py", "_step_new_revision"),
+    ("hakf/store/purge.py", "_step_snapshots"),
+}
+
+
+def _copytree_sites() -> set[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
+    src = REPO / "src"
+    for path in sorted(src.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for fn in ast.walk(tree):
+            if not isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            for call in ast.walk(fn):
+                f = getattr(call, "func", None)
+                if (
+                    isinstance(call, ast.Call)
+                    and getattr(f, "attr", getattr(f, "id", "")) == "copytree"
+                ):
+                    found.add((str(path.relative_to(src)), fn.name))
+    return found
+
+
+def test_copytree_on_an_instance_root_appears_only_inside_copy_instance():
+    sites = _copytree_sites()
+    assert ("hakf/bench.py", "copy_instance") in sites
+    assert {s for s in sites if s[0] == "hakf/bench.py"} == {("hakf/bench.py", "copy_instance")}
+    assert sites <= ALLOWED_COPYTREE, sites - ALLOWED_COPYTREE
+
+
+# -- R312: the pins and the committed v0.3.0 baseline --------------------------------------------
+
+
+def test_the_v020_baseline_is_unchanged_from_22c3b71():
+    shown = subprocess.run(
+        ["git", "show", f"{V020_SHA_BASE}:benchmarks/baseline-v0.2.0.json"],
+        cwd=REPO,
+        capture_output=True,
+        check=False,
+    )
+    if shown.returncode != 0:
+        pytest.skip("22c3b71 is not in this checkout")
+    assert (REPO / "benchmarks" / "baseline-v0.2.0.json").read_bytes() == shown.stdout
+
+
+def test_the_committed_v030_baseline_is_stamped_and_has_under_ingest():
+    path = REPO / "benchmarks" / "baseline-v0.3.0.json"
+    if not path.is_file():
+        pytest.skip("generated by Task 3")
+    record = json.loads(path.read_text())
+    assert record["baseline_for"] == "v0.3.0"
+    assert record["hakf_version"] == hakf.__version__
+    assert {"packet_ms", "stage_a_chunk_ms"} <= set(record)
+    section = record["under_ingest"]
+    assert set(section) >= UNDER_FIELDS and section["load"] == "fixture"
+    assert section["blocks"] == 4 and section["warmup"] == 20 and section["per_block"] == 200
+    assert len(section["idle"]["samples_ms"]) == len(section["ingest"]["samples_ms"]) == 800

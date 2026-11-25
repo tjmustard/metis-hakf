@@ -19,10 +19,15 @@ import yaml
 
 from hakf import __version__
 from hakf.bench import (
-    BASELINE_RELPATH,
+    DEFAULT_BLOCKS,
     DEFAULT_ITERATIONS,
+    DEFAULT_PER_BLOCK,
+    DEFAULT_WARMUP,
+    LOADS,
+    V020_BASELINE_RELPATH,
     run_packet_bench,
     run_triage_bench,
+    run_under_ingest_bench,
     write_baseline,
 )
 from hakf.confirm import NotInteractive, TTYConfirmer, human_actor
@@ -1012,17 +1017,72 @@ def bench_packet(
     iterations: Annotated[int, typer.Option("--iterations")] = DEFAULT_ITERATIONS,
     scopes: Annotated[str, typer.Option("--scopes", envvar="HAKF_SCOPES")] = "public",
     out: Annotated[
-        Path, typer.Option("--out", help="Baseline path under the root (default: v0.1.0 file).")
-    ] = BASELINE_RELPATH,
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Baseline file. A relative path is resolved against the working directory, "
+            "an absolute one is used as is (default: benchmarks/baseline-v0.1.0.json under "
+            "the root).",
+        ),
+    ] = None,
+    baseline_for: Annotated[
+        str | None,
+        typer.Option(
+            "--baseline-for",
+            help="The version stamp written with --out (default: v + the package version).",
+        ),
+    ] = None,
+    under_ingest: Annotated[
+        bool,
+        typer.Option(
+            "--under-ingest", help="Also time packets in ABAB idle and ingest-load blocks."
+        ),
+    ] = False,
+    load: Annotated[
+        str,
+        typer.Option(
+            "--load",
+            help="fixture: a second process ingests synthetic sources into a temp copy. "
+            "instance: it runs ingest, curate and stage against --root (never promotes).",
+        ),
+    ] = "fixture",
+    blocks: Annotated[int, typer.Option("--blocks", help="Idle and load blocks each.")] = (
+        DEFAULT_BLOCKS
+    ),
+    warmup: Annotated[int, typer.Option("--warmup", help="Untimed packets per block.")] = (
+        DEFAULT_WARMUP
+    ),
+    per_block: Annotated[int, typer.Option("--per-block", help="Timed packets per block.")] = (
+        DEFAULT_PER_BLOCK
+    ),
 ) -> None:
     """Time packet assembly and Stage A; write benchmarks/baseline-v0.1.0.json (or --out)."""
+    if under_ingest and (blocks < 1 or per_block < 1 or warmup < 0):
+        raise _fail("--blocks and --per-block must be >= 1 and --warmup >= 0", 2)
+    if under_ingest and load not in LOADS:
+        raise _fail(f"unknown --load {load!r}: use fixture or instance", 2)
 
     def go() -> Path:
         record = run_packet_bench(root, iterations, _scopes(scopes))
-        if out != BASELINE_RELPATH:
-            record = {**record, "baseline_for": "v0.2.0"}
-            return write_baseline(root, record, out, merge_key=None)
-        return write_baseline(root, record)
+        if under_ingest:
+            # The v0.2.0 reference: the instance's own benchmarks, else the working directory's.
+            reference = root / V020_BASELINE_RELPATH
+            if not reference.is_file():
+                reference = Path.cwd() / V020_BASELINE_RELPATH
+            record["under_ingest"] = run_under_ingest_bench(
+                root,
+                reference=reference,
+                blocks=blocks,
+                warmup=warmup,
+                per_block=per_block,
+                load=load,
+                scopes=_scopes(scopes),
+            )
+        if out is None:
+            return write_baseline(root, record)
+        record = {**record, "baseline_for": baseline_for or "v" + __version__}
+        # An absolute path replaces the root in the join, so this writes against the cwd.
+        return write_baseline(root, record, Path.cwd() / out, merge_key=None)
 
     try:
         path = _run(go)
