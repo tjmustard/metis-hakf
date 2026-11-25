@@ -12,6 +12,23 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 SCHEMA = 1
 GROUPS = ("nli", "judges", "ux", "offline")
+# The leaf NAMES each group must carry (mission 5.4). Names are not numbers: a missing or
+# typo'd name would silently drop a gate, so both raise. The numbers still live only in the YAML.
+LEAVES = {
+    "nli": (
+        "contradiction_recall", "mut_num_recall", "contradiction_precision",
+        "skip_precision", "skip_yield", "ece", "cpu_p95_ms_batch16",
+    ),
+    "judges": (
+        "invariant_recall", "canon_recall", "clean_false_reject",
+        "parent_catch_rate", "fleiss_kappa_overall", "metered_usd_per_update",
+    ),
+    "ux": (
+        "acl_leak_rate", "canon_leak_rate", "token_budget_adherence",
+        "subgraph_completeness", "gap_flag_reduction", "hotl_false_promotion",
+    ),
+    "offline": ("tier_a_fast_s", "tier_a_full_s"),
+}  # fmt: skip
 
 
 class ThresholdError(ValueError):
@@ -35,6 +52,11 @@ class Leaf(BaseModel):
         present = [k for k in ("min", "max") if k in data]
         if len(present) != 1:
             raise ValueError("a threshold leaf needs exactly one of min/max")
+        (key,) = present
+        value = data[key]
+        # Strict: a real number or null. No "0.05" string, no bool (True is an int in Python).
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))):
+            raise ValueError(f"{key} must be a number or null, got {value!r}")
         return data
 
 
@@ -59,8 +81,9 @@ def load_thresholds(path: Path | str) -> Thresholds:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ThresholdError("thresholds file must be a mapping")
-    if raw.get("schema") != SCHEMA:
-        raise ThresholdError(f"schema must be {SCHEMA}, got {raw.get('schema')!r}")
+    found = raw.get("schema")
+    if type(found) is not int or found != SCHEMA:  # strict int: True must not pass as 1
+        raise ThresholdError(f"schema must be {SCHEMA}, got {found!r}")
     body = {k: v for k, v in raw.items() if k != "schema"}
     unknown = sorted(set(body) - set(GROUPS))
     missing = sorted(set(GROUPS) - set(body))
@@ -69,6 +92,13 @@ def load_thresholds(path: Path | str) -> Thresholds:
     empty = sorted(g for g in GROUPS if not body[g])
     if empty:
         raise ThresholdError(f"groups with no leaves: {empty}")
+    for g in GROUPS:
+        if not isinstance(body[g], dict):
+            raise ThresholdError(f"group {g} must be a mapping of leaves")
+        names = set(map(str, body[g]))
+        unknown, missing = sorted(names - set(LEAVES[g])), sorted(set(LEAVES[g]) - names)
+        if unknown or missing:
+            raise ThresholdError(f"{g} leaves: unknown {unknown}, missing {missing}")
     try:
         return Thresholds.model_validate({"schema_": SCHEMA, **body})
     except ValueError as exc:  # pydantic.ValidationError is a ValueError

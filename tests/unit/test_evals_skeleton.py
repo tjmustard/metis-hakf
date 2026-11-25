@@ -177,7 +177,36 @@ def _mutations():
     def leaf_not_mapping(d):
         d["nli"]["ece"] = 0.05
 
+    def drop_leaf(d):
+        del d["nli"]["ece"]
+
+    def typo_leaf(d):
+        d["nli"]["contradiction_recal"] = d["nli"].pop("contradiction_recall")
+
+    def unknown_leaf(d):
+        d["ux"]["foo"] = {"max": 1, "status": "measure"}
+
+    def string_bound(d):
+        d["nli"]["ece"]["max"] = "0.05"
+
+    def bool_bound(d):
+        d["nli"]["ece"]["max"] = True
+
+    def bool_min_bound(d):
+        d["nli"]["contradiction_recall"]["min"] = False
+
+    def bool_schema(d):
+        d["schema"] = True
+
+    def float_schema(d):
+        d["schema"] = 1.0
+
+    def string_schema(d):
+        d["schema"] = "1"
+
     return [
+        drop_leaf, typo_leaf, unknown_leaf, string_bound, bool_bound, bool_min_bound,
+        bool_schema, float_schema, string_schema,
         drop_group, extra_group, drop_status, drop_bound, both_bounds, unknown_leaf_key,
         block_status, wrong_schema, no_schema, empty_group, non_number, leaf_not_mapping,
     ]  # fmt: skip
@@ -189,6 +218,12 @@ def test_loader_rejects_a_bad_file(tmp_path, mutate):
     mutate(data)
     with pytest.raises(ThresholdError):
         load_thresholds(dump(tmp_path, data))
+
+
+def test_expected_leaf_names_match_the_shipped_file():
+    assert {g: set(thresholds.LEAVES[g]) for g in thresholds.GROUPS} == {
+        g: set(raw()[g]) for g in thresholds.GROUPS
+    }
 
 
 def test_loader_has_no_numeric_default():

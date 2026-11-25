@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.3.1.1 | 01-evals-skeleton | executed |  | 2026-11-25T21:05:17+00:00 executed |
+| OPR.0.3.1.1 | 01-evals-skeleton | executed |  | 2026-11-25T21:11:34+00:00 executed |
 | OPR.0.3.1.2 | 02-corpus-guard | compiled |  | 2026-11-25T20:58:56+00:00 compiled |
 | OPR.0.3.1.3 | 03-corpus-sources | compiled | OPR.0.3.1.2 | 2026-11-25T20:59:30+00:00 compiled |
 | OPR.0.3.1.4 | 04-corpus-gold | compiled | OPR.0.3.1.1, OPR.0.3.1.3 | 2026-11-25T20:59:30+00:00 compiled |
