@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/08-qa.md - qa PASS: Oracle exit 0 (240 passed); a judge self-reported deterministic false now yields REJECT
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

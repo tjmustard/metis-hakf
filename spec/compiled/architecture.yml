@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -161,12 +161,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -217,12 +217,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -282,12 +282,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -351,12 +351,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -388,7 +388,10 @@ nodes:
     label_order contradiction/entailment/neutral). curate/triage.py: StageBTriageEngine.route/triage
     applying temperature softmax, numeric check, contradiction and entailment thresholds
     and the reverse veto, precedence CONTRADICTION > SKIP > NOVEL_EXTENSION; load_triage_config
-    overlays config/triage.yaml on hakf.defaults.TRIAGE_DEFAULTS.
+    overlays config/triage.yaml on hakf.defaults.TRIAGE_DEFAULTS. hakf/defaults.py
+    is also the only file holding model-id literals: NLI_MODEL and the judge models
+    (JUDGE_MODEL_SONNET/OPUS/HAIKU), JUDGE_DEFAULTS and PERSONA_DEFAULT_MODEL, read
+    by hakf_gates_judge.
   inputs:
   - data_type: node_models_and_version_refs
     source_id: hakf_core_models
@@ -414,13 +417,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.8
   review:
-    reviewed_at: '2026-11-25T07:29:48+00:00'
-    reviewed_by: audit:OPR.0.1.0.7
-    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
+    summary: patched description
 - id: hakf_gates_judge
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -429,12 +431,61 @@ nodes:
   - src/hakf/gates/judge_dspy.py
   - tests/unit/test_judges.py
   - tests/unit/test_provenance.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Stage C gates (R6, R19; US-011, US-012). gates/provenance.py: check(node, sources,
+    registry) -> ProvenanceResult(ok, problems) requiring a registered template, non-empty
+    quote_snippet with snippet_hash == 'sha256:'+sha256(snippet), the snippet verbatim
+    in a given source with a matching source_hash, valid_from <= valid_to and at least
+    min_provenance_refs entries. gates/judge.py: Judge protocol evaluate(candidate,
+    parent, JudgeContext(canon, triage_routes, sources)) -> JudgeVerdict | JudgeError;
+    deterministic_invariants computes template_complete (TemplateRegistry.validate)
+    and provenance_grounded (provenance.check) in code; deterministic MockJudge (canon_compliant,
+    no unresolved CONTRADICTION route unless the candidate supersedes, ACCEPT iff
+    all four invariants, zero cost, per-version_ref overrides); JudgeEnsemble.run
+    ANDs each verdict's deterministic invariants with the computed ones and forces
+    REJECT on a flip or on a CONFIDENT_ACCEPT whose merged deterministic invariant
+    is false, fails closed (exception -> JudgeError), aggregates R19 (any REJECT ->
+    REJECT; any ESCALATE, JudgeError or empty panel -> ESCALATE_TO_HUMAN; else CONFIDENT_ACCEPT),
+    passes the parent to each judge, and with a parent runs the Parent-vs-Candidate
+    check (an invariant true on the parent and false on the candidate escalates unless
+    REJECT); EnsembleResult records outcomes, unanimity, invariants, regressions and
+    token/cost/latency totals. gates/judge_config.py: Pydantic JudgeConfig from <root>/config/judges.yaml
+    (backend mock|dspy, unique ids ^judge:[a-z0-9-]+$, known personas), defaults from
+    hakf.defaults, HAKF_JUDGE_MODEL__<NAME> env overrides, build_ensemble returning
+    MockJudges or DspyJudges. gates/judge_dspy.py: DspyJudge importing dspy lazily
+    (MissingExtra('judge') otherwise), one dspy.Signature per persona, any exception/timeout/parse
+    failure -> JudgeError.
+  inputs:
+  - data_type: node_and_verdict_models
+    source_id: hakf_core_models
+  - data_type: template_registry
+    source_id: hakf_canon
+  - data_type: triage_routes_and_judge_defaults
+    source_id: hakf_triage
+  - data_type: missing_extra_error
+    source_id: hakf_scaffold
+  - data_type: judges_yaml_config
+    external: filesystem
+  - data_type: judge_model_env_overrides
+    external: environment
+  - data_type: llm_judge_response
+    external: dspy
+  outputs:
+  - data_type: provenance_result
+    external: caller
+  - data_type: ensemble_result
+    external: caller
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_canon
+    - hakf_core_models
+    - hakf_scaffold
+    - hakf_triage
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.8
+  review:
+    reviewed_at: '2026-11-25T07:38:00+00:00'
+    reviewed_by: audit:OPR.0.1.0.8
+    summary: patched description, inputs, outputs, edges.depends_on

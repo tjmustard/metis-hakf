@@ -2,7 +2,7 @@
 id: OPR.0.1.0.8
 slice: 08-gates-judges
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement the provenance gate, deterministic invariants, the fail-close
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_gates_judge
 parent: null
 hacf_touches: [src/hakf/gates/__init__.py, src/hakf/gates/provenance.py, src/hakf/gates/judge.py, src/hakf/gates/judge_config.py, src/hakf/gates/judge_dspy.py, src/hakf/defaults.py, tests/unit/test_judges.py, tests/unit/test_provenance.py, spec/compiled/architecture.yml]
