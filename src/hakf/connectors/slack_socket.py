@@ -26,6 +26,11 @@ log = logging.getLogger(__name__)
 
 #: A Slack ``ts`` is ``<epoch seconds>.<sequence>``; it is also an API parameter and a section path.
 TS_RE = re.compile(r"^[0-9]{1,12}\.[0-9]{1,9}$")
+#: A Socket Mode ``envelope_id`` is a UUID. It is the one remote free-form string stored before the
+#: scanner runs, so only this exact shape is stored (a token or a path cannot pass).
+ENVELOPE_ID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
 #: Message subtypes that carry a human's own words. Anything else (``channel_join``,
 #: ``bot_message``, ``tombstone``, ...) is skipped.
 KEPT_SUBTYPES = frozenset({None, "thread_broadcast", "file_share", "me_message"})
@@ -72,7 +77,9 @@ class SlackEventHandler:
     def _handle(self, envelope: Mapping[str, Any]) -> Intent | None:
         envelope_id = envelope["envelope_id"]
         event = envelope["payload"]["event"]
-        if not isinstance(envelope_id, str) or not envelope_id or event.get("type") != "message":
+        if not isinstance(envelope_id, str) or event.get("type") != "message":
+            return None
+        if ENVELOPE_ID_RE.fullmatch(envelope_id) is None:
             return None
         channel = event.get("channel")
         if channel not in self._channels:

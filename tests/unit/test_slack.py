@@ -397,6 +397,112 @@ def test_an_unread_thread_leaves_its_intents_pending_for_the_next_drain(tmp_path
     assert env.pending() == 0 and len(env.work_items()) == 4
 
 
+def _replies_calls(env: Env) -> int:
+    return sum(1 for name, _q, _a in env.api.calls if name == "conversations.replies")
+
+
+def test_a_post_then_delete_of_a_never_ingested_root_closes_after_one_read(tmp_path):
+    """P8: the thread is gone (``thread_not_found``), so both rows close and nothing re-reads."""
+    env = make_env(tmp_path)
+    root = ts(50)
+    push(env, "new", root, root, "env-p8-new")
+    push(env, "delete", root, root, "env-p8-del")
+    for _ in range(5):
+        env.worker.drain()
+    assert env.pending() == 0
+    assert _replies_calls(env) == 1  # the permanent error stops the re-reading
+    assert env.store.tombstones() == [] and env.work_items() == []
+
+
+def test_an_explicit_delete_of_an_ingested_root_tombstones_whatever_its_read_does(tmp_path):
+    """P1: edit then delete of an ingested standalone root; Slack answers ``thread_not_found``."""
+    env = make_env(tmp_path)
+    root = ts(3000)
+    env.api.put_thread(CHAN, [msg(root, "a standalone note")])
+    env.worker.backfill()
+    assert len(env.sql("SELECT 1 FROM slack_messages")) == 1
+    env.api.delete(CHAN, root)
+    push(env, "edit", root, root, "env-p1-edit")
+    push(env, "delete", root, root, "env-p1-del")
+    report = env.worker.drain()
+    assert env.pending() == 0 and report.tombstones == 1
+    assert len(env.store.tombstones()) == 1 and len(env.flags("source_tombstoned")) == 1
+    calls = _replies_calls(env)
+    env.worker.drain()
+    assert _replies_calls(env) == calls  # nothing is left to re-read
+
+
+def test_an_explicit_delete_is_not_held_by_a_not_in_channel_read(tmp_path):
+    """P2: a delete and a new in one group; the read fails with ``not_in_channel``."""
+    env = make_env(tmp_path)
+    root, r1, *_ = standard_thread(env)
+    env.worker.backfill()
+    env.api.faults[("conversations.replies", CHAN, root)] = "ok_false:not_in_channel"
+    push(env, "delete", r1, root, "env-p2-del")
+    push(env, "new", ts(6800), root, "env-p2-new")
+    env.worker.drain()
+    assert env.pending() == 0
+    assert len(env.store.tombstones()) == 1 and len(env.flags("source_tombstoned")) == 1
+    calls = _replies_calls(env)
+    for _ in range(3):
+        env.worker.drain()
+    assert _replies_calls(env) == calls
+
+
+@pytest.mark.parametrize("code", ["thread_not_found", "channel_not_found", "is_archived"])
+def test_a_permanent_read_error_closes_its_intents_counted_with_no_inference(tmp_path, code):
+    env = make_env(tmp_path)
+    root, r1, *_ = standard_thread(env)
+    env.worker.backfill()
+    before = len(env.work_items())
+    env.api.faults[("conversations.replies", CHAN, root)] = f"ok_false:{code}"
+    push(env, "edit", r1, root, "env-perm-edit")
+    report = env.worker.drain()
+    assert env.pending() == 0 and report.abandoned == 1 and report.deferred == 0
+    assert env.store.tombstones() == [] and env.flags() == []  # no inference from an errored read
+    assert len(env.work_items()) == before
+
+
+def test_a_transient_read_error_retries_a_bounded_number_of_times(tmp_path):
+    env = make_env(tmp_path)  # the worker's default: 5 attempts per intent
+    root, r1, *_ = standard_thread(env)
+    push(env, "new", r1, root, "env-trans")
+    env.api.faults[("conversations.replies", CHAN, root)] = "status:500"
+    deferred = [env.worker.drain().deferred for _ in range(4)]
+    assert deferred == [1, 1, 1, 1] and env.pending() == 1
+    last = env.worker.drain()  # the fifth failed attempt closes the intent
+    assert env.pending() == 0 and last.abandoned == 1 and last.deferred == 0
+    calls = _replies_calls(env)
+    env.worker.drain()
+    assert _replies_calls(env) == calls
+
+
+def test_a_transient_failure_that_recovers_is_not_counted_against_the_intent(tmp_path):
+    env = make_env(tmp_path)
+    root, r1, *_ = standard_thread(env)
+    push(env, "new", r1, root, "env-recover")
+    env.api.faults[("conversations.replies", CHAN, root)] = "ok_false:ratelimited"
+    for _ in range(3):
+        env.worker.drain()
+    del env.api.faults[("conversations.replies", CHAN, root)]
+    env.worker.drain()
+    assert env.pending() == 0 and len(env.work_items()) == 4
+
+
+def test_an_auth_error_leaves_the_intents_pending_and_unbounded(tmp_path):
+    """A revoked token is the operator's to fix; the intents must survive until then."""
+    env = make_env(tmp_path)
+    root, r1, *_ = standard_thread(env)
+    push(env, "new", r1, root, "env-auth")
+    env.api.faults[("conversations.replies", CHAN, root)] = "ok_false:invalid_auth"
+    for _ in range(8):
+        env.worker.drain()
+    assert env.pending() == 1
+    del env.api.faults[("conversations.replies", CHAN, root)]
+    env.worker.drain()
+    assert env.pending() == 0 and len(env.work_items()) == 4
+
+
 def test_a_kill_before_commit_loses_nothing_acked(tmp_path):
     """``processed_at`` is committed with the chunks: a fault before COMMIT leaves both undone."""
     env = make_env(tmp_path)

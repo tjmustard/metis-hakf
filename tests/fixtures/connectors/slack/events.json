@@ -1,7 +1,7 @@
 {
   "bad_ts": {
     "accepts_response_payload": false,
-    "envelope_id": "env-bad-ts",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b09",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -17,7 +17,7 @@
   },
   "bot": {
     "accepts_response_payload": false,
-    "envelope_id": "env-bot",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b05",
     "payload": {
       "event": {
         "bot_id": "B0BOT",
@@ -34,7 +34,7 @@
   },
   "delete_reply": {
     "accepts_response_payload": false,
-    "envelope_id": "env-delete-reply",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b04",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -57,7 +57,7 @@
   },
   "edit_reply": {
     "accepts_response_payload": false,
-    "envelope_id": "env-edit-reply",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b03",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -86,7 +86,7 @@
   },
   "join": {
     "accepts_response_payload": false,
-    "envelope_id": "env-join",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b06",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -102,7 +102,7 @@
     "type": "events_api"
   },
   "malformed": {
-    "envelope_id": "env-malformed",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b0a",
     "payload": {
       "event": "not-an-object"
     },
@@ -110,7 +110,7 @@
   },
   "new_reply": {
     "accepts_response_payload": false,
-    "envelope_id": "env-new-reply",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -127,7 +127,7 @@
   },
   "new_root": {
     "accepts_response_payload": false,
-    "envelope_id": "env-new-root",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b01",
     "payload": {
       "event": {
         "channel": "C0CHAN",
@@ -144,7 +144,7 @@
   },
   "other_channel": {
     "accepts_response_payload": false,
-    "envelope_id": "env-other",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b07",
     "payload": {
       "event": {
         "channel": "C0OTHER",
@@ -160,7 +160,7 @@
   },
   "reaction": {
     "accepts_response_payload": false,
-    "envelope_id": "env-reaction",
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b08",
     "payload": {
       "event": {
         "channel": "C0CHAN",

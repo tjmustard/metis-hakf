@@ -57,10 +57,18 @@ def handler() -> SlackEventHandler:
 
 def test_events_become_intents_with_ids_only():
     h = handler()
-    assert h.handle(EVENTS["new_root"]) == Intent("env-new-root", "new", CHAN, ROOT, ROOT)
-    assert h.handle(EVENTS["new_reply"]) == Intent("env-new-reply", "new", CHAN, R1, ROOT)
-    assert h.handle(EVENTS["edit_reply"]) == Intent("env-edit-reply", "edit", CHAN, R1, ROOT)
-    assert h.handle(EVENTS["delete_reply"]) == Intent("env-delete-reply", "delete", CHAN, R1, ROOT)
+    assert h.handle(EVENTS["new_root"]) == Intent(
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b01", "new", CHAN, ROOT, ROOT
+    )
+    assert h.handle(EVENTS["new_reply"]) == Intent(
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02", "new", CHAN, R1, ROOT
+    )
+    assert h.handle(EVENTS["edit_reply"]) == Intent(
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b03", "edit", CHAN, R1, ROOT
+    )
+    assert h.handle(EVENTS["delete_reply"]) == Intent(
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b04", "delete", CHAN, R1, ROOT
+    )
 
 
 @pytest.mark.parametrize(
@@ -142,7 +150,7 @@ def test_an_intent_is_stored_before_the_envelope_is_acked():
     log: list[str] = []
     listener = make_listener(handler(), _Store(log), SimpleNamespace(now=lambda: T0))  # type: ignore[arg-type]
     listener(EVENTS["new_reply"], lambda: log.append("ack"))
-    assert log == ["store:env-new-reply", "ack"]
+    assert log == ["store:1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02", "ack"]
 
 
 @pytest.mark.parametrize("name", ["join", "bot", "other_channel", "reaction", "malformed"])
@@ -151,6 +159,34 @@ def test_ignored_events_are_acked_without_a_write(name):
     listener = make_listener(handler(), _Store(log), SimpleNamespace(now=lambda: T0))  # type: ignore[arg-type]
     listener(EVENTS[name], lambda: log.append("ack"))
     assert log == ["ack"]
+
+
+@pytest.mark.parametrize(
+    "envelope_id",
+    [
+        "",
+        "e",
+        "env-new-reply",
+        "xoxb-0000000000-FAKEFAKEFAKEFAKE-bot",
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02\nextra",
+        "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02" + "0" * 40,
+        "../../etc/passwd",
+    ],
+)
+def test_an_envelope_id_that_is_not_slacks_id_shape_is_ignored(envelope_id):
+    envelope = copy.deepcopy(EVENTS["new_reply"])
+    envelope["envelope_id"] = envelope_id
+    assert handler().handle(envelope) is None
+
+
+def test_a_malformed_envelope_id_is_acked_and_never_stored(tmp_path):
+    store = StateStore(tmp_path)
+    acks: list[int] = []
+    listener = make_listener(handler(), store, SimpleNamespace(now=lambda: T0))  # type: ignore[arg-type]
+    envelope = copy.deepcopy(EVENTS["new_reply"])
+    envelope["envelope_id"] = "env-not-a-uuid"
+    listener(envelope, lambda: acks.append(1))
+    assert acks == [1] and store.inbox_pending() == []
 
 
 def test_other_envelope_types_are_acked():
@@ -172,7 +208,7 @@ def test_a_failed_write_is_not_acked_so_slack_redelivers(caplog):
     with caplog.at_level(logging.DEBUG):
         listener(EVENTS["new_reply"], lambda: log.append("ack"))
     assert log == []
-    assert "agreed" not in caplog.text and "env-new-reply" not in caplog.text
+    assert "agreed" not in caplog.text and "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02" not in caplog.text
 
 
 def test_a_redelivered_envelope_is_stored_once(tmp_path):
@@ -295,7 +331,7 @@ def test_a_pushed_event_is_stored_acked_then_drained_by_the_running_watcher(tmp_
 
     client.on_tick = push_then_stop
     run_watcher(env, client, lambda: client.ticks >= 5 and env.pending() == 0, monkeypatch)
-    assert client.acks == ["env-new-reply"]
+    assert client.acks == ["1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02"]
     assert env.pending() == 0
     [row] = env.sql("SELECT kind, channel, ts, thread_ts, processed_at FROM slack_inbox")
     assert row[:4] == ("new", CHAN, R1, ROOT) and row[4] is not None
@@ -372,12 +408,19 @@ def test_a_planted_token_in_an_event_never_leaks(
     poisoned = copy.deepcopy(EVENTS["new_reply"])
     poisoned["payload"]["event"]["text"] = f"here {token}"
     malformed = {"envelope_id": "env-bad", "type": "events_api", "payload": {"event": token}}
+    # a valid event whose envelope id is a token (the only remote free-form string stored early)
+    hostile = copy.deepcopy(EVENTS["new_reply"])
+    hostile["envelope_id"] = "x" + token
+    bare = copy.deepcopy(EVENTS["new_reply"])
+    bare["envelope_id"] = token
     env.api.put_thread(CHAN, [msg(ROOT, "root"), msg(R1, f"here {token}")])
 
     def deliver() -> None:
         if client.ticks == 2 and client.callback is not None:
             client.callback(poisoned, lambda: None)
             client.callback(malformed, lambda: None)
+            client.callback(hostile, lambda: None)
+            client.callback(bare, lambda: None)
 
     client.on_tick = deliver
     with caplog.at_level(logging.DEBUG):

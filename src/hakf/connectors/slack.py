@@ -72,6 +72,32 @@ MAX_PAGES = 1000
 _PAGE_LIMIT = "200"
 _HISTORY_CURSOR = "history:{team}/{channel}"
 _TOMBSTONE_ID = re.compile(r"^slack:([^/]+)/([^/]+)/([0-9.]+)#([0-9.]+)$")
+_ERROR_CODE = re.compile(r"^[a-z_]{1,64}$")
+#: Errors that say this thread can never be read: retrying only burns the rate limit.
+PERMANENT_ERRORS = frozenset(
+    {
+        "thread_not_found",
+        "message_not_found",
+        "channel_not_found",
+        "not_in_channel",
+        "is_archived",
+        "access_denied",
+        "no_permission",
+    }
+)
+#: Errors about the token or the app, not the thread: every read fails until the operator fixes
+#: them, so the intents wait (a retry count would only throw acked work away).
+AUTH_ERRORS = frozenset(
+    {
+        "invalid_auth",
+        "not_authed",
+        "token_revoked",
+        "token_expired",
+        "account_inactive",
+        "missing_scope",
+        "no_permission_for_app",
+    }
+)
 
 
 def thread_source_id(team_id: str, channel: str, thread_ts: str) -> str:
@@ -129,6 +155,8 @@ class _Read:
 
     messages: list[_Msg] = field(default_factory=list)
     complete: bool = True
+    #: Slack's ``error`` code when it answered ``ok: false`` (a fixed-shape token, never content).
+    error: str | None = None
 
 
 class _SlackApi:
@@ -175,6 +203,7 @@ class _SlackApi:
             body = self._json(resp.status, resp.body)
             if body is None or not isinstance(body.get("messages"), list):
                 out.complete = False  # an error, ``not_in_channel`` included, or a malformed page
+                out.error = self._error_code(resp.status, resp.body)
                 return out
             for raw in body["messages"]:
                 try:
@@ -196,6 +225,18 @@ class _SlackApi:
             return out
         out.complete = False
         return out
+
+    @staticmethod
+    def _error_code(status: int, raw: bytes) -> str | None:
+        """Return Slack's ``error`` code from an ``ok: false`` answer, or ``None``."""
+        if status != 200:
+            return None
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            return None
+        code = body.get("error") if isinstance(body, dict) and body.get("ok") is False else None
+        return code if isinstance(code, str) and _ERROR_CODE.fullmatch(code) else None
 
     @staticmethod
     def _json(status: int, raw: bytes) -> dict[str, Any] | None:
@@ -270,6 +311,8 @@ class RunReport:
     mass_deletion: bool = False
     complete: bool = True
     secret_hits: int = 0
+    #: Intents closed without a read: a permanent error, or attempts used up (a count only).
+    abandoned: int = 0
 
 
 class SlackWorker:
@@ -286,6 +329,7 @@ class SlackWorker:
         *,
         sleeper: Callable[[float], None] = time.sleep,
         max_tries: int = 5,
+        max_read_attempts: int = 5,
     ) -> None:
         """Bind to the instance, the config, the state store and a transport.
 
@@ -298,6 +342,9 @@ class SlackWorker:
             clock: Time source.
             sleeper: Injected so tests spend no real time.
             max_tries: Attempts per request before the read is incomplete.
+            max_read_attempts: Failed drains of a thread read, per intent, before a transient
+                error closes the intent unread (this process's life; a permanent error closes it
+                at once).
         """
         quiet_http_loggers()
         self.root = Path(instance_root)
@@ -313,42 +360,79 @@ class SlackWorker:
         self.secret_hits = 0
         #: Test hook passed to Stage A: runs after the writes and before ``COMMIT``.
         self.fault: Callable[[], None] | None = None
+        self._max_read_attempts = max(1, max_read_attempts)
+        #: Failed thread reads per pending envelope id, over this worker's life.
+        self._read_failures: dict[str, int] = {}
 
     # -- push: the inbox ------------------------------------------------------------------------
 
     def drain(self) -> RunReport:
-        """Process every pending inbox intent: fetch and commit threads, tombstone deletions."""
+        """Process every pending inbox intent: fetch and commit threads, tombstone deletions.
+
+        An explicit ``delete`` never waits on its thread's read: it is tombstoned on the drain that
+        sees it. A ``new``/``edit`` whose read fails closes unread when the error is permanent, and
+        after ``max_read_attempts`` failed drains when it is transient; a token or app error leaves
+        it pending (see ``AUTH_ERRORS``). A closed intent infers nothing and is counted in
+        ``RunReport.abandoned``.
+        """
         report = RunReport()
         groups: dict[tuple[str, str], list[Any]] = {}
         for row in self.store.inbox_pending():
             groups.setdefault((row.channel, row.thread_ts), []).append(row)
         works: list[_Thread] = []
-        ignored: list[str] = []
+        closed: list[str] = []  # intents that need no commit: nothing to read or record
         for (channel_id, thread_ts), rows in groups.items():
             channel = self._channels.get(channel_id)
             if channel is None:  # the channel left the config: nothing to ingest
-                ignored.extend(r.envelope_id for r in rows)
+                closed.extend(r.envelope_id for r in rows)
                 continue
-            deletes = [r.ts for r in rows if r.kind == DELETE]
+            deletes = [r for r in rows if r.kind == DELETE]
+            fetch = [r for r in rows if r.kind != DELETE]  # a new or edited message
             work = _Thread(channel, thread_ts, [], complete=False, fetched=False)
-            work.intents = [r.envelope_id for r in rows]
-            if len(deletes) != len(rows):  # a new or edited message: read the thread
+            work.intents = [r.envelope_id for r in deletes]
+            if fetch:
                 read = self._api.replies(channel_id, thread_ts)
-                if not read.messages and not read.complete:
-                    report.deferred += 1  # unread: the rows stay pending for the next drain
-                    continue
-                self._take(work, read)
-                work.fetched = True
+                if not read.messages and not read.complete:  # the thread was not read
+                    closed.extend(self._unread(fetch, read.error, report))
+                else:
+                    self._take(work, read)
+                    work.fetched = True
+                    work.intents.extend(r.envelope_id for r in fetch)
+                    for r in fetch:
+                        self._read_failures.pop(r.envelope_id, None)
             present = {m.ts for m in work.messages}
             work.explicit_deletes = [
-                ts
-                for ts in deletes
-                if ts not in present and self.store.slack_has_message(channel_id, ts)
+                r.ts
+                for r in deletes
+                if r.ts not in present and self.store.slack_has_message(channel_id, r.ts)
             ]
-            works.append(work)
-        if ignored:
-            self._mark_processed(ignored)
+            if deletes or work.fetched:
+                works.append(work)
+        if closed:
+            self._mark_processed(closed)
         return self._commit(works, {}, report)
+
+    def _unread(self, rows: list[Any], error: str | None, report: RunReport) -> list[str]:
+        """Return the ids of the intents whose thread read failed that must close now.
+
+        The rest stay pending and are counted in ``report.deferred``.
+        """
+        if error in AUTH_ERRORS:
+            report.deferred += 1
+            return []
+        ids = [r.envelope_id for r in rows]
+        if error in PERMANENT_ERRORS:
+            gone = ids
+        else:
+            for envelope_id in ids:
+                self._read_failures[envelope_id] = self._read_failures.get(envelope_id, 0) + 1
+            gone = [i for i in ids if self._read_failures[i] >= self._max_read_attempts]
+        for envelope_id in gone:
+            self._read_failures.pop(envelope_id, None)
+        report.abandoned += len(gone)
+        if len(gone) < len(ids):
+            report.deferred += 1
+        return gone
 
     def _mark_processed(self, envelope_ids: list[str]) -> None:
         db = self.store._db  # noqa: SLF001 - the same package's store

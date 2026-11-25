@@ -8,7 +8,7 @@
 <!-- BEGIN HACF GENERATED: current-state -->
 - hacf_status: executed
 - status: active
-- last event: 2026-11-25T18:07:24+00:00 executed
+- last event: 2026-11-25T18:14:16+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,6 @@
 - 2026-11-25T16:40:46+00:00 compiled - created by hyper_scope.py slice create
 - 2026-11-25T17:56:51+00:00 executing - escape_tracking: v1; Start: 20b3611
 - 2026-11-25T18:07:24+00:00 executed
+- 2026-11-25T18:11:27+00:00 audit_failed
+- 2026-11-25T18:12:37+00:00 executing - round 2 U1 U2; escape_tracking: v1
+- 2026-11-25T18:14:16+00:00 executed
