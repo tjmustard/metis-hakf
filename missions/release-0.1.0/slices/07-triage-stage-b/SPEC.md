@@ -10,7 +10,7 @@ intent: "Implement Stage B triage: BM25 plus hashing-embedder RRF retrieval, cla
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/retrieval.py, src/hakf/curate/claims.py, src/hakf/curate/quantities.py, src/hakf/curate/nli.py, src/hakf/curate/triage.py, src/hakf/defaults.py, tests/unit/test_triage.py, tests/unit/test_retrieval.py, spec/compiled/architecture.yml]
@@ -113,15 +113,15 @@ limit (R7).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `curate/retrieval.py` (BM25, `HashingEmbedder`, `DenseIndex`, `HybridNodeIndex`).
+- [x] Task 1: `curate/retrieval.py` (BM25, `HashingEmbedder`, `DenseIndex`, `HybridNodeIndex`).
   `VectorIndex` from slice 05's ABC is implemented by `DenseIndex`.
-- [ ] Task 2: `curate/claims.py` (`decompose`), and `curate/quantities.py` (extraction, unit table,
+- [x] Task 2: `curate/claims.py` (`decompose`), and `curate/quantities.py` (extraction, unit table,
   ignore rules).
-- [ ] Task 3: `curate/nli.py` (protocol, mock, adapter), and add `NLI_MODEL` to `hakf/defaults.py`
+- [x] Task 3: `curate/nli.py` (protocol, mock, adapter), and add `NLI_MODEL` to `hakf/defaults.py`
   (create it if slice 08 has not).
-- [ ] Task 4: `curate/triage.py` (`StageBTriageEngine`, `Route`, config `config/triage.yaml`
+- [x] Task 4: `curate/triage.py` (`StageBTriageEngine`, `Route`, config `config/triage.yaml`
   loading).
-- [ ] Task 5: tests:
+- [x] Task 5: tests:
   - `tests/unit/test_triage.py`:
     - a named fixture for each of the 3 routes;
     - "5 mg" vs "50 mg" → CONTRADICTION (numeric) even with table logits saying entail;
@@ -133,7 +133,7 @@ limit (R7).
   - `tests/unit/test_retrieval.py`: BM25 hand-check on 3 docs, the RRF order, and hashing-embedder
     determinism across processes (subprocess).
   - Without the extra, `CrossEncoderNLIScorer()` → `MissingExtra("triage")`.
-- [ ] Task 6: the oracle, then `ensure-node`.
+- [x] Task 6: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
