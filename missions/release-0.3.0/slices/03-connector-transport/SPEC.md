@@ -2,7 +2,7 @@
 id: OPR.0.3.0.3
 slice: 03-connector-transport
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add one injectable HTTP transport whose stdlib implementation alone ope
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/http.py, src/hakf/connectors/secrets.py, src/hakf/connectors/__init__.py, tests/unit/test_transport.py, "tests/fixtures/connectors/**", spec/compiled/architecture.yml]
