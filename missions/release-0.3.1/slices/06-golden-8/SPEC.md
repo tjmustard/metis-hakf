@@ -10,7 +10,7 @@ intent: "Add the Golden 8 as named offline E2E tests on chem-cat-opt-v1, includi
 depends_on: [OPR.0.3.1.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: [tests/integration/conftest.py, tests/integration/test_e2e_golden_8.py, missions/release-0.3.1/NOTES.md]
@@ -96,13 +96,13 @@ a real product defect a new scenario exposes; that is handled by the stop rule, 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: conftest change (req 1); run `test_golden_slice.py` and `test_live_replay.py` unchanged.
-- [ ] Task 2: G1, G2 (req 2, 7).
-- [ ] Task 3: G3 (req 3).
-- [ ] Task 4: G4, G5 (req 4, 7).
-- [ ] Task 5: G6; 20 runs and one contended run (req 5).
-- [ ] Task 6: G7, G8 (req 6, 7).
-- [ ] Task 7: any failure → R31-07 stop; otherwise run the slice command and the oracle.
+- [x] Task 1: conftest change (req 1); run `test_golden_slice.py` and `test_live_replay.py` unchanged.
+- [x] Task 2: G1, G2 (req 2, 7).
+- [x] Task 3: G3 (req 3).
+- [x] Task 4: G4, G5 (req 4, 7).
+- [x] Task 5: G6; 20 runs and one contended run (req 5).
+- [x] Task 6: G7, G8 (req 6, 7).
+- [x] Task 7: any failure → R31-07 stop; otherwise run the slice command and the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -115,12 +115,12 @@ a real product defect a new scenario exposes; that is handled by the stop rule, 
 
 ## Proof contract
 
-- [ ] Exactly eight `test_e2e_0N_…` functions pass offline with none `xfail`/`skip` (test run).
-- [ ] `test_golden_slice.py` and `test_live_replay.py` pass; `git diff 2178438 --
+- [x] Exactly eight `test_e2e_0N_…` functions pass offline with none `xfail`/`skip` (test run).
+- [x] `test_golden_slice.py` and `test_live_replay.py` pass; `git diff 2178438 --
   tests/integration/test_golden_slice.py tests/live/replay.py src uv.lock` is empty.
-- [ ] G6 passed 20× and once under load (NOTES).
-- [ ] G8b's JSON-wide leak check and its control pass (test).
-- [ ] The oracle exits 0.
+- [x] G6 passed 20× and once under load (NOTES).
+- [x] G8b's JSON-wide leak check and its control pass (test).
+- [x] The oracle exits 0.
 
 ## Source material
 

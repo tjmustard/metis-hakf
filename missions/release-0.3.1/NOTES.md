@@ -19,6 +19,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.3) pdftotext drops ligature letters (fi, ft, ff) and joins line-end hyphens, so a verbatim quote must be matched with those ignored and committed with the printed word; the Gee, Pennel and Chen Accepted Manuscripts print no copyright line. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.4) A gold quote must sit on ONE line of its source (restated bullets wrap at about 100 columns) and be at most 40 words, so policy sentences are written one per line and short enough to quote whole; the provenance gate silently passes an unknown source id, so the tests compare the id sets instead of trusting ok. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.5) Seed pair nli-005 premise lacks the 5,600-reaction count; the gold Context sentence only says "radical test set", so the count is dropped from the hypothesis. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.6) A Surface read is about 45 ms of GIL-bound YAML parsing, so 32 readers x 22 reads make the G6 test about 52 s; readers wait on the promote Event with a short timeout instead of spinning, which changes nothing in elapsed time. anchors: none
 
 ## Slice 03
 
@@ -288,3 +289,31 @@ a one-off script kept outside the repo; the jsonl is the artefact.
 
 - replans: <filled by the lead at mission close>
 - stories: <STORY ids proposed by the scribe, or none>
+
+## Slice 06
+
+Slice OPR.0.3.1.6 (golden-8), executed by agent:build-execute. Start b5a8715. No product defect found: all eight
+scenarios pass, none xfail or skip, `src/`, `uv.lock`, `test_golden_slice.py` and `tests/live/replay.py` unchanged.
+
+### G6 runs (US-317, R31-08)
+
+- 20 consecutive runs of `test_e2e_06_snapshot_isolation_under_32_readers`, each its own pytest process: 20 of 20 passed;
+  elapsed 51.4 s to 56.1 s (printed, not asserted).
+- One run while the rest of the full suite ran in another shell (1426 passed, 57 skipped, exit 0): passed, 52.4 s.
+- Cost: each read pair (assemble_context_packet + resolve_workflow) is about 45 ms of GIL-bound YAML parsing in
+  `load_node`; 32 readers x 22 reads is roughly 32 s of serial CPU. This single test is about 52 s, so slice 07's 15 s
+  Tier A-fast median cannot hold with this file included; slice 07 should measure and decide (never drop a test from the suite).
+- Fragility to rule on: `join(timeout=30)` is per thread as the SPEC says, while the whole test runs about 52 s; it passed
+  21 of 21 because readers finish staggered. A much slower host could fail it as a false hang.
+- Readers wait on the promote Event with `wait(timeout=0.002)` between reads (an event wait, woken at once by `set`),
+  not a sleep; a bare spin left the promoter starved of the GIL for no change in elapsed time.
+
+### Deviations for the auditor
+
+1. G1 "self_cross compiled": `bootstrap` over chem-cat-opt-v1 seeds only `domain_concept` nodes, which declare no self_cross
+   relations. G1 asserts the compiled edge set equals the set the nodes declare (empty). The real compiled
+   `governs_execution` edge is asserted in G2 on the published gold SOP.
+2. G7 reuses `one_bundle` and `add_generated_root` from `test_golden_slice.py` (imported, file unchanged).
+3. G3 (b) builds an in-memory synthetic node by copying a gold node with provenance removed; it is never published and
+   carries no DOI.
+4. ensure-node: `tests/integration/test_e2e_golden_8.py` was added to `hakf_golden_slice`; no path was skipped.

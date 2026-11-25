@@ -58,12 +58,14 @@ class World:
     scorer: MockNLIScorer = field(default_factory=MockNLIScorer)
     #: Injected by the live shadow replay (slice 09); ``None`` builds the configured mock panel.
     ensemble: JudgeEnsemble | None = None
+    #: The example directory ``add_source`` copies from (R31-16); the default keeps old callers.
+    example: Path = EXAMPLE
 
     def add_source(self, relpath: str, ratify: bool = False) -> Path:
         """Copy one example source in; ``ratify`` also records its source ratification."""
         target = self.root / relpath
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(EXAMPLE / relpath, target)
+        shutil.copyfile(self.example / relpath, target)
         if ratify:
             self.ratify(target)
         return target
@@ -111,16 +113,22 @@ class World:
         return [load_node(p) for p in sorted((self.store.current().path / "nodes").glob("*.md"))]
 
 
-def make_world(root: Path, hold_back: bool = True) -> World:
-    """Copy the example to ``root``; with ``hold_back`` the later sources are left out."""
-    shutil.copytree(EXAMPLE, root)
+def make_world(
+    root: Path,
+    hold_back: bool = True,
+    *,
+    example: Path = EXAMPLE,
+    later_sources: tuple[str, ...] = LATER_SOURCES,
+) -> World:
+    """Copy ``example`` to ``root``; with ``hold_back`` the ``later_sources`` are left out."""
+    shutil.copytree(example, root)
     if hold_back:
-        for rel in LATER_SOURCES:
+        for rel in later_sources:
             (root / rel).unlink()
     for sub in ("graph/.staging", "queue/flags", "queue/state"):  # empty dirs are not in git
         (root / sub).mkdir(parents=True, exist_ok=True)
     clock = FixedClock(START, timedelta(minutes=1))
-    return World(root, clock, GitMarkdownStore(root, clock))
+    return World(root, clock, GitMarkdownStore(root, clock), example=example)
 
 
 @pytest.fixture(autouse=True)
