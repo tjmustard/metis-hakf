@@ -69,16 +69,16 @@ authoring) is slice 10's synthesizer, already specified.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `curate/bootstrap.py`: tokenizer, stopwords, `census`, template choice, `bootstrap`.
-- [ ] Task 2: `config/bootstrap.yaml` loading (Pydantic, `cap` ≥ 1).
-- [ ] Task 3: `tests/unit/test_bootstrap.py`, over a synthetic 6-file corpus you write under
+- [x] Task 1: `curate/bootstrap.py`: tokenizer, stopwords, `census`, template choice, `bootstrap`.
+- [x] Task 2: `config/bootstrap.yaml` loading (Pydantic, `cap` ≥ 1).
+- [x] Task 3: `tests/unit/test_bootstrap.py`, over a synthetic 6-file corpus you write under
   `tests/fixtures/bootstrap/`. Assert:
   - the cap holds (cap=2 → 2 nodes);
   - the ranking order matches a hand-computed expectation for a 3-passage toy corpus;
   - the template choice;
   - `AlreadySeeded`;
   - the bundle is staged, not promoted (revision unchanged).
-- [ ] Task 4: the oracle, then `ensure-node`.
+- [x] Task 4: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
@@ -88,12 +88,12 @@ authoring) is slice 10's synthesizer, already specified.
 
 ## Proof contract
 
-- [ ] cap=2 → a bundle of exactly 2 nodes. The default cap is 25 when there is no config.
-- [ ] The toy corpus ranks in the hand-computed order, and two runs give identical bundles (ids and
+- [x] cap=2 → a bundle of exactly 2 nodes. The default cap is 25 when there is no config.
+- [x] The toy corpus ranks in the hand-computed order, and two runs give identical bundles (ids and
   bytes).
-- [ ] A passage with `Owner:`, `Decision authority:` and numbered steps → `kinetic_sop`. A plain
+- [x] A passage with `Owner:`, `Decision authority:` and numbered steps → `kinetic_sop`. A plain
   definition → `domain_concept`.
-- [ ] Revision > 0 → `AlreadySeeded`. After bootstrap the revision is unchanged and one bundle is
+- [x] Revision > 0 → `AlreadySeeded`. After bootstrap the revision is unchanged and one bundle is
   staged.
 - [ ] The oracle exits 0.
 
