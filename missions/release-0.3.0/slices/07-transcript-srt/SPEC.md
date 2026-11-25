@@ -10,7 +10,7 @@ intent: "Add an in-house SRT chunker beside the VTT one (per cue, speaker merges
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/chunking.py, src/hakf/connectors/config.py, tests/unit/test_srt.py, "tests/fixtures/sources/**", spec/compiled/architecture.yml]
@@ -55,8 +55,8 @@ CRLF, comma vs dot milliseconds); the parser accepts all three and the tests cov
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests (including the hash pin).
-- [ ] Task 2: `chunk_srt`, dispatch, include. Run the oracle.
+- [x] Task 1: failing tests (including the hash pin).
+- [x] Task 2: `chunk_srt`, dispatch, include. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

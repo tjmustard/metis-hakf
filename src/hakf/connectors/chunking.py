@@ -1,4 +1,4 @@
-"""Stable chunking (R17): headings and paragraphs for Markdown, cues for VTT, paragraphs for text.
+"""Stable chunking (R17): Markdown headings, VTT and SRT cues, paragraphs for text.
 
 A chunk's hash covers its source id, section path and normalised text, so editing one paragraph
 changes exactly one hash.
@@ -140,13 +140,83 @@ def chunk_vtt(source_id: str, text: str) -> list[Chunk]:
     return chunks
 
 
+# SRT (OPR.0.3.0.7). Every pattern is anchored and bounded; the parser walks lines, never a
+# whitespace-spanning regex, so hostile input stays linear.
+_SRT_STAMP = r"[0-9]{1,3}:[0-9]{2}:[0-9]{2}[,.][0-9]{3}"
+_SRT_TIMING = re.compile(rf"({_SRT_STAMP})[ \t]+-->[ \t]+({_SRT_STAMP})")
+_SRT_SPEAKER = re.compile(r"([A-Za-z][A-Za-z0-9 ._'-]{0,39}):[ \t]+(\S.*)", re.DOTALL)
+_SRT_MAX_TIMING_LINE = 80
+
+
+def _srt_blocks(text: str) -> list[list[str]]:
+    """Split on blank lines (LF or CRLF) after stripping a leading BOM."""
+    lines = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    for line in lines:
+        if line.strip():
+            current.append(line)
+        elif current:
+            blocks.append(current)
+            current = []
+    if current:
+        blocks.append(current)
+    return blocks
+
+
+def chunk_srt_stats(source_id: str, text: str) -> tuple[list[Chunk], int]:
+    """Chunk SRT per cue, merging consecutive same-``Name:`` cues; also count malformed blocks.
+
+    A block is ``[index] timing text...``. One without a timing line, with a bad timestamp, or with
+    no text is skipped and counted, never raised, and nothing of its content is kept or echoed.
+    """
+    cues: list[tuple[str, str, str | None, str]] = []  # start, end, speaker, text
+    malformed = 0
+    for block in _srt_blocks(text):
+        at = 1 if block[0].strip().isdigit() and len(block) > 1 else 0
+        timing = block[at].strip() if len(block[at]) <= _SRT_MAX_TIMING_LINE else ""
+        match = _SRT_TIMING.fullmatch(timing)
+        body = "\n".join(line.strip() for line in block[at + 1 :])
+        if match is None or not body:
+            malformed += 1
+            continue
+        speaker = _SRT_SPEAKER.fullmatch(body)
+        if speaker:
+            cues.append((match[1], match[2], speaker[1].strip(), speaker[2]))
+        else:
+            cues.append((match[1], match[2], None, body))
+
+    chunks: list[Chunk] = []
+    i = 0
+    while i < len(cues):
+        start, end, speaker, body = cues[i]
+        parts = [body]
+        while speaker is not None and i + 1 < len(cues) and cues[i + 1][2] == speaker:
+            i += 1
+            end = cues[i][1]
+            parts.append(cues[i][3])
+        label = "\n".join(parts)
+        chunk = _make(source_id, f"cue {start}-{end}", f"{speaker}: {label}" if speaker else label)
+        if chunk:
+            chunks.append(chunk)
+        i += 1
+    return chunks, malformed
+
+
+def chunk_srt(source_id: str, text: str) -> list[Chunk]:
+    """Split SRT per cue; see ``chunk_srt_stats`` for the malformed-block count."""
+    return chunk_srt_stats(source_id, text)[0]
+
+
 def chunk_source(source_id: str, path: str, text: str) -> list[Chunk]:
-    """Chunk ``text`` by the file suffix of ``path``: .md, .vtt, else plain text."""
+    """Chunk ``text`` by the file suffix of ``path``: .md, .vtt, .srt, else plain text."""
     suffix = path.lower().rsplit(".", 1)[-1] if "." in path else ""
     if suffix == "md":
         return chunk_markdown(source_id, text)
     if suffix == "vtt":
         return chunk_vtt(source_id, text)
+    if suffix == "srt":
+        return chunk_srt(source_id, text)
     return chunk_text(source_id, text)
 
 

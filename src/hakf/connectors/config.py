@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-DEFAULT_INCLUDE = ["**/*.md", "**/*.txt", "**/*.vtt"]
+DEFAULT_INCLUDE = ["**/*.md", "**/*.txt", "**/*.vtt", "**/*.srt"]
 DEFAULT_SCOPES = ["instance"]
 #: A domain becomes the ``node:<domain>:<slug>`` segment, so it is a lowercase slug.
 DOMAIN_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")

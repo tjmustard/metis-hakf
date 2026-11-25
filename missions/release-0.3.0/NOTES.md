@@ -22,6 +22,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.5) git 2.53 marks a partial clone with remote.<n>.promisor only (no extensions.partialClone), so detection checks both keys; GIT_NO_LAZY_FETCH=1 is the second layer. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.6) slack_messages gains a thread_ts column beyond §5.4: deletion inference needs each message's thread, and (channel, ts) alone cannot give it. A tombstone key is "<thread source id>#<ts>". The worker passes a test-only fault hook to Stage A so processed_at and the chunks commit atomically. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.6) Slack drain: a delete must never share fate with its group thread read; permanent codes (thread_not_found, not_in_channel...) close intents unread, auth codes keep them pending, other errors retry max_read_attempts then close. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.7) SRT parser walks lines (no whitespace-spanning regex) so hostile input stays linear; a block with no text counts as malformed; speaker is a bounded Name: prefix. anchors: none
 
 ## Lore capture
 
