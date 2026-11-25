@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-qa.md - qa PASS: Oracle exit 0 (539 passed); fail-closed cap, ceiling charges and pre-spend refusals verified by tests and auditor probes
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

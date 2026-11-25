@@ -2,7 +2,7 @@
 id: OPR.0.2.0.7
 slice: 07-judge-metering-budget
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Meter every DSPy judge call in tokens and USD from a config price table
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_gates_judge
 parent: null
 hacf_touches: [src/hakf/gates/budget.py, src/hakf/gates/judge_dspy.py, src/hakf/gates/judge_config.py, src/hakf/defaults.py, src/hakf/cli.py, src/hakf/curate/bootstrap.py, config/prices.yaml, tests/unit/test_budget.py, tests/unit/test_judges.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]

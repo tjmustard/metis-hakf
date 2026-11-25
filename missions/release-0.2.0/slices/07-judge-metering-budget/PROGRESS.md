@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T14:55:23+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T14:58:53+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,4 @@
 - 2026-11-25T14:13:48+00:00 compiled - created by hyper_scope.py slice create
 - 2026-11-25T14:53:20+00:00 executing - escape_tracking: v1 execute OPR.0.2.0.7 start 5229823
 - 2026-11-25T14:55:23+00:00 executed
+- 2026-11-25T14:58:53+00:00 audited
