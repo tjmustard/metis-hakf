@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: six numpy/scipy bundled_runtime notes match each wheel licence file; pin test fails on perturbation; oracle exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

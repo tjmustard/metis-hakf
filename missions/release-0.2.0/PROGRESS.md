@@ -16,7 +16,7 @@
 | OPR.0.2.0.1 | 01-protocol-freeze | audited |  | 2026-11-25T14:18:45+00:00 audited |
 | OPR.0.2.0.2 | 02-flag-attribution-templates | audited | OPR.0.2.0.1 | 2026-11-25T14:24:36+00:00 audited |
 | OPR.0.2.0.3 | 03-discard-carry-forward | audit_failed | OPR.0.2.0.2 | 2026-11-25T14:31:44+00:00 audit_failed |
-| OPR.0.2.0.4 | 04-bundled-runtime-licence | executed | OPR.0.2.0.1 | 2026-11-25T14:35:27+00:00 executed |
+| OPR.0.2.0.4 | 04-bundled-runtime-licence | audited | OPR.0.2.0.1 | 2026-11-25T14:38:01+00:00 audited |
 | OPR.0.2.0.5 | 05-nli-config-adapter | compiled | OPR.0.2.0.1 | 2026-11-25T14:09:20+00:00 compiled |
 | OPR.0.2.0.6 | 06-calibration-harness | compiled | OPR.0.2.0.5 | 2026-11-25T14:13:48+00:00 compiled |
 | OPR.0.2.0.7 | 07-judge-metering-budget | compiled | OPR.0.2.0.1 | 2026-11-25T14:13:48+00:00 compiled |

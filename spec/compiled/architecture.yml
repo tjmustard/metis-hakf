@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -30,10 +30,14 @@ nodes:
     owned by hakf_surface). Tests run offline: tests/conftest.py blocks AF_INET/AF_INET6
     connect, connect_ex and getaddrinfo with NetworkBlocked unless a test is marked
     live and HAKF_LIVE=1. licenses/allowlist.toml holds one reviewed SPDX entry per
-    locked (name, version); test_licences.py fails closed on any unlisted, forbidden
-    or disallowed package, any nvidia-* package, and igraph outside the [hnx] export;
-    test_footprint.py keeps heavy/optional packages out of the core export. scripts/licence_refresh.py
-    (network) proposes allowlist entries from PyPI JSON and never writes the allowlist.
+    locked (name, version); numpy/scipy entries also carry bundled_runtime notes (libgfortran
+    GPL-3.0-or-later WITH GCC-exception-3.1, libquadmath LGPL-2.1-or-later) as declared
+    by each locked manylinux x86_64 wheel licence file, with file: evidence; test_bundled_runtime_notes_are_pinned
+    pins them per (name, version) against ACCEPTED_BUNDLED_RUNTIME and EXPECTED_BUNDLED_RUNTIME.
+    test_licences.py fails closed on any unlisted, forbidden or disallowed package,
+    any nvidia-* package, and igraph outside the [hnx] export; test_footprint.py keeps
+    heavy/optional packages out of the core export. scripts/licence_refresh.py (network)
+    proposes allowlist entries from PyPI JSON and never writes the allowlist.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -49,12 +53,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
+    summary: patched description
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -106,12 +110,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
-    summary: patched description
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
+    summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -167,12 +171,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
-    summary: patched description
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
+    summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -223,12 +227,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -288,12 +292,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -365,12 +369,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
-    summary: patched description
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
+    summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -431,12 +435,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -500,12 +504,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -559,12 +563,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -635,12 +639,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -712,12 +716,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -772,12 +776,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -854,12 +858,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -898,12 +902,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -945,6 +949,6 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.4
   review:
-    reviewed_at: '2026-11-25T14:24:16+00:00'
-    reviewed_by: audit:OPR.0.2.0.2
+    reviewed_at: '2026-11-25T14:37:31+00:00'
+    reviewed_by: audit:OPR.0.2.0.4
     summary: reviewed; nothing patched

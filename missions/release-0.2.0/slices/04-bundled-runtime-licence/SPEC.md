@@ -2,7 +2,7 @@
 id: OPR.0.2.0.4
 slice: 04-bundled-runtime-licence
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Record the GPL/LGPL-family runtime libraries each locked numpy/scipy wh
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [licenses/allowlist.toml, tests/unit/test_licences.py, spec/compiled/architecture.yml]
