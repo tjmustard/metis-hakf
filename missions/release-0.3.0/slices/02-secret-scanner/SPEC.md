@@ -2,7 +2,7 @@
 id: OPR.0.3.0.2
 slice: 02-secret-scanner
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add a pure, bounded, versioned secret scanner and call it in Stage A on
 depends_on: [OPR.0.3.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/scanner.py, src/hakf/connectors/base.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/core/models.py, tests/unit/test_scanner.py, tests/unit/test_stage_a.py, tests/unit/test_models.py, tests/conftest.py, spec/compiled/architecture.yml]

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: no-leak probe 117/117 raw-clean; oracle 746 passed exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
