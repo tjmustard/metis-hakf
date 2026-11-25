@@ -441,6 +441,42 @@ def test_approved_bundle_applies_the_demotion_events(world):
     assert entry["state"] == "HITL" and entry["contradictions"] == 1
 
 
+def test_stale_node_bearing_demotion_is_carried_forward_not_lost(world):
+    from hakf.store.base import RevisionConflict
+
+    root, store, clock = world
+    seed(store)
+    set_hotl(store, DC, clock)
+    b1 = make_curator(world).run([item(CONTRA_TEXT, "decision_record")])
+    assert b1.nodes and b1.events
+    b2 = make_curator(world).run([item("Catalyst loading is fixed for screening.", chunk="c2")])
+    approve(root, b2.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    rev = store.current().revision
+    with pytest.raises(RevisionConflict, match="carried"):
+        approve(root, b1.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    assert store.current().revision == rev  # the stale nodes are refused
+    carried = [b for b in store.list_bundles() if b != b1.bundle_id]
+    assert len(carried) == 1
+    data, nodes = staged(root, carried[0])
+    assert not nodes and data["verdicts"]["events"] == b1.events
+    # idempotent: a second attempt reuses the carried bundle
+    with pytest.raises(RevisionConflict):
+        approve(root, b1.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    assert [b for b in store.list_bundles() if b != b1.bundle_id] == carried
+    # HOTL stays blocked until the carried bundle is approved
+    b3 = make_curator(world).run([item("Solvent volume is fixed.", chunk="c3", section="Solvent")])
+    if b3.nodes:
+        with pytest.raises(NeedsHuman):
+            auto_promote(root, b3.bundle_id, clock, store=store)
+    approve(root, carried[0], "human:tj", lambda s: True, clock=clock, store=store)
+    entry = ledger_of(store)["templates"][DC]
+    assert entry["state"] == "HITL" and entry["contradictions"] == 1
+    with pytest.raises(RevisionConflict):  # no double count, no new bundle after promotion
+        approve(root, b1.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    assert ledger_of(store)["templates"][DC]["contradictions"] == 1
+    assert carried[0] not in store.list_bundles()
+
+
 # -- HOTL auto-promotion ---------------------------------------------------------------------
 
 

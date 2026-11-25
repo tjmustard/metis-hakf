@@ -109,6 +109,44 @@ def _rebase(root: Path | str, bundle_id: str, revision: int) -> None:
     os.replace(tmp, path)
 
 
+_CARRIED = "carried_to"
+
+
+def _carried_to(root: Path | str, bundle_id: str) -> str | None:
+    marker = resolve_inside(Path(root) / "graph" / ".staging", bundle_id) / _CARRIED
+    return marker.read_text(encoding="utf-8").strip() if marker.is_file() else None
+
+
+def _carry_forward(
+    root: Path | str, store: HypergraphStore, bundle_id: str, bundle: _Bundle, actor: str
+) -> str | None:
+    """Move a stale node-bearing bundle's escalations and R4 demotions to a node-free bundle.
+
+    The stale nodes stay refused (US-013); the events do not depend on the snapshot, so they are
+    re-staged on the current base and the stale bundle is marked so it stops blocking HOTL.
+    Idempotent: a second call reuses the bundle it carried to, and returns None once that one has
+    been promoted (the demotions are already counted).
+    """
+    if not (bundle.events or bundle.escalations):
+        return None
+    prior = _carried_to(root, bundle_id)
+    if prior is not None:
+        return prior if prior in store.list_bundles() else None
+    manifest = build_manifest(
+        base_revision=store.current().revision,
+        actor=actor,
+        resolves_flags=[],
+        verdicts={"nodes": {}, "escalations": bundle.escalations, "events": bundle.events},
+        route="carried_forward",
+    )
+    carried = store.stage_bundle(manifest, [], [], [])
+    base = resolve_inside(Path(root) / "graph" / ".staging", bundle_id)
+    tmp = base / (_CARRIED + ".tmp")
+    tmp.write_text(carried, encoding="utf-8")
+    os.replace(tmp, base / _CARRIED)
+    return carried
+
+
 def _pending_for(
     store: HypergraphStore, root: Path | str, bundle_id: str, templates: set[str]
 ) -> str | None:
@@ -117,6 +155,8 @@ def _pending_for(
         if other_id == bundle_id:
             continue
         other = _load(root, store, other_id)
+        if _carried_to(root, other_id):  # its events live on in a carried-forward bundle
+            continue
         pending = {e.get("template_id") for e in other.escalations + other.events}
         if pending & templates:
             return other_id
@@ -249,6 +289,7 @@ def approve(
         CanonDrift: when the Canon differs from its last ratification.
         BundleNotFound: when the bundle is not staged.
         ApprovalRefused: when any node is not a recorded CONFIDENT_ACCEPT.
+        RevisionConflict: for a node-bearing bundle on a stale base; its events are carried on.
     """
     clock = clock or SystemClock()
     store = _open_store(root, clock, store)
@@ -263,7 +304,16 @@ def approve(
     verify_drift(root)
     _check_accepted(bundle)
     if bundle.nodes:
-        return _promote(root, store, bundle_id, bundle, actor, clock)
+        try:
+            return _promote(root, store, bundle_id, bundle, actor, clock)
+        except RevisionConflict as exc:
+            carried = _carry_forward(root, store, bundle_id, bundle, actor)
+            if carried is None:
+                raise
+            raise RevisionConflict(
+                f"{exc}; the stale nodes are refused, their escalations and demotions were "
+                f"carried to bundle {carried}: approve that bundle"
+            ) from exc
     # A node-free bundle carries only pending escalations and R4 demotions, which do not depend on
     # the snapshot it was staged against: re-base it, so another promote cannot make them vanish.
     for attempt in range(_REBASE_ATTEMPTS):
