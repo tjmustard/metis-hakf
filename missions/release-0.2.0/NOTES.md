@@ -12,6 +12,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-25 - mission scaffolded.
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) ensure-node skipped spec/compiled/architecture.yml (owned by hakf_scaffold), so the updater marked hakf_scaffold dirty too; the updater also marked lore ADR-0009..0013 stale. anchors: none
 
 ## Lore capture
 

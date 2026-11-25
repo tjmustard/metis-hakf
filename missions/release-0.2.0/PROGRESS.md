@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.2.0.1 | 01-protocol-freeze | compiled |  | 2026-11-25T14:09:20+00:00 compiled |
+| OPR.0.2.0.1 | 01-protocol-freeze | executed |  | 2026-11-25T14:16:41+00:00 executed |
 | OPR.0.2.0.2 | 02-flag-attribution-templates | compiled | OPR.0.2.0.1 | 2026-11-25T14:09:20+00:00 compiled |
 | OPR.0.2.0.3 | 03-discard-carry-forward | compiled | OPR.0.2.0.2 | 2026-11-25T14:09:20+00:00 compiled |
 | OPR.0.2.0.4 | 04-bundled-runtime-licence | compiled | OPR.0.2.0.1 | 2026-11-25T14:09:20+00:00 compiled |

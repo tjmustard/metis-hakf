@@ -10,7 +10,7 @@ intent: "Snapshot every protocol frozen at v0.1.0 (signatures and the JudgeError
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_core_models
 parent: null
 hacf_touches: [tests/unit/test_protocols_frozen.py, tests/unit/protocols_v0.1.0.json, spec/compiled/architecture.yml]
@@ -62,13 +62,13 @@ pydantic version. The pydantic version is fixed by `uv.lock`.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write `render_protocols()` in `tests/unit/test_protocols_frozen.py`, importing the six
+- [x] Task 1: write `render_protocols()` in `tests/unit/test_protocols_frozen.py`, importing the six
   symbols.
-- [ ] Task 2: generate `tests/unit/protocols_v0.1.0.json` once (`json.dumps(..., indent=2,
+- [x] Task 2: generate `tests/unit/protocols_v0.1.0.json` once (`json.dumps(..., indent=2,
   sort_keys=True)` plus a trailing newline). Confirm `git status` shows no `src/` change.
-- [ ] Task 3: write the equality test, plus one test that perturbs a copy of the rendering (an
+- [x] Task 3: write the equality test, plus one test that perturbs a copy of the rendering (an
   in-memory dict) and checks that the comparison reports it.
-- [ ] Task 4: the oracle.
+- [x] Task 4: the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -79,11 +79,11 @@ pydantic version. The pydantic version is fixed by `uv.lock`.
 
 ## Proof contract
 
-- [ ] `tests/unit/protocols_v0.1.0.json` exists, generated at the `6c63702` tree, and covers the six
+- [x] `tests/unit/protocols_v0.1.0.json` exists, generated at the `6c63702` tree, and covers the six
   protocols.
-- [ ] `tests/unit/test_protocols_frozen.py` passes, and its perturbation test shows that a changed
+- [x] `tests/unit/test_protocols_frozen.py` passes, and its perturbation test shows that a changed
   signature fails.
-- [ ] The oracle exits 0 with ≥ 443 passed.
+- [x] The oracle exits 0 with ≥ 443 passed.
 
 ## Source material
 
