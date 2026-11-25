@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -49,9 +49,27 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.1
+    last_slice: OPR.0.1.0.2
   review:
     reviewed_at: '2026-11-25T06:56:07+00:00'
     reviewed_by: audit:OPR.0.1.0.1
     summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
       edges.member_of
+- id: hakf_core_models
+  dimension: Module
+  status: dirty
+  files:
+  - src/hakf/core/**
+  - tests/unit/test_ids_paths.py
+  - tests/unit/test_models.py
+  - tests/unit/test_nodefile.py
+  - tests/fixtures/nodes/**
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on: []
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.2

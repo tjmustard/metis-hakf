@@ -10,7 +10,7 @@ intent: "Define HAKF's Pydantic models, closed id grammar with an injective slug
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_core_models
 parent: null
 hacf_touches: ["src/hakf/core/**", tests/unit/test_ids_paths.py, tests/unit/test_models.py, tests/unit/test_nodefile.py, "tests/fixtures/nodes/**", spec/compiled/architecture.yml]
@@ -103,23 +103,23 @@ authority, not code.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `src/hakf/core/__init__.py`, `ids.py` (regexes, `slug`, `unslug`, `domain_of`,
+- [x] Task 1: `src/hakf/core/__init__.py`, `ids.py` (regexes, `slug`, `unslug`, `domain_of`,
   `version_ref`, `parse_version_ref`, `node_file_name`), plus tests in
   `tests/unit/test_ids_paths.py`. The tests cover `..`, `/`, `__`, uppercase, an empty segment, a
   trailing `:`, a 1-segment `node:x` (refused: no domain), and 1000 random valid ids for
   injectivity, seeded.
-- [ ] Task 2: `paths.py` (`resolve_inside`, `PathEscape`), with tests for `..`, an absolute path and
+- [x] Task 2: `paths.py` (`resolve_inside`, `PathEscape`), with tests for `..`, an absolute path and
   a symlink escape (`tmp_path`).
-- [ ] Task 3: `clock.py`.
-- [ ] Task 4: `models.py`, every model from Mini-requirement 4, with field validators for the
+- [x] Task 3: `clock.py`.
+- [x] Task 4: `models.py`, every model from Mini-requirement 4, with field validators for the
   ordering rules (`supersedes_version < version`, `valid_to ≥ valid_from`, distinct endpoints, the
   16 KiB flag line).
-- [ ] Task 5: `nodefile.py`, plus a fixture node written from seed §4.1 as **synthetic text you
+- [x] Task 5: `nodefile.py`, plus a fixture node written from seed §4.1 as **synthetic text you
   write**: domain `chem`, public scope, with both projections. Test the round-trip and the
   deterministic dump (two dumps are byte-equal).
-- [ ] Task 6: `tests/unit/test_models.py`. Write one failing-validation test per rule in Mini-
+- [x] Task 6: `tests/unit/test_models.py`. Write one failing-validation test per rule in Mini-
   requirement 4.
-- [ ] Task 7: run the oracle, then `ensure-node`.
+- [x] Task 7: run the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
@@ -132,16 +132,16 @@ authority, not code.
 
 ## Proof contract
 
-- [ ] `NODE_ID_RE` accepts `node:chem:reaction-screening-sop`. It refuses `node:x`,
+- [x] `NODE_ID_RE` accepts `node:chem:reaction-screening-sop`. It refuses `node:x`,
   `node:../../canon`, `node:a/b`, `node:A:b`, `node:a__b:c` and `node:a::b`. `slug` and `unslug`
   round-trip, and 1000 seeded random ids give no slug collision.
-- [ ] `resolve_inside` raises `PathEscape` for `..`, for an absolute part, and for a symlink that
+- [x] `resolve_inside` raises `PathEscape` for `..`, for an absolute part, and for a symlink that
   leaves the base.
-- [ ] `node_file_name("node:chem:sop", 2) == "node__chem__sop@v2.md"`. Version 0 and `"1"` raise.
-- [ ] Each model's validation rule has a failing test. A 16385-byte flag line raises.
-- [ ] `load_node(dump_node(n)) == n`, and two dumps are byte-identical.
-- [ ] A grep test finds no wall-clock call outside `clock.py`.
-- [ ] The oracle exits 0.
+- [x] `node_file_name("node:chem:sop", 2) == "node__chem__sop@v2.md"`. Version 0 and `"1"` raise.
+- [x] Each model's validation rule has a failing test. A 16385-byte flag line raises.
+- [x] `load_node(dump_node(n)) == n`, and two dumps are byte-identical.
+- [x] A grep test finds no wall-clock call outside `clock.py`.
+- [x] The oracle exits 0.
 
 ## Source material
 
