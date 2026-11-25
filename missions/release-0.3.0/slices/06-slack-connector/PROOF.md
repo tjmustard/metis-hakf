@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: Oracle exit 0 (1030 passed/53 skipped; extras 46 passed); P1/P2/P8 deletes tombstoned on first drain, 0 pending; no token in envelope_id storage
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

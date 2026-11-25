@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -64,12 +64,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
-    summary: patched description
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
+    summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -95,16 +95,15 @@ nodes:
     Context/KineticProjection, Node (seed 4.1 frontmatter plus version, supersedes_version
     < version, supersedes_dimension iff supersedes_version, valid_to >= valid_from,
     H2 sections), Endpoint, Hyperedge (>= 2 distinct endpoints), SourceEnvelope (optional
-    domain, default None), GapFlag (kind gap|patch|contradiction_rejected|ratification_missing|secret_quarantined;
-    canonical JSON line <= 16384 UTF-8 bytes), FlagResolution, JudgeInvariants/Verdict/Error,
-    Citation, PacketItem, ContextPacket, PacketError and BundleManifest (nodes are
-    version refs). Canon enums stay plain str. nodefile.py parses '---' YAML frontmatter
-    with yaml.safe_load plus H2 sections and dumps deterministically (sorted keys,
-    Context then Kinetic Projection then alphabetical, LF, one trailing newline).
-    Tests cover the grammar, 1000 ids for slug injectivity, path escapes, the clock
-    grep, one failing test per model rule, and the round trip of a synthetic chem
-    fixture node. tests/unit/test_protocols_frozen.py renders the protocols frozen
-    at v0.1.0 (NLIScorer.score, Judge.evaluate, Embedder.embed, NodeSynthesizer public
+    domain, default None), GapFlag (kind gap|patch|contradiction_rejected|ratification_missing|secret_quarantined|source_tombstoned|suspicious_mass_deletion;
+    JSON line <= 16384 bytes), FlagResolution, JudgeInvariants/Verdict/Error, Citation,
+    PacketItem, ContextPacket, PacketError and BundleManifest (nodes are version refs).
+    Canon enums stay plain str. nodefile.py parses '---' YAML frontmatter with yaml.safe_load
+    plus H2 sections and dumps deterministically (sorted keys, Context then Kinetic
+    Projection then alphabetical, LF, one trailing newline). Tests cover the grammar,
+    slug injectivity, path escapes, the clock grep, each model rule and a fixture
+    round trip. tests/unit/test_protocols_frozen.py renders the protocols frozen at
+    v0.1.0 (NLIScorer.score, Judge.evaluate, Embedder.embed, NodeSynthesizer public
     methods, the HypergraphStore abstract-method set and signatures, the JudgeVerdict/JudgeError
     JSON schemas) and asserts equality with the committed protocols_v0.1.0.json, naming
     any protocol that drifts.
@@ -122,12 +121,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
+    summary: patched description
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -183,12 +182,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -239,12 +238,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -304,12 +303,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -338,29 +337,29 @@ nodes:
   - tests/unit/test_slack.py
   - tests/unit/test_slack_socket.py
   description: >-
-    Source connectors, Stage A, the flag queue and the live HTTP seam (R1,R11,R14,R15,R17,R307-R309,R315,R317-R320,R338).
-    base.py: SourceConnector ABC (connector_id, scan()->SourceEnvelope, unratified,
-    cursor_updates); StateStore SQLite queue/state/connector_state.sqlite (WAL): cursors,
-    processed_chunks, work_items, quarantined_chunks (keyed hashes, no content), state_meta
-    (keyed_hash=1 migration drops pre-R338 rows once); commit_chunks writes chunks,
-    items, quarantine rows and all cursors in one BEGIN IMMEDIATE transaction. keyed.py:
-    instance_key (queue/state/instance_hmac.key, 32 bytes, 0600), keyed_sha256 HMAC-SHA256,
-    MissingInstanceKey. scanner.py: bounded scan(text)->Hit, never the text. chunking.py:
-    Markdown/VTT/text chunk_source unchanged; chunk_envelope dispatches github->chunk_github
-    (commit/issue/comment/review section paths), else chunk_source. config.py: connectors.yaml;
-    github: {token_env, repos[{owner,repo,path?,acl_scopes required,domain?,include,rescan_days}]},
-    extra=forbid. local_fs.py: deny list, no symlinks. secrets.py: Secret, read_token.
-    http.py: HttpTransport, UrllibTransport (sole reveal() site), FixtureTransport,
-    with_backoff. github.py: GithubGitConnector runs git log via subprocess (shell=False,
-    env allowlist PATH/HOME/LANG + GIT_CONFIG_NOSYSTEM/GLOBAL, GIT_TERMINAL_PROMPT=0,
-    GIT_NO_LAZY_FETCH=1; pinned no-ext-diff/textconv, fsmonitor/hooks/gpg programs
-    off); refuses shallow and partial clones (GitUnavailable), rescans rescan_days
-    on a non-ancestor or missing cursor, diffs only include files; never a networked
-    verb. GithubApiConnector ([github] extra) pages issues, issue comments and review
-    comments via gidgethub.sansio over with_backoff with ETag 304 and an updated_at
-    cursor minus 5 min. curate/stage_a.py: StageA.ingest chunks via chunk_envelope,
-    quarantines on any hit with keyed hashes and flag:secret-quarantined:<keyed16>,
-    refuses MissingInstanceKey. queue/flags.py append_flag; queue/resolutions.py append_resolution.
+    Source connectors, Stage A, the flag queue and the HTTP seam (R1,R11,R14,R15,R17,R307-R309,R313-R315,R317-R320,R338).
+    base.py: SourceConnector ABC; StateStore SQLite queue/state/connector_state.sqlite
+    (WAL): cursors, processed_chunks, work_items, quarantined_chunks (keyed hashes),
+    state_meta, and since 0.3.0.6 slack_inbox (content-free intents, synchronous=FULL
+    insert), slack_messages (sha per ts), slack_threads, source_tombstones; commit_chunks
+    writes chunks, items, quarantine, slack rows, tombstones, inbox processed_at and
+    cursors in one BEGIN IMMEDIATE transaction. keyed.py: instance HMAC key, keyed_sha256.
+    scanner.py: bounded scan()->Hit. chunking.py: chunk_source; chunk_envelope dispatches
+    github:->chunk_github, slack:->chunk_slack (one chunk per message, section 'msg
+    <ts>'). config.py: connectors.yaml github and slack {team_id, token_env, app_token_env,
+    lag_window_hours=72, max_inferred_deletions=5, channels[{id, acl_scopes, domain?}]}.
+    local_fs.py, secrets.py (Secret). http.py: UrllibTransport (one reveal() site),
+    FixtureTransport, with_backoff, quiet_http_loggers. github.py: GithubGitConnector
+    (git log, no network verbs, refuses shallow/partial clones) and GithubApiConnector
+    ([github], gidgethub.sansio, ETag, updated_at cursor). slack_socket.py: pure SlackEventHandler
+    -> Intent (new/edit/delete; UUID envelope_id, TS_RE, configured channels); make_listener
+    stores then acks; [slack] SocketModeClient adapter (second reveal() site); SlackWatcher
+    backfills on connect/reconnect and runs the worker. slack.py: SlackWorker.drain
+    (conversations.replies per thread; deletes tombstoned without waiting on the read;
+    permanent errors close unread, transient after max_read_attempts, auth errors
+    stay pending) and backfill (history over cursor minus lag window + replies); deletions
+    only explicit or from complete reads, mass-deletion cap, source_tombstoned/suspicious_mass_deletion
+    flags. curate/stage_a.py: StageA.ingest, quarantine on hit. queue/flags.py, queue/resolutions.py.
   inputs:
   - data_type: source_files_md_txt_vtt
     external: filesystem
@@ -388,6 +387,8 @@ nodes:
     external: git
   - data_type: instance_hmac_key
     external: filesystem
+  - data_type: slack_socket_mode_events
+    external: slack_socket_mode
   outputs:
   - data_type: connector_state_sqlite_work_items
     external: filesystem
@@ -403,6 +404,8 @@ nodes:
     external: caller
   - data_type: instance_hmac_key
     external: filesystem
+  - data_type: source_tombstones_sqlite
+    external: filesystem
   edges:
     depends_on:
     - hakf_canon
@@ -413,12 +416,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: patched description, inputs, outputs
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -485,12 +488,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -564,12 +567,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -623,12 +626,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -700,12 +703,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -780,12 +783,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -840,12 +843,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -928,12 +931,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -972,12 +975,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1023,12 +1026,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1064,6 +1067,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.6
   review:
-    reviewed_at: '2026-11-25T17:55:46+00:00'
-    reviewed_by: audit:OPR.0.3.0.5
+    reviewed_at: '2026-11-25T18:18:24+00:00'
+    reviewed_by: audit:OPR.0.3.0.6
     summary: reviewed; nothing patched

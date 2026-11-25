@@ -2,7 +2,7 @@
 id: OPR.0.3.0.6
 slice: 06-slack-connector
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Ingest Slack threads through Socket Mode push (a pure handler writes co
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4, OPR.0.3.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/slack.py, src/hakf/connectors/slack_socket.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/connectors/base.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/core/models.py, tests/unit/test_slack.py, tests/unit/test_slack_socket.py, tests/unit/test_models.py, "tests/fixtures/connectors/slack/**", spec/compiled/architecture.yml]
