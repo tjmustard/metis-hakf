@@ -1,0 +1,29 @@
+template_id: "tpl:kinetic_sop:v1"
+name: "Kinetic Standard Operating Procedure"
+tier: 0
+required_dimensions: ["context", "kinetic"]
+required_frontmatter_fields:
+  - "id"
+  - "title"
+  - "tier"
+  - "node_family"
+  - "dimensions"
+  - "template_id"
+  - "acl_scopes"
+  - "decay_rate"
+  - "trust_state"
+  - "valid_from"
+  - "context_projection.summary"
+  - "kinetic_projection.owner_role"
+  - "kinetic_projection.decision_authority"
+  - "self_cross_relations"
+  - "provenance"
+required_markdown_sections:
+  - "Context Projection"
+  - "Kinetic Projection"
+min_provenance_refs: 1
+promotion_policy:
+  min_consecutive_passes: 20
+  require_unanimous_confident_accept: true
+  demote_on_human_edit: true
+  demote_on_contradiction: true

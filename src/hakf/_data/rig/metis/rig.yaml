@@ -1,0 +1,24 @@
+version: "0.2"
+name: metis
+summary: HAKF Metis knowledge factory - Worker, Judge Panel and Curator seats.
+pods:
+  - id: factory
+    label: Knowledge Factory
+    members:
+      - id: worker
+        agent_ref: "local:agents/worker"
+        profile: default
+        runtime: claude-code
+        cwd: .
+      - id: judge-panel
+        agent_ref: "local:agents/judge-panel"
+        profile: default
+        runtime: claude-code
+        cwd: .
+      - id: curator
+        agent_ref: "local:agents/curator"
+        profile: default
+        runtime: claude-code
+        cwd: .
+    edges: []
+edges: []

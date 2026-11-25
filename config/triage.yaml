@@ -1,0 +1,13 @@
+# Stage B triage defaults (slice 07). Mirrors hakf.defaults.TRIAGE_DEFAULTS.
+retrieval:
+  k: 5
+  min_retrieval: 0.0
+nli:
+  temperature: 1.0
+  entail_threshold: 0.6
+  contra_threshold: 0.5
+  veto_band_hi: 0.9
+  veto_threshold: 0.5
+  # Native column order of the cross-encoder adapter's model (unverified offline).
+  label_order: [contradiction, entailment, neutral]
+numeric_rel_tol: 0.01

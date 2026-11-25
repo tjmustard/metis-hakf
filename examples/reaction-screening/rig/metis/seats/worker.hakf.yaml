@@ -1,0 +1,18 @@
+seat_name: worker
+role: Task & Reasoning Execution Seat
+permissions:
+  tier_0_canon: read
+  tier_1_graph: read_published_snapshot
+  tier_2_flags: append_only
+cli_entrypoint: hakf serve
+mcp_tools:
+  - session_manifest
+  - assemble_context_packet
+  - browse_semantics
+  - resolve_semantics
+  - resolve_workflow
+  - flag_knowledge_gap
+  - propose_patch
+snapshot_isolation:
+  read_target: graph/.compiled/revision.json
+  staging_prefix: graph/.staging/

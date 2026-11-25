@@ -1,0 +1,24 @@
+{
+  "constitution_version": "1.0.0",
+  "date": "2026-11-25",
+  "authorised_by": "TJ (Thomas J. L. Mustard Ph.D.)",
+  "changes": [
+    {
+      "file": "templates/kinetic_sop.yaml",
+      "decision": "Q4 B",
+      "row": "qitem-20261125060700-dea7d8e2835f7167"
+    },
+    {
+      "file": "templates/kinetic_sop.yaml",
+      "decision": "Q8 A",
+      "row": "qitem-20261125062651-7897551fa5c439fd"
+    }
+  ],
+  "written_by": "agent build seat under TJ's recorded authorisation",
+  "files": {
+    "constitution.yaml": "fb5af9a8b536e072ff8dff59d3ebd095ffaf84d2f368c3bce59c6a7ea8299329",
+    "templates/decision_record.yaml": "50ca3ebef1da3033e66fb164c2bcf82e11ca861d55773777e06f41c896e18c82",
+    "templates/domain_concept.yaml": "f01b5d92159ec654a49fec2ec0947c71e0f72ad8e81a02a1d162f389a9705212",
+    "templates/kinetic_sop.yaml": "5416c22fe8f972238295510ee496cf188038d59f86ca44790f60a0dd05fe324c"
+  }
+}

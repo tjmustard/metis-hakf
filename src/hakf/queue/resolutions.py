@@ -1,0 +1,82 @@
+"""Append-only flag resolutions at ``queue/flags/resolutions.jsonl`` and flag attribution (R1).
+
+A flag is attributed to a template through its ``node_refs``. It blocks HOTL promotion of that
+template until a resolution line names its ``flag_id``. Resolution lines are never rewritten.
+"""
+
+import fcntl
+import json
+import os
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from hakf.core.models import FlagResolution
+from hakf.queue.flags import flags_path
+
+RESOLUTIONS_RELPATH = Path("queue") / "flags" / "resolutions.jsonl"
+BLOCKING_KINDS = frozenset({"gap", "patch", "contradiction_rejected"})
+
+
+def resolutions_path(root: Path | str) -> Path:
+    """Return the resolution log path under an instance root."""
+    return Path(root) / RESOLUTIONS_RELPATH
+
+
+def append_resolution(root: Path | str, resolution: FlagResolution) -> None:
+    """Append one resolution as a single line, written with one ``write()`` under ``flock``."""
+    path = resolutions_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(
+        resolution.model_dump(mode="json"),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        os.write(fd, (line + "\n").encode("utf-8"))  # one write per line
+        os.fsync(fd)
+    finally:
+        os.close(fd)  # closing releases the lock
+
+
+def _read_lines(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+
+
+def read_resolved_ids(root: Path | str) -> set[str]:
+    """Return the ``flag_id`` of every resolution line; a missing log is empty."""
+    return {r["flag_id"] for r in _read_lines(resolutions_path(root))}
+
+
+def unresolved_flags(root: Path | str, template_id: str, snapshot_nodes: Mapping[str, Any]) -> int:
+    """Count unresolved gap, patch and contradiction_rejected flags attributed to a template.
+
+    Args:
+        root: The instance root.
+        template_id: The template to count for.
+        snapshot_nodes: Node id to a node (anything with ``template_id``) or to a template id.
+            A ref that is not in the mapping attributes to nothing.
+
+    A flag with empty ``node_refs`` is attributed to no template. A flag counts once even when
+    several of its refs belong to the template.
+    """
+    resolved = read_resolved_ids(root)
+
+    def template_of(ref: str) -> str | None:
+        node = snapshot_nodes.get(ref)
+        return node if isinstance(node, str) or node is None else getattr(node, "template_id", None)
+
+    count = 0
+    for flag in _read_lines(flags_path(root)):
+        if flag.get("kind") not in BLOCKING_KINDS or flag["flag_id"] in resolved:
+            continue
+        if any(template_of(ref) == template_id for ref in flag.get("node_refs") or []):
+            count += 1
+    return count

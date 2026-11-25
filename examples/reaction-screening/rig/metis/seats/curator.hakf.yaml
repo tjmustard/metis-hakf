@@ -1,0 +1,15 @@
+seat_name: curator
+role: Asynchronous Knowledge Factory Curator
+permissions:
+  tier_0_canon: read
+  tier_1_graph: write_staging_only
+  tier_2_flags: read_and_ack
+cli_entrypoint: hakf curate
+pipeline:
+  stage_a: sha256_deduplication
+  stage_b: modernce_8k_nli_triage
+  stage_c: dspy_judge_panel_and_parent_eval
+  gate_4: hitl_hotl_trust_ledger
+snapshot_isolation:
+  read_target: graph/.compiled/revision.json
+  staging_prefix: graph/.staging/

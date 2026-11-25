@@ -1,0 +1,2 @@
+journal_mode: WAL
+retain_snapshots: 3

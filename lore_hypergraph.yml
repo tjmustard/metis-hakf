@@ -1,6 +1,513 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 0
-  STORY: 0
+  ADR: 8
+  STORY: 5
   CANON: 0
-nodes: []
+nodes:
+- id: ADR-0001
+  type: decision
+  title: HyperNetX out of core; own incidence index; opt-in [hnx] extra with igraph
+    as the only GPL exception
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0001-hypernetx-out-of-core-own-incidence-index-opt-in-hnx-extra-w.md
+  content_sha256: 998a95749ba090d31881bf66da41822f427cbbcdea90886a2a2549598a75a0c1
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_compiler
+    - hakf_scaffold
+    files:
+    - src/hakf/core/compiler.py
+    - src/hakf/store/incidence.py
+    - src/hakf/store/hnx.py
+    - pyproject.toml
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:32:50+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:32:50+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0002
+  type: decision
+  title: 'Licence policy: permissive allowlist, MPL-2.0 only as an unmodified separate
+    dependency, CPU-only torch'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0002-licence-policy-permissive-allowlist-mpl-2-0-only-as-an-unmod.md
+  content_sha256: 49866f8cd2dbe6f7004da14f5f11ddb8572482e957df6cfa24bf777ad163d440
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_scaffold
+    files:
+    - pyproject.toml
+    - uv.lock
+    - tests/unit/test_licences.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:07+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0003
+  type: decision
+  title: kinetic_sop requires both projections, context_projection.summary and self_cross_relations
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0003-kinetic-sop-requires-both-projections-context-projection-sum.md
+  content_sha256: bb02da00041b020c905f25495930bf2edcf0489d95531dcdee00dc0ed0864a8d
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_canon
+    files:
+    - src/hakf/core/templates.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:07+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0004
+  type: decision
+  title: Versioned node files; supersedes is compiled only
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0004-versioned-node-files-supersedes-is-compiled-only.md
+  content_sha256: 14bd8fb7272b7ce7b5ce4b450688c0bb8f968a12b5b933ccfff1f63155f163e4
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_core_models
+    - hakf_compiler
+    - hakf_curator
+    files:
+    - src/hakf/core/compiler.py
+    - src/hakf/curate/synth.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:07+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0005
+  type: decision
+  title: Node trust_state is a staging-time stamp; live trust comes from the snapshot
+    ledger
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0005-node-trust-state-is-a-staging-time-stamp-live-trust-comes-fr.md
+  content_sha256: 5afa1ceabf88df30f0dad4ec1bf1c49288f23193155dd781f23ba229a5084d2b
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_gates_trust
+    - hakf_context_compiler
+    files:
+    - src/hakf/gates/trust.py
+    - src/hakf/core/context.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:07+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0006
+  type: decision
+  title: Flags resolve through an append-only log; HOTL means curator auto-promotion
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0006-flags-resolve-through-an-append-only-log-hotl-means-curator.md
+  content_sha256: 2b6a5b4575448cc4f17ca3dc7b641be970f62c0078d1c79728b4a3fccd6bf0b3
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_gates_trust
+    - hakf_curator
+    files:
+    - src/hakf/queue/resolutions.py
+    - src/hakf/curate/approve.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:07+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0007
+  type: decision
+  title: Human verbs need an injected confirmer; Canon drift detected by hash
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0007-human-verbs-need-an-injected-confirmer-canon-drift-detected.md
+  content_sha256: bd3e514bcb0809312cc48c32fbe1fddcfb6fa016c95648f94555382dce3b8969
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_canon
+    - hakf_surface
+    files:
+    - src/hakf/core/canon.py
+    - src/hakf/confirm.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:08+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:08+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: ADR-0008
+  type: decision
+  title: 'ACL: intersection visibility, edges need all endpoints, scopes bound at
+    launch'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0008-acl-intersection-visibility-edges-need-all-endpoints-scopes.md
+  content_sha256: f8acb88c4f93c88b6bbc726e94bbdea67b9befa713ec37da1852d543b4aacb36
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_store
+    - hakf_surface
+    files:
+    - src/hakf/store/git_markdown.py
+    - src/hakf/mcp_server.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T06:33:08+00:00'
+    source: missions/release-0.1.0/SPEC.md
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T06:33:08+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: missions/release-0.1.0/SPEC.md
+- id: STORY-0001
+  type: story
+  title: 'Replan R40: licence allowlist admits MIT-0, CNRI-Python and BSL-1.0 (slice
+    01)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0001-replan-r40-licence-allowlist-admits-mit-0-cnri-python-and-bs.md
+  content_sha256: a9093fd0eae58769a1fb37fe00c5db4335263c63c4ce3898c908768a41c9ebf9
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:55+00:00'
+    source: OPR.0.1.0.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.1
+- id: STORY-0002
+  type: story
+  title: 'Replan R41: Stage B NOVEL_EXTENSION carries matched_ref (slice 16)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0002-replan-r41-stage-b-novel-extension-carries-matched-ref-slice.md
+  content_sha256: 74f7850471028a5a77af8f155414249490ac2053541d3ad3db7b4681a69097e4
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:55+00:00'
+    source: OPR.0.1.0.16
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.16
+- id: STORY-0003
+  type: story
+  title: 'Replan R42: MCP adapter uses MCPServer, not FastMCP (slice 13)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0003-replan-r42-mcp-adapter-uses-mcpserver-not-fastmcp-slice-13.md
+  content_sha256: 9eec34c97ec23cfd7a7df5556aff2648472aaf6c5336a727b1ffe5e4cfd7a9b1
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.13
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.13
+- id: STORY-0004
+  type: story
+  title: 'Replan R43: an extension retires its parent, no valid_to overlap (slice
+    17)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0004-replan-r43-an-extension-retires-its-parent-no-valid-to-overl.md
+  content_sha256: 2709e2a30ed21c886ae3620c9758b407971e0c5d25fe088dfe3c20c1ad130ffd
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.17
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.17
+- id: STORY-0005
+  type: story
+  title: 'Replan R44: slice 17 corrects test_curator fixture dates (slice 17)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md
+  content_sha256: 2c5e60d33a1cfe13e11f5e5aeb9ebb08bd59dbd10a30d1d08fbc10964fe66f20
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.17
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.17
