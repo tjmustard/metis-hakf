@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -64,12 +64,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -95,7 +95,7 @@ nodes:
     Context/KineticProjection, Node (seed 4.1 frontmatter plus version, supersedes_version
     < version, supersedes_dimension iff supersedes_version, valid_to >= valid_from,
     H2 sections), Endpoint, Hyperedge (>= 2 distinct endpoints), SourceEnvelope (optional
-    domain, default None), GapFlag (kind gap|patch|contradiction_rejected|ratification_missing|secret_quarantined|source_tombstoned|suspicious_mass_deletion;
+    domain, default None), GapFlag (kind gap|patch|contradiction_rejected|ratification_missing|secret_quarantined|source_tombstoned|suspicious_mass_deletion|purge_affected_template;
     JSON line <= 16384 bytes), FlagResolution, JudgeInvariants/Verdict/Error, Citation,
     PacketItem, ContextPacket, PacketError and BundleManifest (nodes are version refs).
     Canon enums stay plain str. nodefile.py parses '---' YAML frontmatter with yaml.safe_load
@@ -121,12 +121,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -182,12 +182,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -238,12 +238,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -254,28 +254,29 @@ nodes:
   - tests/unit/test_purge.py
   - tests/unit/test_purge_crash.py
   description: >-
-    GitMarkdownStore, the v0.1.0 HypergraphStore (R5, R8, R9, R12, RT-M04, D-6). store/base.py:
-    HypergraphStore ABC (current, read, stage_bundle, promote, list_bundles), SnapshotRef(revision,
-    etag, path), SnapshotView (filtered nodes, compiled edges, trust ledger), FAULT_POINTS,
-    store errors (RevisionConflict, IllegalPatch, VersionExists, BundleNotFound, UnsupportedPlatform,
-    InvalidStoreConfig), a batched Embedder Protocol and the VectorIndex(Embedder)
-    interface for slice 07. store/git_markdown.py: init(root) publishes empty revision
-    0; readers resolve graph/.compiled/revision.json once per call and read only .snapshots/<rev>;
-    read serves a node version iff valid_from <= as_of < valid_to and its scopes meet
-    the effective scopes or include public, and an edge iff it is visible and every
-    endpoint is served. stage_bundle writes .staging/b-<ts>-<6hex>/{bundle.json with
-    patches, nodes/, edges/}. promote, under flock(LOCK_EX) on graph/.lock: clears
-    crash debris, checks base_revision (RevisionConflict), copies the snapshot to
-    .tmp-<rev>, overlays new files (VersionExists), applies {ref, valid_to}-only patches
-    by rewriting the valid_to line (IllegalPatch), compiles hypergraph.json, applies
-    ledger_update to a ledger copy, writes manifest.json with canon_sha256 and file
-    hashes, fsyncs, renames, swaps the pointer (tmp + fsync + os.replace + fsync),
-    then applies retention (retain_snapshots, default 3, min 2; current and previous
-    kept). fault(point) fires at after_copy, after_compile, before_rename, before_swap,
-    after_swap. ETag = sha256('<rev>:<canon_sha256>')[:16]. POSIX only; no git shell-out.
-    tests/contract/store_contract.py is the reusable contract suite over store_factory
-    (subprocess crash and two-process concurrency tests); tests/unit/test_git_store.py
-    runs it for GitMarkdownStore.
+    GitMarkdownStore, the HypergraphStore (R5, R8, R9, R12, RT-M04, D-6), and purge
+    (0.3.0.9). store/base.py: HypergraphStore ABC (current, read, stage_bundle, promote,
+    list_bundles), SnapshotRef(revision, etag, path), SnapshotView, FAULT_POINTS,
+    store errors, Embedder Protocol and VectorIndex. store/git_markdown.py: init publishes
+    empty revision 0; readers resolve graph/.compiled/revision.json once and read
+    .snapshots/<rev>, re-reading the manifest after a read and retrying from the pointer
+    (3 attempts) when it changed; read serves a node version iff valid_from <= as_of
+    < valid_to and scopes meet, an edge iff visible with every endpoint served. stage_bundle
+    (journal check) writes .staging/b-<ts>-<6hex>/. promote, under flock on graph/.lock
+    then the journal check: clears crash debris (.purge-tmp-*/.purge-trash-* only
+    with no journal), checks base_revision, copies, overlays, applies {ref, valid_to}
+    patches, compiles, applies ledger_update, writes manifest.json, fsyncs, renames,
+    swaps the pointer, applies retention (default 3). ETag = sha256('<rev>:<canon_sha256>'[+':purged:'+sorted
+    purge_ids])[:16]. plan/apply delegate to store/purge.py (Purgeable; not on the
+    ABC): compute_plan for source|node is content-free (keyed target_sha256, redacted
+    ids, counts incl. chunk_unrelated/work_items_unrelated, git ls-files paths under
+    the root) with plan_sha256; apply_purge gates (human:*, no agent env, /dev/tty
+    confirm of 12 hex, reason, watch lock), takes watch, curate, store and three log
+    flocks, recomputes the plan under BEGIN IMMEDIATE and publishes queue/purge-pending/<id>.json,
+    then runs journalled steps: new revision, filtered older snapshots, bundles, logs,
+    SQLite rows (node purge: matched chunks only, R341) and denylist, VACUUM scrub,
+    purge_affected_template flags, tombstone in queue/purges.jsonl. Tests: store contract
+    suite, test_git_store, test_purge, test_purge_crash.
   inputs:
   - data_type: bundle_manifest_nodes_edges_patches
     external: caller
@@ -289,6 +290,10 @@ nodes:
     external: filesystem
   - data_type: trust_ledger_update_callable
     external: caller
+  - data_type: purge_target_plan_sha_and_confirmer
+    external: caller
+  - data_type: connector_state_rows_and_log_paths
+    source_id: hakf_connectors
   outputs:
   - data_type: snapshot_tree_and_revision_pointer
     external: filesystem
@@ -296,22 +301,25 @@ nodes:
     external: caller
   - data_type: snapshot_ref_etag
     external: caller
+  - data_type: purge_plan_journal_and_tombstone
+    external: filesystem
   edges:
     depends_on:
     - hakf_canon
     - hakf_compiler
+    - hakf_connectors
     - hakf_core_models
     implements: []
     member_of: []
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description, inputs, outputs, edges.depends_on
 - id: hakf_connectors
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -353,17 +361,18 @@ nodes:
     (one chunk per message, 'msg <ts>'). config.py: DEFAULT_INCLUDE +srt; connectors.yaml
     github and slack {team_id, token_env, app_token_env, lag_window_hours=72, max_inferred_deletions=5,
     channels[{id, acl_scopes, domain?}]}. local_fs.py, secrets.py (Secret). http.py:
-    UrllibTransport (one reveal() site), FixtureTransport, with_backoff, quiet_http_loggers.
-    github.py: GithubGitConnector (git log, no network, refuses shallow/partial clones)
-    and GithubApiConnector ([github], gidgethub.sansio, ETag, updated_at cursor).
-    slack_socket.py: pure SlackEventHandler -> Intent (new/edit/delete; UUID envelope_id,
-    TS_RE, configured channels); make_listener stores then acks; [slack] SocketModeClient
-    adapter (second reveal() site); SlackWatcher backfills on (re)connect and runs
-    the worker. slack.py: SlackWorker.drain (conversations.replies per thread; deletes
-    never wait on a read; permanent errors close unread, transient after max_read_attempts,
-    auth stays pending) and backfill (history over cursor minus lag window + replies);
-    deletions only explicit or from complete reads, mass-deletion cap, source_tombstoned/suspicious_mass_deletion
-    flags. curate/stage_a.py: StageA.ingest, quarantine on hit. queue/flags.py, queue/resolutions.py.
+    UrllibTransport, FixtureTransport, with_backoff. github.py: GithubGitConnector
+    (git log, no network, refuses shallow/partial clones) and GithubApiConnector ([github],
+    gidgethub.sansio, ETag, updated_at cursor). slack_socket.py: pure SlackEventHandler
+    -> Intent (new/edit/delete); [slack] SocketModeClient adapter; SlackWatcher backfills
+    on (re)connect and runs the worker. slack.py: SlackWorker.drain and backfill (history
+    over cursor minus lag window + replies); deletions only explicit or from complete
+    reads, mass-deletion cap, source_tombstoned/suspicious_mass_deletion flags. Purge
+    hooks: purged_sources/chunks/bundles tables, busy_timeout 30 s, journal check
+    inside commit_chunks, is_bundle_purged, purged_chunk_filter. curate/stage_a.py:
+    StageA.ingest, quarantine on hit, purged chunks refused. queue/flags.py, resolutions.py
+    append via purge_pending.open_append_locked (flock, inode re-check, journal check);
+    purge_pending.py: assert_no_purge_pending.
   inputs:
   - data_type: source_files_md_txt_vtt
     external: filesystem
@@ -420,12 +429,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -492,12 +501,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -571,12 +580,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -630,12 +639,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.9
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -645,10 +654,8 @@ nodes:
   - src/hakf/curate/discard.py
   - tests/unit/test_discard.py
   description: >-
-    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer protocol and TemplateFillSynthesizer
-    (template fill, never paraphrases: matched X@vN -> N+1 with supersedes_version/dimension
-    on a CONTRADICTION, NOVEL_EXTENSION appends claim + provenance, no match -> node:<domain>:<slug>@v1;
-    must pass TemplateRegistry.validate else SynthesisIncomplete); derive_scopes/narrow_scopes
+    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer and TemplateFillSynthesizer
+    (template fill, never paraphrases; SynthesisIncomplete); derive_scopes/narrow_scopes
     implement R5(d). curator.py: route_contradiction (D-4/R14) and Curator.run ->
     BundleReport: triage, synthesis, judge ensemble, trust_state stamped (R13), one
     staged bundle on base = current; R43 retires each matched parent by a {ref, valid_to}
@@ -664,10 +671,12 @@ nodes:
     (a Day-0 seed included, no seed refusal) is re-based on conflict; a stale node-bearing
     bundle is refused and, under the lock, its events/escalations are carried to one
     node-free bundle deduped by carry_key (sha256 of the sorted events+escalations,
-    in verdicts) with a carried_to marker. auto_promote (all-HOTL, unanimous accept,
-    no tier-0, no escalation/demotion, no pending non-discarded bundle) notifies hotl_promoted,
-    else NeedsHuman; discarded bundles raise BundleNotFound. record_human_edit demotes
-    via TrustGate.
+    in verdicts). auto_promote (all-HOTL, unanimous accept, no tier-0, no escalation/demotion,
+    no pending non-discarded bundle) notifies hotl_promoted, else NeedsHuman; discarded
+    bundles raise BundleNotFound. record_human_edit demotes via TrustGate. Purge hooks
+    (0.3.0.9): Curator stages under curate_lock after the journal check and refuses
+    a purged chunk (PurgedContent); approve/discard check the journal under the lock
+    and refuse a purged bundle id.
   inputs:
   - data_type: work_items
     external: caller
@@ -707,12 +716,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -737,12 +746,9 @@ nodes:
     a skip) and the walk continues. It stages one bundle (actor "bootstrap", route
     human, never auto-promoted) and writes bundle.diff.md. A node-free bundle carries
     the escalations when every passage is rejected. Nothing is staged when there are
-    no nodes and no escalations. Tests (test_bootstrap.py, fixtures/bootstrap/**)
-    cover the census order and ties, template choice, the cap and its override, byte-identical
-    reruns, AlreadySeeded on a node-bearing snapshot, a staged unpromoted bundle,
-    a visible and approvable judge rejection, an all-rejected seed refused by discard,
-    approved (one demotion per event) and re-seeded on base 1, and no lockout after
-    a node-free human edit.
+    no nodes and no escalations. It checks the purge journal first and again under
+    curate_lock around stage_bundle (0.3.0.9). Tests: test_bootstrap.py, fixtures/bootstrap/**
+    (census, templates, cap, reruns, AlreadySeeded, rejection, discard, re-seed).
   inputs:
   - data_type: instance_root_and_cap
     external: caller
@@ -787,12 +793,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -847,12 +853,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -871,23 +877,24 @@ nodes:
     return schema_version 0.1, revision and etag; seven tools incl. flag_knowledge_gap/propose_patch
     via append_flag; never imports mcp. mcp_stdio.py: build_server, lazy mcp import
     (MissingExtra), stdio only. confirm.py: TTYConfirmer, typed yes only; human_actor().
-    bench.py: run_packet_bench p50/p95, run_triage_bench, write_baseline (merge_key).
-    cli.py: typer app with --root/HAKF_ROOT: version, init, bootstrap, validate, compile,
-    flag / flag dismiss, triage and curate (both call _ingest, so they run every configured
-    connector; Stage B from _triage_config), judge, approve, discard, status, serve,
-    bench packet/triage, ratify, calibrate nli; human verbs go through TTYConfirmer.
-    Ingest surface: _build_connectors(root, only, transport, clock) returns _Entry(id,
-    skip, build) for local_fs, github_git, github_api and the Slack backfill (SlackWorker
-    backfill+drain) in that order; a missing extra or unset token variable is one
-    named skip line on stderr; only selects by id (unknown or skipped: exit 2). hakf
-    ingest [--connector] prints <id>: new/quarantined/tombstoned (deltas of state
-    rows); ConnectorError exit 1, id-only. hakf watch slack: no extra, slack section
-    or token variable exit 2; non-blocking flock on WATCH_LOCK_RELPATH queue/state/.watch.lock
-    (held: exit 1; purge uses the same path); SIGINT/SIGTERM stop SlackWatcher, restore
-    handlers, exit 0, release the lock. hakf quarantine list [--json]: counts by connector_id
-    and pattern_id (read-only db). hakf scan-secrets: snapshot nodes, staging, the
-    three jsonl logs, work_items.payload; prints location: pattern_id=count only;
-    exit 3 on a match. None is on the MCP surface.
+    bench.py: packet/triage benches, write_baseline. cli.py: typer app with --root/HAKF_ROOT:
+    version, init, bootstrap, validate, compile, flag / flag dismiss, triage and curate
+    (both call _ingest, so they run every configured connector; Stage B from _triage_config),
+    judge, approve, discard, status, serve, bench packet/triage, ratify, calibrate
+    nli; human verbs go through TTYConfirmer. Ingest surface: _build_connectors(root,
+    only, transport, clock) returns _Entry(id, skip, build) for local_fs, github_git,
+    github_api and the Slack backfill (SlackWorker backfill+drain) in that order;
+    a missing extra or unset token variable is one named skip line on stderr; only
+    selects by id (unknown or skipped: exit 2). hakf ingest [--connector] prints <id>:
+    new/quarantined/tombstoned (deltas of state rows); ConnectorError exit 1, id-only.
+    hakf watch slack: no extra, slack section or token variable exit 2; non-blocking
+    flock on WATCH_LOCK_RELPATH queue/state/.watch.lock (held: exit 1; purge uses
+    the same path); SIGINT/SIGTERM stop SlackWatcher, restore handlers, exit 0, release
+    the lock. hakf quarantine list [--json]: counts by connector_id and pattern_id
+    (read-only db). hakf scan-secrets: snapshot nodes, staging, the three jsonl logs,
+    work_items.payload; prints location: pattern_id=count only; exit 3 on a match.
+    hakf purge source|node [--apply --plan-sha --reason]: dry-run plan or /dev/tty-confirmed
+    apply; MCP flag tools return purge_in_progress. None is on the MCP surface.
   inputs:
   - data_type: snapshot_view
     source_id: hakf_store
@@ -940,12 +947,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
+    summary: patched description
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -984,12 +991,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1035,12 +1042,12 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1076,6 +1083,6 @@ nodes:
   provenance:
     last_slice: 09-purge
   review:
-    reviewed_at: '2026-11-25T18:40:16+00:00'
-    reviewed_by: audit:OPR.0.3.0.8
+    reviewed_at: '2026-11-25T19:30:15+00:00'
+    reviewed_by: audit:OPR.0.3.0.9
     summary: reviewed; nothing patched

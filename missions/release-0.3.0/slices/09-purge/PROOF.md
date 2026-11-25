@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/09-qa.md - qa PASS: oracle exit 0 (1172 passed/47 extras); probes P1-P7: window races refuse or block, crash-after-journal resumes byte-equal, node purge keeps unrelated chunks
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

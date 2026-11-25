@@ -2,7 +2,7 @@
 id: OPR.0.3.0.9
 slice: 09-purge
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add the human-only hakf purge node|source: a content-free plan with a s
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/store/git_markdown.py, "src/hakf/queue/**", src/hakf/curate/stage_a.py, src/hakf/connectors/base.py, src/hakf/curate/curator.py, src/hakf/curate/approve.py, src/hakf/curate/discard.py, src/hakf/curate/bootstrap.py, src/hakf/cli.py, src/hakf/mcp_server.py, src/hakf/core/models.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_git_store.py, tests/unit/test_models.py, spec/compiled/architecture.yml]
