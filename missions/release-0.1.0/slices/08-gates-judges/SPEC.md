@@ -10,7 +10,7 @@ intent: "Implement the provenance gate, deterministic invariants, the fail-close
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_gates_judge
 parent: null
 hacf_touches: [src/hakf/gates/__init__.py, src/hakf/gates/provenance.py, src/hakf/gates/judge.py, src/hakf/gates/judge_config.py, src/hakf/gates/judge_dspy.py, src/hakf/defaults.py, tests/unit/test_judges.py, tests/unit/test_provenance.py, spec/compiled/architecture.yml]
@@ -101,21 +101,21 @@ dspy is absent. A live check is v0.2.0.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `gates/__init__.py`, `provenance.py`, and tests (good node; bad `snippet_hash`;
+- [x] Task 1: `gates/__init__.py`, `provenance.py`, and tests (good node; bad `snippet_hash`;
   snippet absent from the source; `valid_to < valid_from`; too few refs).
-- [ ] Task 2: `judge.py`: protocol, `JudgeContext`, `MockJudge`, `JudgeEnsemble`,
+- [x] Task 2: `judge.py`: protocol, `JudgeContext`, `MockJudge`, `JudgeEnsemble`,
   `EnsembleResult`.
-- [ ] Task 3: `defaults.py` and `judge_config.py`, plus tests for the env override and for config
+- [x] Task 3: `defaults.py` and `judge_config.py`, plus tests for the env override and for config
   validation (duplicate id, unknown persona, bad backend).
-- [ ] Task 4: `judge_dspy.py`, plus the `MissingExtra` test.
-- [ ] Task 5: `tests/unit/test_judges.py`. Cover these cases:
+- [x] Task 4: `judge_dspy.py`, plus the `MissingExtra` test.
+- [x] Task 5: `tests/unit/test_judges.py`. Cover these cases:
   - each aggregation row (REJECT wins; one JudgeError → ESCALATE; all accept → ACCEPT);
   - a judge claiming `template_complete: true` on an incomplete node still yields `REJECT`;
   - Parent-vs-Candidate regression (`provenance_grounded` true on the parent, false on the
     candidate → not ACCEPT);
   - the recorded `model` follows config and env;
   - a grep test: no `claude-` literal in `src/hakf` outside `defaults.py`.
-- [ ] Task 6: the oracle, then `ensure-node`.
+- [x] Task 6: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
