@@ -119,3 +119,86 @@ def test_documented_cli_verbs_exist() -> None:
     packet = runner.invoke(app, ["bench", "packet", "--help"]).output
     for flag in ("--under-ingest", "--baseline-for", "--load", "--out"):
         assert flag in packet
+
+
+# -- round 2 (OPR.0.3.0.12): claims pinned to the code they describe --
+
+PURGE = REPO / "src" / "hakf" / "store" / "purge.py"
+
+
+def _text() -> str:
+    return README.read_text(encoding="utf-8")
+
+
+def test_slack_is_skipped_only_on_the_bot_token_and_the_docs_say_so() -> None:
+    text = _text()
+    assert "Slack polling is skipped only when the bot `token_env` variable is unset" in text
+    assert "needs no extra" in text
+    assert "A connector whose extra or token" not in text
+    assert "A connector whose extra or token" not in CHANGELOG.read_text(encoding="utf-8")
+
+
+def test_purge_plan_claim_matches_the_key_creation_wording() -> None:
+    text = _text()
+    assert "writes nothing, except creating the instance key if it is absent" in text
+    assert "created on the first keyed use" in text
+    assert "created on first hit" not in text
+    assert "writes nothing\n" not in text.split("## 🧹 Purge", 1)[1].split("```", 2)[1]
+
+
+def test_only_apply_is_documented_as_refused_in_an_agent_harness() -> None:
+    text = _text()
+    assert "`--apply` is refused in an agent harness" in text
+    assert "**Refused in an agent harness.**" not in text
+
+
+def test_every_printed_limit_is_in_the_readme_and_the_full_text_is_not_called_printed() -> None:
+    text = _text()
+    assert "a short form of these four; in full" in text
+    assert "(printed after every apply)" not in text
+    assert "tests/candidate_outputs/" in text.split("**Stated limits**", 1)[1]
+    assert "LIMITS = (" in PURGE.read_text(encoding="utf-8")
+
+
+def test_queue_state_gitignore_claim_is_scoped_to_this_repo() -> None:
+    text = _text()
+    assert "git-ignored only under this repository's `.gitignore`" in text
+    assert "`hakf init` writes no" in text
+    changelog = CHANGELOG.read_text(encoding="utf-8")
+    assert "git-ignored only under this repository's `.gitignore`" in changelog
+    assert "queue/state/" in (REPO / ".gitignore").read_text(encoding="utf-8")
+
+
+def test_the_token_is_not_claimed_to_be_read_once() -> None:
+    assert "reads the value once" not in _text()
+
+
+def test_l1_description_matches_the_assertions_of_the_live_test() -> None:
+    text = _text()
+    live = (REPO / "tests" / "live" / "test_slack_live.py").read_text(encoding="utf-8")
+    for needle in ('inbox_total"] > 0', "work_items", "source_tombstoned"):
+        assert needle in live
+    assert "drains them" not in text
+    assert "`source_tombstoned` flag exist" in text
+
+
+def test_pat_permissions_are_marked_unverified() -> None:
+    text = _text()
+    assert "not verified in GitHub's UI" in text
+    assert "Contents if you also clone" not in text
+
+
+def test_l3_command_uses_shell_variables_and_baseline_for_and_names_the_scan_gap() -> None:
+    section = _section_after(README, "### L3: ingest-load benchmark").split("### L4", 1)[0]
+    assert "RUN_ID=..." in section and '"tests/candidate_outputs/v0.3.0/$RUN_ID/' in section
+    assert "--baseline-for v0.3.0" in section
+    assert "Not covered by the automatic scan" in section
+    assert "bench_packet_ingest.json" in section
+
+
+def test_no_runbook_command_uses_an_angle_bracket_placeholder() -> None:
+    """A pasted `<x>` is a shell redirection; code blocks use variables instead."""
+    for block in re.findall(r"```bash\n(.*?)```", _text().split("## 🧹 Purge", 1)[1], flags=re.S):
+        for line in block.splitlines():
+            code = line.split("#", 1)[0]
+            assert not re.search(r"<[A-Za-z][^>\n]*>", code), line

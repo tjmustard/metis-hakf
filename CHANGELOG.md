@@ -10,7 +10,7 @@ The version number is not bumped here; the lead's release step does that (R311).
 
 **Added**
 - **Connectors config (slice 01):** an optional `domain` per root, repository and channel (one lowercase slug; unset keeps every id as it was), and `github:` and `slack:` sections in `config/connectors.yaml` whose `token_env` / `app_token_env` hold environment variable **names**. `acl_scopes` is required on every live entry.
-- **Secret scanner and quarantine (slice 02):** a pure, bounded pattern table (`SCANNER_VERSION` 1). A chunk that matches is never stored; Stage A records keyed hashes, the pattern id and the scanner version, and raises one content-free `secret_quarantined` flag per source. The hashes are HMAC-SHA256 under `queue/state/instance_hmac.key`, which is git-ignored and never copied. There is no allow verb: re-admission is a scanner-table change with a `SCANNER_VERSION` bump.
+- **Secret scanner and quarantine (slice 02):** a pure, bounded pattern table (`SCANNER_VERSION` 1). A chunk that matches is never stored; Stage A records keyed hashes, the pattern id and the scanner version, and raises one content-free `secret_quarantined` flag per source. The hashes are HMAC-SHA256 under `queue/state/instance_hmac.key`, which is never copied and is git-ignored only under this repository's `.gitignore` (`hakf init` writes none). There is no allow verb: re-admission is a scanner-table change with a `SCANNER_VERSION` bump.
 - **Connector transport (slice 03):** an HTTP transport that adds the credential itself, environment-only tokens wrapped so they never print, backoff with a 300 s `Retry-After` cap, and errors that carry ids only.
 - **`[slack]` and `[github]` extras (slice 04):** `slack-sdk` (MIT) and `gidgethub` (Apache-2.0), added to `uv.lock` additions-only, with the `extras` pytest marker and a separate `.venv-extras/` run. The new allowlist entries are marked `pending TJ review`.
 - **GitHub connectors (slice 05):** `github_git` (a local clone through a locked-down `git` child process) and `github_api` (issues, pull requests and both kinds of comments through `gidgethub.sansio`). GitHub comment deletions are not tombstoned (the API has no deletion feed).
@@ -24,7 +24,7 @@ The version number is not bumped here; the lead's release step does that (R311).
 
 **Changed**
 - **`hakf bench packet --out` is resolved against the working directory (R334).** A relative path used to be joined to the instance root; it now lands in the directory you run the command from, and an absolute path is used as is. Scripts that passed a relative `--out` and expected it under the root must pass an absolute path, or run from the root.
-- **`hakf triage` and `hakf curate` run every configured connector.** With `github` or `slack` configured and a token exported, they use the network. A connector whose extra or token variable is missing is skipped with a one-line note.
+- **`hakf triage` and `hakf curate` run every configured connector.** With `github` or `slack` configured and a token exported, they use the network. `github_api` is skipped with a one-line note when the `[github]` extra or its token variable is missing; Slack polling is skipped only when the bot token variable is unset.
 
 **Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
 
