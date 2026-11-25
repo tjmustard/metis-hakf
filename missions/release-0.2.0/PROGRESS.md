@@ -18,7 +18,7 @@
 | OPR.0.2.0.3 | 03-discard-carry-forward | audited | OPR.0.2.0.2 | 2026-11-25T14:43:54+00:00 audited |
 | OPR.0.2.0.4 | 04-bundled-runtime-licence | audited | OPR.0.2.0.1 | 2026-11-25T14:38:01+00:00 audited |
 | OPR.0.2.0.5 | 05-nli-config-adapter | audited | OPR.0.2.0.1 | 2026-11-25T14:52:31+00:00 audited |
-| OPR.0.2.0.6 | 06-calibration-harness | compiled | OPR.0.2.0.5 | 2026-11-25T14:13:48+00:00 compiled |
+| OPR.0.2.0.6 | 06-calibration-harness | executed | OPR.0.2.0.5 | 2026-11-25T15:03:09+00:00 executed |
 | OPR.0.2.0.7 | 07-judge-metering-budget | audited | OPR.0.2.0.1 | 2026-11-25T14:58:53+00:00 audited |
 | OPR.0.2.0.8 | 08-bench-triage | compiled | OPR.0.2.0.5, OPR.0.2.0.7 | 2026-11-25T14:13:48+00:00 compiled |
 | OPR.0.2.0.9 | 09-live-harness | compiled | OPR.0.2.0.5, OPR.0.2.0.6, OPR.0.2.0.7, OPR.0.2.0.8 | 2026-11-25T14:13:48+00:00 compiled |

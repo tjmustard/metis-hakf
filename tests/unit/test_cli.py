@@ -523,3 +523,77 @@ def test_scorer_help_names_the_triage_extra(verb):
     result = runner.invoke(cli.app, [verb, "--help"], env={"COLUMNS": "200", "NO_COLOR": "1"})
     assert result.exit_code == 0
     assert "[triage]" in result.output
+
+
+# -- hakf calibrate nli (OPR.0.2.0.6) ---------------------------------------------------------
+
+
+def _calibration_instance(tmp_path):
+    import hashlib
+    import shutil
+    from pathlib import Path
+
+    from tests.unit.test_calibrate import N, synth, write_dev
+
+    inst = tmp_path / "inst"
+    (inst / "config").mkdir(parents=True)
+    shutil.copy(Path("config/triage.yaml"), inst / "config" / "triage.yaml")
+    rows, table = synth(n=N)
+    dev = write_dev(tmp_path / "dev.jsonl", rows)
+    cfg = inst / "config" / "triage.yaml"
+    return inst, dev, table, hashlib.sha256(cfg.read_bytes()).hexdigest()
+
+
+def _fake_scorer(monkeypatch, table):
+    from hakf.curate.nli import MockNLIScorer
+
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c: MockNLIScorer(table=table))
+
+
+def test_calibrate_nli_runs_end_to_end_and_leaves_config_untouched(tmp_path, monkeypatch):
+    import hashlib
+
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, before = _calibration_instance(tmp_path)
+    _fake_scorer(monkeypatch, table)
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
+    assert r.exit_code == 0, r.output
+    rec = json.loads((out / "report.json").read_text())
+    assert abs(rec["t_star"] - 2.0) < 0.1 and rec["proposed_patch"]
+    assert "```yaml" in (out / "report.md").read_text()
+    after = hashlib.sha256((inst / "config" / "triage.yaml").read_bytes()).hexdigest()
+    assert after == before  # US-202
+    assert sorted(p.name for p in out.iterdir()) == ["report.json", "report.md"]
+
+
+def test_calibrate_nli_exits_3_on_a_suspect_label_order(tmp_path, monkeypatch):
+    from hakf.curate.nli import MockNLIScorer
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    cfg = inst / "config" / "triage.yaml"
+    data = yaml.safe_load(cfg.read_text())
+    data["nli"]["models"][NLI_MODEL]["label_order"] = ["entailment", "neutral", "contradiction"]
+    cfg.write_text(yaml.safe_dump(data))
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c: MockNLIScorer(table=table))
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
+    assert r.exit_code == 3
+    assert json.loads((out / "report.json").read_text())["proposed_patch"] is None
+
+
+def test_calibrate_nli_exits_2_on_bad_input(tmp_path, monkeypatch):
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    _fake_scorer(monkeypatch, table)
+    out = tmp_path / "out"
+    common = ["--out", out, "--root", inst]
+    assert hakf("calibrate", "nli", "--dev", dev, "--model", "nope", *common).exit_code == 2
+    missing = tmp_path / "missing.jsonl"
+    assert hakf("calibrate", "nli", "--dev", missing, "--model", NLI_MODEL, *common).exit_code == 2
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text(json.dumps({"sentence1": "a", "sentence2": "b", "gold_label": "-"}) + "\n")
+    assert hakf("calibrate", "nli", "--dev", empty, "--model", NLI_MODEL, *common).exit_code == 2

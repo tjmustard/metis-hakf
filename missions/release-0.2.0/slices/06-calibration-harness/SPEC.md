@@ -10,7 +10,7 @@ intent: "Add hakf calibrate nli: a numpy-only temperature fit and ECE over the M
 depends_on: [OPR.0.2.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/calibrate.py, src/hakf/cli.py, tests/unit/test_calibrate.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -101,11 +101,11 @@ the tolerance) and say so in the report.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the pure functions and their tests (fit, ECE, split, read, dedupe).
-- [ ] Task 2: `run_calibration` with the permutation check and the record builder.
-- [ ] Task 3: the CLI sub-app `calibrate` with command `nli`, the scorer factory, and the report writers.
-- [ ] Task 4: the CLI tests (exit codes 0, 2 and 3; config untouched).
-- [ ] Task 5: the oracle.
+- [x] Task 1: the pure functions and their tests (fit, ECE, split, read, dedupe).
+- [x] Task 2: `run_calibration` with the permutation check and the record builder.
+- [x] Task 3: the CLI sub-app `calibrate` with command `nli`, the scorer factory, and the report writers.
+- [x] Task 4: the CLI tests (exit codes 0, 2 and 3; config untouched).
+- [x] Task 5: the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -117,11 +117,11 @@ the tolerance) and say so in the report.
 
 ## Proof contract
 
-- [ ] T\* recovery within 0.1 on the seeded synthetic set (n recorded), with ECE dropping.
-- [ ] The suspect path gives exit 3 and no patch. Bad input gives exit 2.
-- [ ] The config files are byte-identical after a CLI run.
-- [ ] Pooled and `per_dev` figures are present for two dev files, and `n_conflicts` is counted.
-- [ ] The oracle exits 0.
+- [x] T\* recovery within 0.1 on the seeded synthetic set (n recorded), with ECE dropping.
+- [x] The suspect path gives exit 3 and no patch. Bad input gives exit 2.
+- [x] The config files are byte-identical after a CLI run.
+- [x] Pooled and `per_dev` figures are present for two dev files, and `n_conflicts` is counted.
+- [x] The oracle exits 0.
 
 ## Source material
 

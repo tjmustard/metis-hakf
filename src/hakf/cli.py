@@ -35,7 +35,9 @@ flag_app = typer.Typer(
     invoke_without_command=True,
     no_args_is_help=False,
 )
+calibrate_app = typer.Typer(help="Calibration harnesses.", no_args_is_help=True)
 app.add_typer(bench_app, name="bench")
+app.add_typer(calibrate_app, name="calibrate")
 app.add_typer(flag_app, name="flag")
 
 RootOpt = Annotated[
@@ -527,6 +529,67 @@ def bench_packet(
     except ValueError as exc:
         raise _fail(str(exc), 2) from exc
     typer.echo(f"wrote {path}")
+
+
+def _calibration_scorer(model_id: str, cfg):
+    """Build the native-column cross-encoder for ``model_id`` (identity ``label_order``)."""
+    import dataclasses
+
+    from hakf.curate.nli import LABELS, CrossEncoderNLIScorer
+
+    return CrossEncoderNLIScorer(
+        config=dataclasses.replace(cfg, model=model_id, label_order=LABELS)
+    )
+
+
+@calibrate_app.command("nli")
+def calibrate_nli(
+    dev: Annotated[list[Path], typer.Option("--dev", help="An NYU JSONL dev file; repeatable.")],
+    model: Annotated[str, typer.Option("--model", help="A model id in nli.models.")],
+    out: Annotated[Path, typer.Option("--out", help="Where report.json and report.md go.")],
+    root: RootOpt = Path("."),
+) -> None:
+    """Fit a temperature per NLI model and propose a config patch; never writes config.
+
+    Exit 0 ok, 2 bad input (unknown model, unreadable dev file, no usable rows), 3 when the
+    configured label_order looks wrong (no patch is proposed).
+    """
+    from hakf.calibrate import CalibrationError, report_markdown, run_calibration
+    from hakf.curate.triage import load_nli_models, load_triage_config
+
+    cfg_path = root / "config" / "triage.yaml"
+    path = cfg_path if cfg_path.is_file() else None
+
+    def go() -> dict:
+        models = load_nli_models(path)
+        if model not in models:
+            raise _fail(f"unknown model {model!r}: not in nli.models", 2)
+        entry = models[model]
+        try:
+            record = run_calibration(
+                dev,
+                _calibration_scorer(model, load_triage_config(path)),
+                model,
+                entry["label_order"],
+                clock=SystemClock(),
+                model_revision=entry.get("revision"),
+            )
+        except CalibrationError as exc:
+            raise _fail(str(exc), 2) from exc
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "report.json").write_text(
+            json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        (out / "report.md").write_text(report_markdown(record), encoding="utf-8")
+        return record
+
+    record = _run(go)
+    typer.echo(
+        f"T*={record['t_star']:.4f} ece {record['ece_before']:.4f} -> {record['ece_after']:.4f}"
+        f" (report: {out})"
+    )
+    if record["label_order_suspect"]:
+        raise _fail("label_order looks wrong: see permutations in report.json; no patch", 3)
 
 
 @app.command()
