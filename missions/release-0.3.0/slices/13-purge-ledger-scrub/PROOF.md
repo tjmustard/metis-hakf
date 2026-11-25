@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/13-qa.md - qa PASS: P6 source+node: no canary/marker in any ledger or outside source; compile refuses mid-purge under graph/.lock; oracle 4/4 exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

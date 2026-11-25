@@ -2,7 +2,7 @@
 id: OPR.0.3.0.13
 slice: 13-purge-ledger-scrub
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Close the slice 09 audit gaps: a purge scrubs the reason text of every 
 depends_on: [OPR.0.3.0.8, OPR.0.3.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/cli.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
