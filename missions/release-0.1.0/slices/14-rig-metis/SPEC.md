@@ -10,7 +10,7 @@ intent: "Convert the seed rig/metis sketches into a real OpenRig RigSpec and Age
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: hakf_rig_metis
 parent: null
 hacf_touches: ["src/hakf/_data/rig/**", src/hakf/instance.py, tests/integration/test_rig_metis.py, tests/unit/test_rig_contracts.py, spec/compiled/architecture.yml]
