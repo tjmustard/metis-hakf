@@ -4,13 +4,13 @@ slice: 17-extend-retires-parent
 mission: release-0.1.0
 status: active
 stage: wip
-verified: "2026-11-25 against scaffold (hyper_scope slice create)"
+verified: "2026-11-25 against 520b92f (R44 replan: scratch-worktree run of tests/unit)"
 created: "2026-11-25"
 intent: "Make every new version of an existing node retire its parent in the same bundle, with the parent's valid_to equal to the new version's valid_from, so at most one version of a logical id is valid at any as_of."
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.12, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/curator.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]
@@ -36,10 +36,13 @@ than the new version's `valid_from`, so both versions are valid for that window.
 the retired version's `valid_to` is exactly the new version's `valid_from`.
 
 This is a replan of slice 10 (R43). Slice 10 is audited and is not edited: this slice changes its
-code in place.
+code in place. It was itself replanned once (R44): its first build halted because the strict clock
+rule failed 4 unit tests whose fixture dates run backwards, and this text now allows that fixture
+correction.
 
 Context the builder needs:
-- **Authority:** mission `missions/release-0.1.0/SPEC.md`: §5.0 R43 (this change), R8 (stable
+- **Authority:** mission `missions/release-0.1.0/SPEC.md`: §5.0 R43 (this change), R44 (the
+  fixture-date correction), R8 (stable
   logical id, one version per id at a given `as_of`), R41 (the NOVEL `matched_ref` that makes an
   extension); §5.9 steps 5-7 and 10.
 - **Where the defect is:** `src/hakf/curate/curator.py`, the end of `Curator._build`: the
@@ -59,6 +62,19 @@ Context the builder needs:
   that SOP@v1 is still served at revision 3 ("the finding"). This slice makes that assertion fail.
   Do not edit it: slice 15 owns that file and re-runs after this slice (R43). The oracle below runs
   `tests/unit` only for that reason.
+- **The fixture dates (R44):** `seed()` in `tests/unit/test_curator.py` publishes the parent
+  with `valid_from` 2026-11-25, the default of `node_data` in `tests/unit/test_provenance.py`.
+  The `world` fixture clock is `FixedClock(NOW)` with `NOW` = 2026-06-01, so every child built in
+  those tests has a `valid_from` earlier than its parent's. Requirement 3 rightly escalates that,
+  and 4 pre-existing tests fail: `test_higher_authority_supersedes`,
+  `test_resolved_flag_narrows_the_node_scopes`,
+  `test_neutral_claim_extends_the_aligned_node_else_builds_a_new_one` and
+  `test_stale_node_bearing_demotion_is_carried_forward_not_lost`. The old
+  `max(now, matched.valid_from)` clamp hid this. Correct the fixture, not the rule: see Task 2a.
+- **Reusable attempt:** the builder's first curator diff is at
+  `/tmp/claude-1000/-home-tjmustard-PROJECTS-hakf/37781279-dadc-44f1-8cc8-aa422ad425fd/scratchpad/slice17-curator.patch`.
+  It is a starting point, not a verified deliverable. Check it against requirements 1-3. It may
+  be gone (scratch space), and then you write Task 1 from this spec.
 - **Push:** never.
 
 ## 1. The Confidence Mandate
@@ -66,9 +82,12 @@ Context the builder needs:
 **Score: 9/10.** The change is one branch in `Curator._build`: emit the existing
 `{ref, valid_to}` patch for every staged node with a matched parent, and take its time from the
 candidate's `valid_from`. Patches already flow through staging, rebase and promote for
-supersession, and `Node` already accepts `valid_to == valid_from`. The remaining risk is an
-existing test that silently relied on the parent staying open; the constraint below forbids
-weakening one, so any such test is a finding to report.
+supersession, and `Node` already accepts `valid_to == valid_from`. The one known collision, the backwards fixture dates
+in `test_curator.py`, is resolved by R44 and was checked: on a scratch worktree of `520b92f` with the
+builder's curator patch, `tests/unit` gave 4 failed / 416 passed without the `seed()` change and
+420 passed / 5 skipped with it. The remaining risk is another existing test that relied on the
+parent staying open. The constraint below forbids weakening one, so any such test is a finding to
+report.
 
 ## Mini-requirements
 
@@ -99,6 +118,12 @@ weakening one, so any such test is a finding to report.
 - [ ] Task 1: `src/hakf/curate/curator.py`, `Curator._build`: emit the parent patch whenever
   `matched is not None`, with `valid_to = node.valid_from.isoformat()`; add the requirement-3
   regression escalation before the node is staged.
+- [ ] Task 2a (R44, the fixture correction): in `tests/unit/test_curator.py`, make `seed()` set
+  `"valid_from": T0.isoformat()` in its defaults, before `**over`, so a caller's explicit
+  `valid_from` still wins. `T0` (2026-01-01) is already defined there and precedes `NOW`. This is
+  the only edit to pre-existing test code. It corrects a fixture date and weakens no assertion. Do
+  not edit `tests/unit/test_provenance.py` or its `node_data` (other test modules import it), and do
+  not change `NOW` or the `world` clock.
 - [ ] Task 2: `tests/unit/test_curator.py`, with a `FixedClock` that steps (e.g. 1 minute per
   `now()` call) so a second clock read would show:
   - **extend, staged:** a neutral claim aligned with `X@v1` → the bundle's patches are exactly
@@ -124,8 +149,13 @@ weakening one, so any such test is a finding to report.
   (R43 rejects that).
 - **DO NOT** read the clock again for `valid_to`, and do not clamp it with `max`.
 - **DO NOT** add keys to the patch or fields to `Node` or the bundle manifest.
-- **DO NOT** delete or weaken an existing test in `tests/unit/`; add tests. If a pre-existing unit
-  test fails because it relied on the parent staying open, stop and report it.
+- **DO NOT** delete or weaken an existing test in `tests/unit/`; add tests. The one permitted
+  change to pre-existing test code is Task 2a's `seed()` date default (R44). It corrects a fixture
+  and changes no assertion. Every assertion and every other fixture stays as it is. If a pre-existing
+  unit test still fails after Task 2a because it relied on the parent staying open, stop and report
+  it.
+- **DO NOT** loosen requirement 3 to make a test pass: no clamp, no tolerance, no skipping the
+  check under a test clock.
 - **DO NOT** edit `tests/integration/**`; slice 15 owns it and re-runs after this slice.
 
 ## Proof contract
@@ -138,7 +168,9 @@ weakening one, so any such test is a finding to report.
 - [ ] A supersession's patch has `valid_to == child.valid_from`; its other behaviour is unchanged.
 - [ ] A new node carries no patch; a clock regression escalates `validity_regression` with no node,
   no patch and no demotion event.
-- [ ] Every pre-existing test in `tests/unit/` passes unedited.
+- [ ] Every pre-existing test in `tests/unit/` passes with its assertions unedited. The only
+  pre-existing test change is `seed()`'s `valid_from` default (Task 2a, R44), and the 4 tests R44
+  names pass under the strict rule.
 - [ ] The oracle exits 0.
 
 ## Source material
@@ -146,6 +178,8 @@ weakening one, so any such test is a finding to report.
 - `missions/release-0.1.0/SPEC.md`: §5.0 R43, R8, R41; §5.9 steps 5-7 and 10.
 - Audit of slice 15, iteration 1 (row `qitem-20261125095120-1ea7e03f`), deviations 2 and 3: the
   findings this slice fixes.
+- `missions/release-0.1.0/SPEC.md` §5.0 R44 and builder halt row `qitem-20261125095546-786b1dd1`:
+  the fixture-date collision and the lead's option (a).
 
 ## Intent visual
 
