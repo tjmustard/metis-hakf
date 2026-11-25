@@ -77,8 +77,12 @@ def _usage_tokens(out: Any) -> tuple[int, int] | None:
             return None
         total_in = total_out = 0
         for entry in usage.values():
-            total_in += int(entry.get("prompt_tokens", entry.get("input_tokens", 0)) or 0)
-            total_out += int(entry.get("completion_tokens", entry.get("output_tokens", 0)) or 0)
+            prompt = int(entry.get("prompt_tokens", entry.get("input_tokens", 0)) or 0)
+            completion = int(entry.get("completion_tokens", entry.get("output_tokens", 0)) or 0)
+            if prompt < 0 or completion < 0:  # a negative count is no usage: charge the ceiling
+                return None
+            total_in += prompt
+            total_out += completion
     except Exception:  # noqa: BLE001 - an unreadable usage is charged at the ceiling
         return None
     return (total_in, total_out) if total_in + total_out > 0 else None
@@ -142,6 +146,10 @@ class DspyJudge:
         env = os.environ if self._env is None else self._env
         price = self.prices.price(self.model)
         if price is None:
+            return self._error("other", DETAIL_UNPRICED_MODEL)
+        if price.input <= 0 or price.output <= 0:
+            # R230: a non-positive price is no price. No env var admits it (a $0 charge never
+            # trips the cap), and nothing is charged or called.
             return self._error("other", DETAIL_UNPRICED_MODEL)
         if price.unverified and env.get(ENV_ACCEPT_UNVERIFIED) != "1":
             return self._error("other", DETAIL_UNVERIFIED_PRICE)

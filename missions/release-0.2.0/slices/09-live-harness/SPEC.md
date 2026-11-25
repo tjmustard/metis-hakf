@@ -10,7 +10,7 @@ intent: "Build the TJ-run live harness: a shadow-mode golden rerun where mocks d
 depends_on: [OPR.0.2.0.5, OPR.0.2.0.6, OPR.0.2.0.7, OPR.0.2.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_live
 parent: null
 hacf_touches: ["src/hakf/live/**", "tests/unit/test_live_*.py", "tests/live/**", tests/conftest.py, tests/integration/conftest.py, tests/integration/world.py, pyproject.toml, ".gitignore", src/hakf/gates/judge_dspy.py, src/hakf/cli.py, tests/unit/test_judges.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -210,17 +210,17 @@ notes in requirement 6. Slice 07 is audited and unchanged as a spec. This slice 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the markers, the guard change and its test; `.gitignore` and its check test.
-- [ ] Task 2: `src/hakf/live/` (`shadow`, `route_diff`, `preflight`, `outputs`) with unit tests.
-- [ ] Task 3: the golden replay helper (with the minimal `World` hook, if needed) and the offline
+- [x] Task 1: the markers, the guard change and its test; `.gitignore` and its check test.
+- [x] Task 2: `src/hakf/live/` (`shadow`, `route_diff`, `preflight`, `outputs`) with unit tests.
+- [x] Task 3: the golden replay helper (with the minimal `World` hook, if needed) and the offline
   full-replay test.
-- [ ] Task 4: `tests/live/conftest.py` and the three live tests. Confirm they **skip** under plain
+- [x] Task 4: `tests/live/conftest.py` and the three live tests. Confirm they **skip** under plain
   `pytest` and **fail** (not skip) under `HAKF_LIVE=1` with no inputs. Show this by running with
   `HAKF_LIVE=1` and no inputs, never with real inputs.
-- [ ] Task 4b (R230): the non-positive-price refusal, the usage clamp, the validate FAIL and
+- [x] Task 4b (R230): the non-positive-price refusal, the usage clamp, the validate FAIL and
   `check_prices`, with failing-first tests. Then confirm `tests/unit/test_protocols_frozen.py`
   still passes.
-- [ ] Task 5: register `hakf_live` in the ledger, then run the oracle.
+- [x] Task 5: register `hakf_live` in the ledger, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

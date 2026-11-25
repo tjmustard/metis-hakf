@@ -251,7 +251,7 @@ def test_unpriced_and_unverified_are_refused_without_an_lm(stub, ctx):
     meter = BudgetMeter(5)
     out = judge(meter, prices=PriceTable()).evaluate(cand(), None, ctx)
     assert out.detail == DETAIL_UNPRICED_MODEL
-    unverified = PriceTable({MODEL: Price(input=0, output=0, unverified=True)})
+    unverified = PriceTable({MODEL: Price(input=3, output=15, unverified=True)})
     out = judge(meter, prices=unverified).evaluate(cand(), None, ctx)
     assert out.detail == DETAIL_UNVERIFIED_PRICE
     assert stub.lm_calls == [] and meter.spent == 0
@@ -354,7 +354,8 @@ def test_validate_fails_dspy_models_with_no_price(tmp_path):
 
 
 def test_validate_warns_on_unverified_prices(tmp_path):
-    prices = {d["model"]: {"input": 0, "output": 0, "unverified": True} for d in JUDGE_DEFAULTS}
+    # R230: a positive but unverified price warns; a zero placeholder now FAILs (test_judges.py).
+    prices = {d["model"]: {"input": 1, "output": 1, "unverified": True} for d in JUDGE_DEFAULTS}
     out = _validate(_inst(tmp_path, "dspy", prices=prices))
     assert "ok   config/prices.yaml" in out.output and "WARN" in out.output
 

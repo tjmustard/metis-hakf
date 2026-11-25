@@ -1,4 +1,7 @@
-"""Offline test harness: block INET sockets unless a test is marked ``live`` and HAKF_LIVE=1."""
+"""Offline test harness: block INET sockets unless a test is marked ``live`` and HAKF_LIVE=1.
+
+``live_offline`` tests need live inputs but no network, so the guard stays on for them (R209).
+"""
 
 import os
 import socket
@@ -37,12 +40,12 @@ def _blocked_getaddrinfo(host, port, family=0, *args, **kwargs):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Skip ``live`` tests unless HAKF_LIVE=1."""
+    """Skip ``live`` and ``live_offline`` tests unless HAKF_LIVE=1."""
     if os.environ.get("HAKF_LIVE") == "1":
         return
     skip = pytest.mark.skip(reason="live test: set HAKF_LIVE=1 to run")
     for item in items:
-        if "live" in item.keywords:
+        if "live" in item.keywords or "live_offline" in item.keywords:
             item.add_marker(skip)
 
 

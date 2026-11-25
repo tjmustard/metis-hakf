@@ -21,6 +21,7 @@ from hakf.curate.approve import approve
 from hakf.curate.curator import BundleReport, Curator
 from hakf.curate.nli import MockNLIScorer
 from hakf.curate.stage_a import StageA
+from hakf.gates.judge import JudgeEnsemble
 from hakf.gates.judge_config import build_ensemble, load_config
 from hakf.mcp_server import Surface
 from hakf.queue.flags import reset_rate_limiter
@@ -55,6 +56,8 @@ class World:
     clock: FixedClock
     store: GitMarkdownStore
     scorer: MockNLIScorer = field(default_factory=MockNLIScorer)
+    #: Injected by the live shadow replay (slice 09); ``None`` builds the configured mock panel.
+    ensemble: JudgeEnsemble | None = None
 
     def add_source(self, relpath: str, ratify: bool = False) -> Path:
         """Copy one example source in; ``ratify`` also records its source ratification."""
@@ -81,7 +84,7 @@ class World:
 
     def curator(self, **kw) -> Curator:
         """A curator over the mock scorer and the instance's configured (mock) judge panel."""
-        ensemble = build_ensemble(load_config(self.root))
+        ensemble = self.ensemble or build_ensemble(load_config(self.root))
         return Curator(self.root, self.store, self.scorer, ensemble, clock=self.clock, **kw)
 
     def curate(self, items, resolves=(), **kw) -> BundleReport:

@@ -300,3 +300,62 @@ def test_no_model_literal_outside_defaults():
         if p.name != "defaults.py" and re.search(r"claude-", p.read_text(encoding="utf-8"))
     ]
     assert offenders == []
+
+
+# ---- R230: a non-positive price is no price (fail closed, before spend) ----
+
+
+def _dspy_judge(meter, prices, env):
+    from hakf.gates.judge_dspy import DspyJudge
+
+    return DspyJudge("judge:t", "ContradictionCritic", "m", prices=prices, meter=meter, env=env)
+
+
+def _table(**kw):
+    from hakf.gates.budget import Price, PriceTable
+
+    return PriceTable({"m": Price(**kw)})
+
+
+@pytest.fixture
+def dspy_stub(monkeypatch):
+    from tests.unit.test_budget import Stub
+
+    s = Stub()
+    monkeypatch.setitem(sys.modules, "dspy", s.module())
+    return s
+
+
+@pytest.mark.parametrize(("inp", "out"), [(0.0, 0.0), (0.0, 15.0), (3.0, 0.0), (3.0, -1.0)])
+def test_non_positive_price_is_refused_even_with_the_override(ctx, dspy_stub, inp, out):
+    from hakf.gates.budget import (
+        DETAIL_UNPRICED_MODEL,
+        ENV_ACCEPT_UNVERIFIED,
+        BudgetMeter,
+        Price,
+        PriceTable,
+    )
+
+    meter = BudgetMeter(5)
+    # model_construct: the loader bars a negative price, but the judge must not rely on that
+    price = Price.model_construct(input=inp, output=out, source="x", as_of="y", unverified=False)
+    j = _dspy_judge(meter, PriceTable({"m": price}), {ENV_ACCEPT_UNVERIFIED: "1"})
+    got = j.evaluate(good(), None, ctx)
+    assert isinstance(got, JudgeError) and got.detail == DETAIL_UNPRICED_MODEL
+    assert meter.spent == 0 and meter.report()["calls"] == 0
+    assert dspy_stub.lm_calls == []
+
+
+def test_negative_usage_charges_the_ceiling(ctx, dspy_stub):
+    from hakf.gates.budget import BudgetMeter
+    from tests.unit.test_budget import Out
+
+    meter = BudgetMeter(5)
+    dspy_stub.script = [
+        Out({"m": {"prompt_tokens": -5, "completion_tokens": 10}}),
+    ]
+    j = _dspy_judge(meter, _table(input=3.0, output=15.0, unverified=False), {})
+    got = j.evaluate(good(), None, ctx)
+    assert isinstance(got, JudgeError)
+    charge = meter.report()["charges"][0]
+    assert charge["estimated"] is True and charge["input_tokens"] > 0 and meter.spent > 0

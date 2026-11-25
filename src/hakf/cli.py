@@ -200,6 +200,11 @@ def _check_prices(root: Path) -> None:
     missing = [m for m in models if table.price(m) is None]
     if missing:
         raise ValueError(f"judge model(s) with no price: {', '.join(missing)}")
+    nonpositive = [m for m in models if (p := table.price(m)) and (p.input <= 0 or p.output <= 0)]
+    if nonpositive:
+        raise ValueError(
+            f"judge model(s) with no price (non-positive input or output): {', '.join(nonpositive)}"
+        )
     unverified = [m for m in models if (table.price(m) and table.price(m).unverified)]  # type: ignore[union-attr]
     if unverified:
         typer.echo(f"WARN config/prices.yaml: unverified price(s): {', '.join(unverified)}")

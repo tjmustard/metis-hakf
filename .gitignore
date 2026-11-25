@@ -3,6 +3,7 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 dist/
+tests/candidate_outputs/
 
 # BEGIN HACF MANAGED BLOCK: gitignore
 .agents/state/

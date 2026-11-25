@@ -55,7 +55,10 @@ torch = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: needs network or credentials; skipped unless HAKF_LIVE=1"]
+markers = [
+    "live: needs network or credentials; skipped unless HAKF_LIVE=1",
+    "live_offline: live inputs, no network; socket guard stays on; skipped unless HAKF_LIVE=1",
+]
 
 [tool.ruff]
 line-length = 100
