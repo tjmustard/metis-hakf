@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-11-25T07:17:16+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-11-25T07:17:16+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -161,12 +161,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-11-25T07:17:16+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
-    summary: patched description
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
+    summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -217,12 +217,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-11-25T07:17:16+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -282,13 +282,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.6
   review:
-    reviewed_at: '2026-11-25T07:17:16+00:00'
-    reviewed_by: audit:OPR.0.1.0.5
-    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
+    summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -297,14 +296,62 @@ nodes:
   - tests/unit/test_connectors.py
   - tests/unit/test_stage_a.py
   - tests/fixtures/sources/**
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Source connectors and Stage A for hakf (R14, R15, R17). connectors/base.py: SourceConnector
+    ABC (connector_id, scan() -> SourceEnvelope, optional watch(stop_event), unratified
+    list of (path, sha256)); StateStore is SQLite at queue/state/connector_state.sqlite
+    (WAL) with tables cursors (connector_id, key, watermark), processed_chunks (chunk_hash
+    PK) and work_items (id wi:<hash>, chunk_hash UNIQUE, JSON payload, state pending);
+    commit_chunks writes chunks, work items and the cursor in one BEGIN IMMEDIATE
+    transaction, skips already-processed hashes inside it, calls the fault hook before
+    COMMIT and rolls back on error. connectors/chunking.py: Markdown splits at H1-H3
+    headings (frontmatter stripped, fenced code ignored, section_path 'H1 > H2 > H3')
+    then blank-line paragraphs; VTT per cue with consecutive same-<v Speaker> cues
+    merged (section_path 'cue <start>-<end>'); other files by paragraph. chunk_hash
+    = sha256(source_id NUL section_path NUL normalised text); meta is excluded from
+    the hash. connectors/config.py: Pydantic ConnectorsConfig/RootConfig (extra=forbid;
+    path, source_type, acl_scopes default [instance], include default **/*.md, *.txt,
+    *.vtt) from config/connectors.yaml; missing file means no roots. connectors/local_fs.py:
+    fixed case-insensitive deny list (.env*, *token*, .git, .cache, *.key, *.pem)
+    on every path component, checked before any open; os.walk without following symlinks;
+    resolved files must stay inside their root; non-UTF-8 skipped; source_type and
+    scopes come only from config; a decision_record whose sha256 lacks a source ratification
+    is downgraded to doc and recorded in unratified. watch() needs watchfiles, else
+    MissingExtra('connectors'). curate/stage_a.py: StageA.ingest scans, chunks, drops
+    processed hashes and enqueues the rest exactly once, appending one ratification_missing
+    GapFlag per downgraded sha256 (deduped by flag id). queue/flags.py: append-only
+    queue/flags/flags.jsonl, one flock'd fsync'd write per line.
+  inputs:
+  - data_type: source_files_md_txt_vtt
+    external: filesystem
+  - data_type: connectors_yaml_config
+    external: filesystem
+  - data_type: filesystem_change_events
+    external: watchfiles
+  - data_type: source_ratification_records
+    source_id: hakf_canon
+  - data_type: source_envelope_and_gap_flag_models
+    source_id: hakf_core_models
+  - data_type: clock
+    source_id: hakf_core_models
+  outputs:
+  - data_type: connector_state_sqlite_work_items
+    external: filesystem
+  - data_type: gap_flags_jsonl
+    external: filesystem
+  - data_type: work_item_list
+    external: caller
   edges:
     depends_on:
-    - hakf_core_models
     - hakf_canon
+    - hakf_core_models
+    - hakf_scaffold
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.6
+  review:
+    reviewed_at: '2026-11-25T07:24:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.6
+    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
+      edges.member_of

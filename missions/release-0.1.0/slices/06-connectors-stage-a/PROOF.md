@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: auditor oracle exit 0: 178 passed; strace shows no secret file opened; crash before COMMIT leaves 0 rows, re-run enqueues once
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

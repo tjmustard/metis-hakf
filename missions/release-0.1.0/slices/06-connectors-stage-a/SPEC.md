@@ -2,7 +2,7 @@
 id: OPR.0.1.0.6
 slice: 06-connectors-stage-a
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement the SourceConnector ABC, the SQLite state store, stable chunk
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: ["src/hakf/connectors/**", src/hakf/curate/__init__.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/errors.py, tests/unit/test_connectors.py, tests/unit/test_stage_a.py, "tests/fixtures/sources/**", spec/compiled/architecture.yml]
