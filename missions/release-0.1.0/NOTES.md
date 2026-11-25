@@ -37,6 +37,12 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.15) Golden slice: supersedes edge scope is intra_context (synth files the energy-window step under Context Projection), and an extension (step 5) does not retire SOP@v1, so a v3 packet also serves v1 with 5 kcal/mol. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.17) R44 fixture fix: seed() in test_curator.py defaults valid_from to T0 so parents precede the fixture clock; the strict no-clamp rule (req 3) then holds with no assertion weakened. anchors: none
 
+## History rewrite (TJ, qitem-20261125135037-09c6b85a67f0f860)
+
+TJ chose option B on qitem-20261125084729-85671b15f09f47a7: reword fadaab6 to drop a Co-Authored-By trailer (message only; every tree is byte-identical). Old tip f82eb52 is kept locally at refs/backup/pre-trailer-rewrite (never pushed), so audit records citing old shas stay resolvable. Map old -> new:
+
+fadaab6 -> 1405ca2, 9f84c8d -> dc00858, 0d8b45f -> 99f8d88, 122d008 -> 29a05a8, e1e4691 -> 2e2c25f, 520b92f -> c36f46d, 5e5123b -> 40fc58e, f4c4911 -> c78c978, 9fb22da -> f459284, 2841952 -> ff13f8d, a1b7bfb -> fa50c4b, 130eb74 -> f4dc7ef, d907aae -> d43584e, e77b3a9 -> 6b5c6a3, f82eb52 -> 0b6e6c9
+
 ## Lore capture
 
 - replans: 5
