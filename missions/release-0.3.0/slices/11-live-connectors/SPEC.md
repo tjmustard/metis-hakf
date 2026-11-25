@@ -10,7 +10,7 @@ intent: "Build the TJ-run live harness for L1-L3: fail-not-skip preconditions, a
 depends_on: [OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_live
 parent: null
 hacf_touches: [src/hakf/live/connectors.py, src/hakf/live/outputs.py, tests/unit/test_live_connectors.py, tests/live/test_slack_live.py, tests/live/test_github_live.py, spec/compiled/architecture.yml]
@@ -75,9 +75,9 @@ shape drift, which is exactly what L1/L2 exist to catch (a mismatch is a replan,
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing offline tests for requirements 1, 4, 5.
-- [ ] Task 2: `live/connectors.py` and the `scan_for_secrets` extension.
-- [ ] Task 3: the two live test files (skipped offline; check that they skip without `HAKF_LIVE`).
+- [x] Task 1: failing offline tests for requirements 1, 4, 5.
+- [x] Task 2: `live/connectors.py` and the `scan_for_secrets` extension.
+- [x] Task 3: the two live test files (skipped offline; check that they skip without `HAKF_LIVE`).
   Run the oracle.
 
 ## 4. The Negative Space (Constraints)
@@ -89,11 +89,11 @@ shape drift, which is exactly what L1/L2 exist to catch (a mismatch is a replan,
 
 ## Proof contract
 
-- [ ] Preconditions fail with named reasons, never a value (tests).
-- [ ] The secret scan covers configured token names (test).
-- [ ] Output layout and `run.json` fields match §5.4 (test).
-- [ ] Live tests skip without `HAKF_LIVE=1` in the plain run.
-- [ ] The oracle exits 0.
+- [x] Preconditions fail with named reasons, never a value (tests).
+- [x] The secret scan covers configured token names (test).
+- [x] Output layout and `run.json` fields match §5.4 (test).
+- [x] Live tests skip without `HAKF_LIVE=1` in the plain run.
+- [x] The oracle exits 0.
 
 ## Source material
 

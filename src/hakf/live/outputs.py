@@ -2,7 +2,7 @@
 
 import json
 import os
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -19,23 +19,30 @@ def write_json(run_dir: Path | str, name: str, obj: Any) -> Path:
     return path
 
 
-def _secret_values(env: Mapping[str, str]) -> list[str]:
+def _secret_values(env: Mapping[str, str], extra_env_names: Iterable[str] = ()) -> list[str]:
+    extra = set(extra_env_names)
     return [
         v
         for k, v in env.items()
-        if any(p in k.upper() for p in SECRET_NAME_PARTS) and len(v) >= MIN_SECRET_RUN
+        if (k in extra or any(p in k.upper() for p in SECRET_NAME_PARTS))
+        and len(v) >= MIN_SECRET_RUN
     ]
 
 
-def scan_for_secrets(run_dir: Path | str, env: Mapping[str, str] | None = None) -> list[str]:
+def scan_for_secrets(
+    run_dir: Path | str,
+    env: Mapping[str, str] | None = None,
+    extra_env_names: Iterable[str] = (),
+) -> list[str]:
     """Return the relative names of files under ``run_dir`` holding a secret env value.
 
     A file matches when it contains any run of ``MIN_SECRET_RUN`` or more characters of a value
-    whose variable name contains KEY, TOKEN or SECRET. Comparison is in memory; no value is
+    whose variable name contains KEY, TOKEN or SECRET, or whose name is in ``extra_env_names``
+    (a configured token variable may carry any name, R325). Comparison is in memory; no value is
     printed, logged or returned.
     """
     env = os.environ if env is None else env
-    secrets = _secret_values(env)
+    secrets = _secret_values(env, extra_env_names)
     base = Path(run_dir)
     hits: list[str] = []
     if not secrets or not base.is_dir():

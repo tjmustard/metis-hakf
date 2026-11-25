@@ -33,6 +33,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) A promote prunes the oldest snapshot (retention 3), so purge cannot tell that bundle held a target; its trust-ledger HistoryRow.reason (free text) is not scrubbed. Pre-existing limit, not fixed in round 2. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.10) bench --out is now cwd-relative (R334): any test or script passing a relative --out with --root writes into the cwd; tests/unit/test_cli.py clobbered benchmarks/baseline-v0.2.0.json until it passed an absolute path. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.13) Unattributable-row set is fixed at plan time (journal bundle_ids_retained, union of all manifests minus removed) so a resume agrees; rows without a bundle_id carry only fixed text ("human edit by <actor>"), so none are scrubbed. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.11) Under HAKF_LIVE=1 a module-level live mark lifts the socket guard for every test in the file, so the github_git leg (local clone) is marked live_offline per test and only the github_api test carries live. anchors: none
 
 ## Lore capture
 
