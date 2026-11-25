@@ -1,5 +1,6 @@
 """``hakf bootstrap``: the census ranking, template choice, the cap and the staged seed bundle."""
 
+import json
 import math
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +13,7 @@ from hakf.connectors.chunking import Chunk
 from hakf.core.clock import FixedClock
 from hakf.core.models import JudgeInvariants, JudgeVerdict
 from hakf.core.nodefile import load_node
+from hakf.curate.approve import approve
 from hakf.curate.bootstrap import (
     DEFAULT_CAP,
     AlreadySeeded,
@@ -189,3 +191,43 @@ def test_a_judge_rejection_skips_the_passage_and_the_cap_still_fills(tmp_path):
     again = bootstrap(root, 1, store=store, ensemble=veto, clock=clock)
     assert len(again.nodes) == 1 and again.nodes != first.nodes
     assert [s["reason"] for s in again.skipped] == ["judge_reject"]
+    # U1: the rejection is visible, as the curator records it (escalation + R4 event + diff).
+    staged = root / "graph" / ".staging" / again.bundle_id
+    manifest = json.loads((staged / "bundle.json").read_text(encoding="utf-8"))
+    (esc,) = manifest["verdicts"]["escalations"]
+    assert esc["reason"] == "judge_reject" and esc["ref"] == top
+    (event,) = manifest["verdicts"]["events"]
+    assert event["trigger"] == "reject" and event["ref"] == esc["ref"]
+    assert f"judge_reject: {top}" in (staged / "bundle.diff.md").read_text(encoding="utf-8")
+    assert list(manifest["verdicts"]["nodes"]) == again.nodes
+    assert approve(root, again.bundle_id, "human:tj", lambda s: True, store=store) == 1
+
+
+def test_when_every_passage_is_rejected_a_node_free_bundle_carries_the_escalations(tmp_path):
+    _r, _s, everything = run(tmp_path / "a", cap=100)
+    root, store, clock = make_instance(tmp_path / "b")
+    reject = JudgeVerdict(
+        judge_id="judge:a",
+        model="m",
+        verdict="REJECT",
+        invariants=JudgeInvariants(
+            canon_compliant=True,
+            provenance_grounded=True,
+            no_contradiction=True,
+            template_complete=True,
+        ),
+        input_tokens=0,
+        output_tokens=0,
+        cost_usd=0.0,
+        latency_ms=0,
+    )
+    veto = JudgeEnsemble(
+        [
+            MockJudge("judge:a", "m", {ref: reject for ref in everything.nodes}),
+            MockJudge("judge:b", "m"),
+        ]
+    )
+    report = bootstrap(root, 100, store=store, ensemble=veto, clock=clock)
+    assert report.nodes == [] and report.bundle_id is not None
+    assert len(report.escalations) == len(report.events) == len(report.skipped) > 0
+    assert store.current().revision == 0

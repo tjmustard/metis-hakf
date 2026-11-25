@@ -95,7 +95,7 @@ authoring) is slice 10's synthesizer, already specified.
   definition → `domain_concept`.
 - [x] Revision > 0 → `AlreadySeeded`. After bootstrap the revision is unchanged and one bundle is
   staged.
-- [ ] The oracle exits 0.
+- [x] The oracle exits 0.
 
 ## Source material
 

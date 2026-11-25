@@ -254,17 +254,21 @@ def bootstrap(
         entries.append(DiffEntry(node, None, report.verdicts[version_ref(node.id, 1)]["verdict"]))
 
     report.nodes = [version_ref(n.id, n.version) for n in nodes]
-    if not nodes:
+    if not nodes and not report.escalations:
         return report
     manifest = build_manifest(
         base_revision=ref.revision,
         actor=BOOTSTRAP_ACTOR,
         resolves_flags=[],
-        verdicts={"nodes": dict(report.verdicts), "escalations": [], "events": []},
+        verdicts={
+            "nodes": {k: v for k, v in report.verdicts.items() if k in report.nodes},
+            "escalations": report.escalations,
+            "events": report.events,
+        },
         route="human",  # never auto-promoted: a person approves the seed
     )
     report.bundle_id = store.stage_bundle(manifest, nodes, [], [])
-    write_diff(root, report.bundle_id, render_diff(report.bundle_id, entries))
+    write_diff(root, report.bundle_id, render_diff(report.bundle_id, entries, report.escalations))
     return report
 
 
@@ -304,7 +308,28 @@ def _seed(
     )
     result: EnsembleResult = ensemble.run(node, None, ctx)
     if result.verdict != "CONFIDENT_ACCEPT":
-        skip("judge_" + result.verdict.lower(), f"ensemble verdict {result.verdict}")
+        # Same record as the curator (R3, R4): a human sees it in the diff, approval applies the
+        # demotion trigger. Walking past the passage to fill the cap is still allowed.
+        ref = version_ref(node.id, node.version)
+        reject = result.verdict == "REJECT"
+        reason = "judge_reject" if reject else "judge_escalate"
+        report.escalations.append(
+            {
+                "template_id": template.template_id,
+                "ref": ref,
+                "reason": reason,
+                "detail": f"ensemble verdict {result.verdict}",
+            }
+        )
+        report.events.append(
+            {
+                "trigger": "reject" if reject else "escalate",
+                "template_id": template.template_id,
+                "ref": ref,
+                "reason": reason,
+            }
+        )
+        skip(reason, f"ensemble verdict {result.verdict}")
         return None
     taken.add(node.id)
     report.verdicts[version_ref(node.id, node.version)] = {
