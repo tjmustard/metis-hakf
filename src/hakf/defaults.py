@@ -39,6 +39,9 @@ JUDGE_MODEL_SONNET = "claude-sonnet-5-5"
 JUDGE_MODEL_OPUS = "claude-opus-5-5"
 JUDGE_MODEL_HAIKU = "claude-haiku-5-5"
 
+#: The litellm provider prefix DSPy needs in front of a judge model id.
+JUDGE_PROVIDER_PREFIX = "anthropic/"
+
 #: Default judge panel: ``(id, persona, model)``. ``judges.yaml`` and env vars override ``model``.
 JUDGE_DEFAULTS: list[dict[str, str]] = [
     {

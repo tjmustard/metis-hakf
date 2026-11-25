@@ -10,7 +10,7 @@ intent: "Meter every DSPy judge call in tokens and USD from a config price table
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_gates_judge
 parent: null
 hacf_touches: [src/hakf/gates/budget.py, src/hakf/gates/judge_dspy.py, src/hakf/gates/judge_config.py, src/hakf/defaults.py, src/hakf/cli.py, src/hakf/curate/bootstrap.py, config/prices.yaml, tests/unit/test_budget.py, tests/unit/test_judges.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -143,13 +143,13 @@ usage is charged at the ceiling and fails closed.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the dspy stub fixture and the failing tests.
-- [ ] Task 2: `gates/budget.py` (constants, prices, meter, singleton, strict parse, redact).
-- [ ] Task 3: `config/prices.yaml`, and `JUDGE_PROVIDER_PREFIX` in `defaults.py`.
-- [ ] Task 4: `judge_config.py` (fields, `build_ensemble` kwargs) and `judge_dspy.py` (the ordered
+- [x] Task 1: the dspy stub fixture and the failing tests.
+- [x] Task 2: `gates/budget.py` (constants, prices, meter, singleton, strict parse, redact).
+- [x] Task 3: `config/prices.yaml`, and `JUDGE_PROVIDER_PREFIX` in `defaults.py`.
+- [x] Task 4: `judge_config.py` (fields, `build_ensemble` kwargs) and `judge_dspy.py` (the ordered
   flow above).
-- [ ] Task 5: the call sites in `cli.py` and `bootstrap.py`, and `hakf validate`.
-- [ ] Task 6: the oracle. Confirm that `tests/unit/test_protocols_frozen.py` passes (no
+- [x] Task 5: the call sites in `cli.py` and `bootstrap.py`, and `hakf validate`.
+- [x] Task 6: the oracle. Confirm that `tests/unit/test_protocols_frozen.py` passes (no
   `JudgeError`/`JudgeVerdict` change).
 
 ## 4. The Negative Space (Constraints)
@@ -164,14 +164,14 @@ usage is charged at the ceiling and fails closed.
 
 ## Proof contract
 
-- [ ] US-206's 0.006 arithmetic holds on the verdict and in the meter.
-- [ ] Every started-call error path charges a non-zero amount (three tests).
-- [ ] The cap refuses with no provider call. The meter is shared across ensembles. All five bad cap
+- [x] US-206's 0.006 arithmetic holds on the verdict and in the meter.
+- [x] Every started-call error path charges a non-zero amount (three tests).
+- [x] The cap refuses with no provider call. The meter is shared across ensembles. All five bad cap
   strings raise.
-- [ ] Unpriced and unverified models are refused at run time, and validate FAILs/WARNs.
-- [ ] The stub shows `cache=False`, `max_tokens` and `track_usage=True`.
-- [ ] A planted secret is redacted from `detail`.
-- [ ] The oracle exits 0, with the protocol snapshot green.
+- [x] Unpriced and unverified models are refused at run time, and validate FAILs/WARNs.
+- [x] The stub shows `cache=False`, `max_tokens` and `track_usage=True`.
+- [x] A planted secret is redacted from `detail`.
+- [x] The oracle exits 0, with the protocol snapshot green.
 
 ## Source material
 

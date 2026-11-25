@@ -165,6 +165,30 @@ def bootstrap(
         typer.echo("nothing was staged")
 
 
+def _check_prices(root: Path) -> None:
+    """Validate ``prices.yaml``; with the dspy backend every resolved judge model needs a price.
+
+    Raises:
+        ValueError: naming the judge models that have no price.
+    """
+    import os
+
+    from hakf.gates.budget import load_prices
+    from hakf.gates.judge_config import load_config, resolve_model
+
+    table = load_prices(root)
+    cfg = load_config(root)
+    if cfg.backend != "dspy":
+        return
+    models = sorted({resolve_model(spec, os.environ) for spec in cfg.judges})
+    missing = [m for m in models if table.price(m) is None]
+    if missing:
+        raise ValueError(f"judge model(s) with no price: {', '.join(missing)}")
+    unverified = [m for m in models if (table.price(m) and table.price(m).unverified)]  # type: ignore[union-attr]
+    if unverified:
+        typer.echo(f"WARN config/prices.yaml: unverified price(s): {', '.join(unverified)}")
+
+
 @app.command()
 def validate(root: RootOpt = Path(".")) -> None:
     """Check the Canon, its drift, every config file and the snapshot manifest hashes."""
@@ -188,6 +212,7 @@ def validate(root: RootOpt = Path(".")) -> None:
     check("canon schema", lambda: TemplateRegistry.load(root / "canon"))
     check("canon drift", lambda: verify_drift(root))
     check("config/judges.yaml", lambda: load_config(root))
+    check("config/prices.yaml", lambda: _check_prices(root))
     check("config/connectors.yaml", lambda: load_connectors_config(root))
     check("config/store.yaml", lambda: _store(root))
     check("config/packet.yaml", lambda: load_packet_config(root / "config" / "packet.yaml"))
@@ -373,12 +398,14 @@ def curate(
     """Triage the pending passages, judge them and stage one bundle."""
     from hakf.curate.approve import NeedsHuman, auto_promote
     from hakf.curate.curator import Curator
+    from hakf.gates.budget import load_prices
     from hakf.gates.judge_config import build_ensemble, load_config
 
     def go():
         items = _ingest(root)
         store = _store(root)
-        curator = Curator(root, store, _scorer(scorer, root), build_ensemble(load_config(root)))
+        ensemble = build_ensemble(load_config(root), prices=load_prices(root))
+        curator = Curator(root, store, _scorer(scorer, root), ensemble)
         report = curator.run(items, resolves or [])
         promoted = None
         if report.bundle_id and report.route == "hotl_auto":

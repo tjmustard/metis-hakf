@@ -38,6 +38,7 @@ from hakf.curate.synth import (
 )
 from hakf.curate.triage import Route, RouteLabel
 from hakf.errors import HakfError
+from hakf.gates.budget import load_prices
 from hakf.gates.judge import EnsembleResult, JudgeContext, JudgeEnsemble
 from hakf.gates.judge_config import build_ensemble, load_config
 from hakf.gates.trust import ledger_from_dict
@@ -240,7 +241,7 @@ def bootstrap(
         raise ValueError(f"cap must be >= 1: {limit}")
     registry = TemplateRegistry.load(root / "canon")
     synthesizer = synthesizer or TemplateFillSynthesizer(registry)
-    ensemble = ensemble or build_ensemble(load_config(root))
+    ensemble = ensemble or build_ensemble(load_config(root), prices=load_prices(root))
     ledger = ledger_from_dict(
         json.loads((ref.path / "trust_ledger.json").read_text(encoding="utf-8"))
     )

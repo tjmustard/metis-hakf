@@ -1,0 +1,7 @@
+# T0: TJ confirms these from Anthropic's published pricing; seats never fill them.
+currency: USD
+unit: per_million_tokens
+models:
+  claude-sonnet-5-5: {input: 0.0, output: 0.0, source: null, as_of: null, unverified: true}
+  claude-opus-5-5: {input: 0.0, output: 0.0, source: null, as_of: null, unverified: true}
+  claude-haiku-5-5: {input: 0.0, output: 0.0, source: null, as_of: null, unverified: true}
