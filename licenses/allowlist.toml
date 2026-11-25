@@ -271,6 +271,14 @@ reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
 [[package]]
+name = "gidgethub"
+version = "6.0.1"
+spdx = "Apache-2.0 AND MIT"
+evidence = "file:gidgethub-6.0.1-py3-none-any.whl/gidgethub-6.0.1.dist-info/METADATA (License-Expression), licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
 name = "graphviz"
 version = "0.21"
 spdx = "MIT"
@@ -924,6 +932,14 @@ reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 
 [[package]]
+name = "slack-sdk"
+version = "3.48.0"
+spdx = "MIT"
+evidence = "file:slack_sdk-3.48.0-py2.py3-none-any.whl/slack_sdk-3.48.0.dist-info/METADATA (License: MIT), licenses/LICENSE"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
 name = "sse-starlette"
 version = "3.5.1"
 spdx = "BSD-3-Clause"
@@ -1096,6 +1112,14 @@ name = "tzdata"
 version = "2026.6"
 spdx = "Apache-2.0"
 evidence = "pypi:license"
+reviewed_by = "agent:build-execute (pending TJ review)"
+date = "2026-11-25"
+
+[[package]]
+name = "uritemplate"
+version = "4.2.0"
+spdx = "BSD-3-Clause OR Apache-2.0"
+evidence = "file:uritemplate-4.2.0-py3-none-any.whl/uritemplate-4.2.0.dist-info/METADATA (License: BSD 3-Clause OR Apache-2.0), licenses/LICENSE"
 reviewed_by = "agent:build-execute (pending TJ review)"
 date = "2026-11-25"
 

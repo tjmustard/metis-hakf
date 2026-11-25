@@ -40,13 +40,36 @@ def _blocked_getaddrinfo(host, port, family=0, *args, **kwargs):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Skip ``live`` and ``live_offline`` tests unless HAKF_LIVE=1."""
+    """Skip ``live`` tests unless HAKF_LIVE=1; handle ``extras`` tests (see _extras_hook)."""
+    _extras_hook(config, items)
     if os.environ.get("HAKF_LIVE") == "1":
         return
     skip = pytest.mark.skip(reason="live test: set HAKF_LIVE=1 to run")
     for item in items:
         if "live" in item.keywords or "live_offline" in item.keywords:
             item.add_marker(skip)
+
+
+def _extras_hook(config, items):
+    """Plain run: skip ``extras`` tests if the extra is absent. ``-m extras``: they fail instead."""
+    import importlib.util
+
+    selected = "extras" in (config.getoption("-m") or "")
+    present = all(importlib.util.find_spec(m) for m in ("slack_sdk", "gidgethub"))
+    if present:
+        return
+    for item in items:
+        if "extras" not in item.keywords:
+            continue
+        if selected:
+            item.add_marker(pytest.mark.usefixtures("_extras_missing"))
+        else:
+            item.add_marker(pytest.mark.skip(reason="extras not installed (use -m extras)"))
+
+
+@pytest.fixture
+def _extras_missing():
+    pytest.fail("slack-sdk / gidgethub missing: use .venv-extras with --extra slack --extra github")
 
 
 @pytest.fixture(autouse=True)

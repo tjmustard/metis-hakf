@@ -30,6 +30,8 @@ judge = ["dspy>=3.5.0"]
 connectors = ["watchfiles>=1.0"]
 mcp = ["mcp"]
 hnx = ["hypernetx>=2.4"]
+slack = ["slack-sdk>=3.48.0"]
+github = ["gidgethub>=6.0.1"]
 
 [project.scripts]
 hakf = "hakf.cli:app"
@@ -58,6 +60,7 @@ testpaths = ["tests"]
 markers = [
     "live: needs network or credentials; skipped unless HAKF_LIVE=1",
     "live_offline: live inputs, no network; socket guard stays on; skipped unless HAKF_LIVE=1",
+    "extras: needs the [slack]/[github] extras installed (run in .venv-extras with -m extras)",
 ]
 
 [tool.ruff]

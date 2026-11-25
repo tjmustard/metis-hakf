@@ -10,7 +10,7 @@ intent: "Under TJ one-time network grant, verify the slack-sdk and gidgethub whe
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, licenses/allowlist.toml, ".gitignore", tests/conftest.py, tests/unit/test_licences.py, tests/unit/test_extras_imports.py, spec/compiled/architecture.yml]
@@ -91,10 +91,10 @@ outcome (the mission §3 fallback), not a slice defect.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: requirements 1-2 in a scratch dir; write the evidence into the slice report.
-- [ ] Task 2: requirement 3 and the diff check (revert on failure).
-- [ ] Task 3: requirements 4-5 (tests first).
-- [ ] Task 4: requirements 6-7. Then the oracle (plain and extras runs).
+- [x] Task 1: requirements 1-2 in a scratch dir; write the evidence into the slice report.
+- [x] Task 2: requirement 3 and the diff check (revert on failure).
+- [x] Task 3: requirements 4-5 (tests first).
+- [x] Task 4: requirements 6-7. Then the oracle (plain and extras runs).
 
 ## 4. The Negative Space (Constraints)
 
@@ -108,11 +108,11 @@ outcome (the mission §3 fallback), not a slice defect.
 
 ## Proof contract
 
-- [ ] Licence, transitive-tree and import evidence (file:line, Python versions) is recorded.
-- [ ] The `uv.lock` diff only adds packages; the licence test passes; new entries are pending TJ
+- [x] Licence, transitive-tree and import evidence (file:line, Python versions) is recorded.
+- [x] The `uv.lock` diff only adds packages; the licence test passes; new entries are pending TJ
   review. Or: everything reverted, with the failing fact named.
-- [ ] The offline scratch sync succeeded, and the extras run exits 0 in `.venv-extras`.
-- [ ] The oracle exits 0.
+- [x] The offline scratch sync succeeded, and the extras run exits 0 in `.venv-extras`.
+- [x] The oracle exits 0.
 
 ## Source material
 
