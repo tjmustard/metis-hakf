@@ -10,7 +10,7 @@ intent: "Implement GitMarkdownStore with staging bundles, immutable snapshots be
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_store
 parent: null
 hacf_touches: ["src/hakf/store/**", src/hakf/instance.py, "tests/contract/**", tests/unit/test_git_store.py, spec/compiled/architecture.yml]
@@ -100,19 +100,19 @@ approve; HOTL) is **not** here. It lives in slice 10, which calls `promote` afte
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `src/hakf/store/__init__.py`, `base.py` (ABCs, `SnapshotRef`, `SnapshotView`, errors).
-- [ ] Task 2: `git_markdown.py`: `init`, `current`, `read` (load the snapshot nodes with
+- [x] Task 1: `src/hakf/store/__init__.py`, `base.py` (ABCs, `SnapshotRef`, `SnapshotView`, errors).
+- [x] Task 2: `git_markdown.py`: `init`, `current`, `read` (load the snapshot nodes with
   `nodefile.load_node`, filter by scope and `as_of`, filter edges by visibility).
-- [ ] Task 3: `stage_bundle` writes `graph/.staging/<bundle_id>/` (`bundle_id` = `b-<ts>-<6 hex>`
+- [x] Task 3: `stage_bundle` writes `graph/.staging/<bundle_id>/` (`bundle_id` = `b-<ts>-<6 hex>`
   from the injected clock and a seeded/uuid4 suffix) using `resolve_inside`.
-- [ ] Task 4: `promote` with the steps in Mini-requirement 3, including the `fault` hook and the
+- [x] Task 4: `promote` with the steps in Mini-requirement 3, including the `fault` hook and the
   `fsync` helpers (`os.fsync` on files; `os.open(dir, O_RDONLY)` + fsync for dirs).
-- [ ] Task 5: retention and `config/store.yaml` loading.
-- [ ] Task 6: the contract suite. Crash tests run `promote` in a subprocess whose `fault` calls
+- [x] Task 5: retention and `config/store.yaml` loading.
+- [x] Task 6: the contract suite. Crash tests run `promote` in a subprocess whose `fault` calls
   `os._exit(1)` at the named point, then assert that the old revision is fully readable. The
   concurrency test uses 2 `multiprocessing` processes promoting bundles staged on the same base,
   and asserts one `RevisionConflict`.
-- [ ] Task 7: the oracle, then `ensure-node`.
+- [x] Task 7: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

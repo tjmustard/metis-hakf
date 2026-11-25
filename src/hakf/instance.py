@@ -28,7 +28,7 @@ _DEFAULT_CONFIGS: dict[str, dict] = {
         ],
     },
     "connectors.yaml": {"roots": []},
-    "store.yaml": {"journal_mode": "WAL"},
+    "store.yaml": {"journal_mode": "WAL", "retain_snapshots": 3},
     "packet.yaml": {"min_budget": 256, "token_margin": 0.10},
     "flags.yaml": {"max_line_bytes": 16384},
     "bootstrap.yaml": {"cap": 25},

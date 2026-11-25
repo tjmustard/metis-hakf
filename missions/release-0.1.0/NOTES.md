@@ -18,6 +18,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.2) ensure-node --from-spec skips glob touches and architecture.yml (owned by hakf_scaffold); the globs were set with --files, and the updater then marked hakf_scaffold dirty too. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.3) init_instance and ratify_source also require a human actor + confirmer and verify_drift (a record must not bless a drifted Canon); missing template_id is reported as a missing field. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.4) ensure-node skipped file ownership of hakf_compiler: hakf_scaffold's glob already owns src/hakf/**; the updater therefore flags hakf_scaffold dirty too. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.5) Crash-test subprocess runners must assert empty stderr: a runner that dies on a bad argument also exits 1 and makes every os._exit crash test pass vacuously. anchors: none
 
 ## Lore capture
 
