@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.1.0.1 | 01-scaffold-licence | executed |  | 2026-11-25T06:50:37+00:00 executed |
+| OPR.0.1.0.1 | 01-scaffold-licence | executed |  | 2026-11-25T06:54:17+00:00 executed |
 | OPR.0.1.0.2 | 02-core-models | compiled | OPR.0.1.0.1 | 2026-11-25T06:32:03+00:00 compiled |
 | OPR.0.1.0.3 | 03-canon | compiled | OPR.0.1.0.2 | 2026-11-25T06:32:03+00:00 compiled |
 | OPR.0.1.0.4 | 04-hypergraph-compiler | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:03+00:00 compiled |

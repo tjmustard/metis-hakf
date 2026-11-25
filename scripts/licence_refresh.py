@@ -11,7 +11,10 @@ import sys
 import urllib.request
 from pathlib import Path
 
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 floor
+    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 
