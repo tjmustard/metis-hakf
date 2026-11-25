@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: full suite 1310 passed/57 skipped exit 0; loader probes all raise; src/uv.lock diff empty
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

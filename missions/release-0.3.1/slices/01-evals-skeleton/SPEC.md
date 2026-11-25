@@ -2,7 +2,7 @@
 id: OPR.0.3.1.1
 slice: 01-evals-skeleton
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add the top-level evals/ package with versioned pydantic sample and rep
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/__init__.py, evals/schemas.py, evals/thresholds.py, evals/reports.py, config/evals.yaml, tests/unit/test_evals_skeleton.py, pyproject.toml]
@@ -96,15 +96,15 @@ proves it before anything else.
 
 ## Proof contract
 
-- [ ] `evals/schemas.py` models round-trip and reject unknown fields and wrong `schema_version` (tests).
-- [ ] `config/evals.yaml` matches mission §5.4; the loader rejects missing/unknown keys and bad statuses,
+- [x] `evals/schemas.py` models round-trip and reject unknown fields and wrong `schema_version` (tests).
+- [x] `config/evals.yaml` matches mission §5.4; the loader rejects missing/unknown keys and bad statuses,
   and has no numeric defaults (tests).
-- [ ] `write_report` writes only under `tests/candidate_outputs/<version>/<run_id>/` and refuses
+- [x] `write_report` writes only under `tests/candidate_outputs/<version>/<run_id>/` and refuses
   `tests/fixtures/` (tests).
-- [ ] Importing `evals.*` loads no forbidden heavy module; `src/hakf` imports nothing from `evals`
+- [x] Importing `evals.*` loads no forbidden heavy module; `src/hakf` imports nothing from `evals`
   (tests).
-- [ ] `git diff 2178438 -- src uv.lock` is empty.
-- [ ] The oracle exits 0.
+- [x] `git diff 2178438 -- src uv.lock` is empty.
+- [x] The oracle exits 0.
 
 ## Source material
 
