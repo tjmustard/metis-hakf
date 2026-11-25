@@ -46,7 +46,9 @@ four gaps:
 4. **The v0.1.0 audits deferred follow-ups.** Two are latent correctness gaps in trust and approval.
 
 Two further facts are known now (red team):
-- **The `[judge]` extra cannot reach Anthropic as locked** (RT-201). TJ decided R201: A, a lock-change slice 10.
+- **The red team's RT-201 said the `[judge]` extra cannot reach Anthropic as locked.** TJ chose A (a
+  lock-change slice). Slice 10's first build then showed that the premise is false: dspy 3.5.0 routes
+  `anthropic/` natively. No lock change is needed (R232).
 - **Two library facts can only be checked on TJ's machine** (RT-208): the `CrossEncoder` constructor
   kwargs in sentence-transformers, and the dspy usage API. The live preflight (R208) checks both
   before any spend.
@@ -67,8 +69,8 @@ Two further facts are known now (red team):
 **Score: 9/10.**
 - **Settled:** each design point rests on code read at `6c63702`. TJ's v0.2.0 Q1-Q7 are binding.
   All 31 red-team findings have a decision in §5.0.
-- **Open:** nothing. TJ answered R201 with A (row `qitem-20261125152416-0aafef068fc23309`), so
-  slice 10 is the lock change and T4 stays on the tag gate.
+- **Open:** nothing. TJ answered R201 with A (row `qitem-20261125152416-0aafef068fc23309`). R232
+  then found that no lock change is needed; slice 10 pins the native route. T4 stays on the tag gate.
 - **Held back from 10:** two library facts (RT-208) stay unverified until TJ's live preflight:
   - `CrossEncoder.__init__` taking `token`, `local_files_only`, `revision`, `trust_remote_code`,
     `device` and `max_length`;
@@ -111,7 +113,7 @@ Two further facts are known now (red team):
 | 7 | `07-judge-metering-budget` | `hakf_gates_judge` | `config/prices.yaml`, metering from provider usage, a process-wide `BudgetMeter` that charges every provider call, unpriced/unverified refusal, redaction (R202-R204, R215, R216, R221) |
 | 8 | `08-bench-triage` | `hakf_surface` | `hakf bench triage` and `benchmarks/baseline-v0.2.0.json`; v0.1.0 baseline byte-identical (R224); `hakf curate` honours `config/triage.yaml` (R229) |
 | 9 | `09-live-harness` | `hakf_live` (new) | The shadow-mode live harness, route diff, live preflight, `live_offline` marker, `.gitignore`, secret scan (R205, R208-R210, R217, R226); non-positive prices refused before spend (R230) |
-| 10 | `10-judge-provider-lock` | `hakf_scaffold` | The `[judge]` provider lock change under TJ's one-time network grant (R201 = A): confirm the extra from dspy 3.5.0's source, `uv lock`, admit new packages as pending TJ review, or stop with no lock change |
+| 10 | `10-judge-provider-lock` | `hakf_scaffold` | **No lock change** (R232): record that dspy 3.5.0 reaches Anthropic natively, pin that route in the live preflight (`check_dspy`), and raise the `[judge]` floor to `dspy>=3.5.0` if the lock diff is one specifier line |
 | 11 | `11-docs` | `hakf_scaffold` | The README authority list, the live-run runbook with cost/time estimates, the CHANGELOG |
 
 ### TJ-run steps (no seat runs or promotes these)
@@ -164,7 +166,7 @@ The Draft's US-201..US-217 stand, amended where §5.0 says so. US-218..US-226 ar
 | US-214 | Discard a staged bundle (R206) | `hakf discard <id> --reason <text>` (TTY confirmer, human only) appends to `queue/bundles/discarded.jsonl`. A bundle with R4 `events` is refused. A discarded bundle is refused by approve and auto-promote, ignored by `_pending_for`, and shown as `DISCARDED` by `hakf judge` | 3 |
 | US-215 | An empty seed cannot lock an instance out (R228) | A node-free seed is approved like any node-free bundle, which applies its demotion events. `hakf bootstrap` refuses only when the snapshot holds a node, so it re-runs after an empty seed. `EmptySeed` does not exist | 3 |
 | US-216 | `min_provenance_refs >= 1` | A template with 0 fails `TemplateRegistry` load. The starter templates still load | 2 |
-| US-217 | Offline CI unchanged | `UV_OFFLINE=1 uv run --frozen pytest -q` passes with no extras installed and the socket guard on. `uv.lock` changes only in slice 10 (R201 = A). The licence test reports 0 forbidden or unknown | all |
+| US-217 | Offline CI unchanged | `UV_OFFLINE=1 uv run --frozen pytest -q` passes with no extras installed and the socket guard on. No package is added to `uv.lock`. Its only permitted change is slice 10's `dspy` floor specifier line (R232). The licence test reports 0 forbidden or unknown | all |
 | US-227 | `hakf curate` uses the configured triage (R229) | `hakf curate` and `hakf triage` build Stage B from `config/triage.yaml` through one helper, so a T\* applied at T5 reaches both | 8 |
 | US-218 | Protocols frozen, mechanically (R214) | `tests/unit/test_protocols_frozen.py` compares live signatures and schemas against `tests/unit/protocols_v0.1.0.json`, taken at `6c63702` | 1 |
 | US-219 | Every provider call charged (R202) | A stub dspy that returns an unparseable verdict *with* usage charges the meter. One without usage charges the ceiling. Neither is ever zero. The next call over the cap is refused | 7 |
@@ -185,7 +187,7 @@ mirror RT-ids. Slices cite R-ids.
 
 | R | Finding (sev) | Decision |
 |---|---|---|
-| R201 | RT-201 (Crit) `[judge]` cannot reach Anthropic | **TJ: A** (row `qitem-20261125152416-0aafef068fc23309`). Slice 10 is a lock-change slice with a one-time network grant for that slice only. It confirms from dspy 3.5.0's source which extra serves `anthropic/`, preferring `dspy[anthropic]` over litellm (litellm only if dspy cannot reach Anthropic without it, and only if its wheel passes the licence check). It adds the extra to `[judge]` and runs `uv lock` (additions only). New packages get allowlist entries marked pending TJ review (Q5 B). Any failing package means a full revert and no lock change. T4 stays on the v0.2.0 tag gate. The provider prefix stays one constant (`JUDGE_PROVIDER_PREFIX` in `defaults.py`), which slice 10 may change |
+| R201 | RT-201 (Crit) `[judge]` cannot reach Anthropic | **TJ: A** (row `qitem-20261125152416-0aafef068fc23309`). Slice 10 is a lock-change slice with a one-time network grant for that slice only. It confirms from dspy 3.5.0's source which extra serves `anthropic/`, preferring `dspy[anthropic]` over litellm (litellm only if dspy cannot reach Anthropic without it, and only if its wheel passes the licence check). It adds the extra to `[judge]` and runs `uv lock` (additions only). New packages get allowlist entries marked pending TJ review (Q5 B). Any failing package means a full revert and no lock change. T4 stays on the v0.2.0 tag gate. The provider prefix stays one constant (`JUDGE_PROVIDER_PREFIX` in `defaults.py`), which slice 10 may change **Superseded in its lock-change part by R232:** no extra is needed. |
 | R202 | RT-202 (Crit) cap fails open on errors | Accept. `DspyJudge` charges the process meter **after the provider call returns and before parsing**, whatever the outcome. Usage is missing on a call that started → charge the **ceiling**: `(ceil(prompt_bytes / 2) × input + max_tokens × output) / 1e6`, flagged `estimated: true`, and return `JudgeError(detail="usage_unavailable")`. An exception raised after the call started charges the ceiling too. Only refusals *before* the call (unpriced, unverified, budget, MissingExtra) charge nothing. Never charge zero for a started call. The meter keeps every charge (`{judge_id, model, input_tokens, output_tokens, cost_usd, estimated, outcome}`; key corrected by R231), so errored spend reaches `cost.json`. `JudgeError` stays unchanged (H6) |
 | R203 | RT-203 (High) one meter per ensemble | Accept the singleton. `hakf.gates.budget.get_budget_meter()` is created once per process from env/config. `reset_budget_meter()` is for tests only. `build_ensemble(..., meter=None)` uses the singleton. Overshoot bound: calls are serial, so spend ≤ cap + one call's ceiling. `max_tokens` comes from `judges.yaml: max_tokens` (default 1024) |
 | R204 | RT-204 (High) guards only in validate | Accept. At run time `DspyJudge` refuses before the call: `unpriced_model` (no price for the resolved model, env overrides included); `unverified_price` (entry `unverified: true` and `HAKF_ACCEPT_UNVERIFIED_PRICES` ≠ `1`). The cap is parsed strictly: a finite float > 0, else `BudgetConfigError` when the meter is built (the live test fails, never skips). `hakf validate`: unpriced → FAIL; unverified → WARN |
@@ -216,6 +218,7 @@ mirror RT-ids. Slices cite R-ids.
 | R229 | Replan OPR.0.2.0.5 (audit row `qitem-20261125144910-60acf472`, deviation 1, a mission gap): `hakf curate` builds `Curator(...)` with no `triage_config` (`cli.py:381`, true since v0.1.0). Its Stage B therefore uses `TriageConfig()` defaults for temperature and every threshold, though `label_order` reaches it through the config-built adapter. A T\* applied at T5 would change `hakf triage` but not `hakf curate` | Resolve decision (wiring; no TJ question). **The fix goes into slice 08** (`hakf_surface`): it already edits `cli.py`, is unfinished and not in flight, and runs before slice 09 and T5. One helper, `_triage_config(root)`, feeds both `hakf triage` and `hakf curate` (`Curator(..., triage_config=…)`). It was checked at replan to be the only `Curator(` construction in `src/`. No change to `Curator`, the engine or any threshold. Slice 08 now also depends on slice 07, which edits the same `Curator(...)` line and already runs first in mission order. Rejected: a new slice (more ceremony for a one-line wiring change plus tests); slice 07 (judge metering, a different concern). Slice 05 is not changed. New US-227. Commit trailer `HACF-Replan-Of: OPR.0.2.0.5` |
 | R230 | Slice 07 audit (row `qitem-20261125145922-cffe8479`, finding F-A): the shipped prices are `0.0` placeholders. Under T0's old option "run T4 with `HAKF_ACCEPT_UNVERIFIED_PRICES=1`", every charge is $0, so the $5 cap (TJ, Q6 A) never trips. The code matches R202/R221; the plan was the gap | Resolve decision (from the artifacts; it narrows TJ's options at T0 but takes no policy from TJ: the Q6 A cap only means something with positive prices). **Both:** (1) in code, a price with `input <= 0` or `output <= 0` is no price. `DspyJudge` refuses it before spend with `unpriced_model`, whatever `HAKF_ACCEPT_UNVERIFIED_PRICES` says; `hakf validate` FAILs on it; the live preflight `check_prices` gates T4; and negative provider usage is charged at the ceiling. (2) **T0 changes:** TJ must enter real positive prices before any live run, and the override only waives the missing `source`/`as_of`. Placed in **slice 09** (unfinished, owns the live preflight, runs before T4). Slice 07 stays audited; slice 09 edits its code. Commit trailer `HACF-Replan-Of: OPR.0.2.0.7` |
 | R231 | Slice 07 audit, finding F-B: R202 named the charge-row key `usd`; the audited code uses `cost_usd`. A parse failure is charged with `outcome: "ok"` while its `JudgeError.kind` is `parse_failure` | Align the specs to the audited code: R202's key text corrected; slice 09 reads `cost_usd` and must not expect a `parse_failure` outcome in `cost.json`. No code change |
+| R232 | Replan OPR.0.2.0.10 (builder halt, row `qitem-20261125153130-1f93c09c`): RT-201's premise is false for dspy 3.5.0. dspy vendors `lm15` (`dspy/_vendor/lm15/providers/anthropic.py`) and routes `anthropic/…` natively (`dspy/clients/engines/lm15_engine.py:69`). `anthropic` and `litellm` are optional extras, and litellm is only the optional `engine="litellm"` backend. In a scratch env from the **unchanged** lock, with neither SDK installed, `dspy.LM("anthropic/…")` resolved to `AnthropicLM`, and `check_dspy()` returned `[]`. Resolve had accepted RT-201 from the package metadata alone | Lead's ruling, adopted: **no lock change.** Adding `dspy[anthropic]` would put an unused SDK and its dependencies into the lock and allowlist with no effect on routing. TJ's intent (T4 reaches Anthropic, T4 on the tag gate) is kept by the narrower path; the lead informs TJ. Slice 10 is recompiled: (1) record the evidence; (2) `check_dspy` also proves an `anthropic/` LM is built without importing `litellm` or `anthropic`, so a dspy bump that drops native routing fails the preflight before spend; (3) the `[judge]` floor moves from `dspy>=3.4.1` to `>=3.5.0`, the verified version, under TJ's slice-10 `uv lock` grant, only if the `uv.lock` diff is that one specifier line, else it is reverted. `JUDGE_PROVIDER_PREFIX` is unchanged. Commit trailer `HACF-Replan-Of: OPR.0.2.0.10` |
 | RMP | MP-1..MP-4 | Applied to `HAKF_Living_Master_Plan.md` (Change Log, 2026-11-25 resolve entry): MP-1 records the merge, tag, push and rewrite with shas; MP-2 makes Done-when testable (§8); MP-3 rewords the bundled-runtime constraint per R213; MP-4 adds T0 and names R201's owner |
 
 ### 5.1 Architecture and trade-offs (carried from the Draft, amended)
@@ -329,7 +332,7 @@ One slice at a time on the build loop.
 ### 5.5 Dependencies
 - **No new package** in slices 1-9 and 11. They use `numpy` (core) and the locked `[triage]` and
   `[judge]` extras.
-- Slice 10 is the only place `uv.lock` may change (TJ, R201 A), and only by adding the `[judge]` provider's packages.
+- No package is added to `uv.lock` (R232). Slice 10 may change only the `dspy` floor specifier line.
 - No `datasets`, `pyarrow`, `optimum`, GPU `torch` or `nvidia-*`.
 
 ### 5.6 Licence verification
@@ -354,7 +357,7 @@ One slice at a time on the build loop.
 ## 6. Negative Constraints
 - **DO NOT** change a frozen protocol signature or the `JudgeError`/`JudgeVerdict` schemas (H6). A
   needed change is a finding, stated in the slice report.
-- **DO NOT** add any package to `uv.lock` outside slice 10 (TJ, R201 A).
+- **DO NOT** add any package to `uv.lock` in v0.2.0 (R232).
 - **DO NOT** add `datasets`, `pyarrow`, `optimum`, a GPU `torch` or `nvidia-*`.
 - **DO NOT** download weights or datasets from code or tests. No `hf_hub_download`,
   `snapshot_download` or `load_dataset` in `src/` or `tests/`.
@@ -379,7 +382,7 @@ One slice at a time on the build loop.
 | ID | Risk | Mitigation |
 |---|---|---|
 | R-1 (carried) | Mocks pass where real models fail | The shadow-mode live run (T4) and the route diff. The risk closes when the divergences are triaged (T5) |
-| R-2 | The judge provider is not in the lock | Slice 10 (TJ, R201 A). If its stop rule fires, T4 cannot run, and the lead takes it to TJ |
+| R-2 | A dspy bump drops the native `anthropic/` route | Slice 10's `check_dspy` route check fails the T3/T4 preflight before spend (R232) |
 | R-3 | sentence-transformers kwargs or the dspy usage API differ from the stubs | The live preflight (R208) fails before spend; a mismatch becomes a replan of slice 5 or 7 |
 | R-4 | CPU `-large` is slow on long premises | `max_length` and `batch_size` in config. `-base` drives T4. The runbook gives estimates |
 | R-5 | Real probabilities route the golden fixtures differently | Recorded, not gated. Retuning is v0.5.0 |
@@ -394,7 +397,7 @@ One slice at a time on the build loop.
 ## 8. Success Metrics
 - **Offline suite:** `UV_OFFLINE=1 uv run --frozen pytest -q` exits 0 with ≥ 443 passed. `ruff check`
   and `ruff format --check` are clean. The licence test reports 0 forbidden or unknown. `uv.lock`
-  changes only in slice 10, by additions.
+  adds no package (R232).
 - **H6:** `tests/unit/test_protocols_frozen.py` passes at mission close.
 - **Calibration:** on synthetic T=2.0 logits, T\* is recovered within ±0.1 and ECE drops.
 - **F1-F4:** each is covered by a test that fails on `6c63702` and passes after its slice.
@@ -420,7 +423,7 @@ One slice at a time on the build loop.
 | OPR.0.2.0.7 | slices/07-judge-metering-budget | Meter every DSPy judge call in tokens and USD from a config price table, charge a strictly parsed process-wide budget for every started call (a ceiling when usage is missing), and refuse unpriced, unverified or over-cap calls before spend. |
 | OPR.0.2.0.8 | slices/08-bench-triage | Add hakf bench triage to time Stage B per claim and commit benchmarks/baseline-v0.2.0.json with packet, Stage A and mock triage numbers, leaving the v0.1.0 baseline byte-identical, and make hakf curate build Stage B from config/triage.yaml as hakf triage does. |
 | OPR.0.2.0.9 | slices/09-live-harness | Build the TJ-run live harness: a shadow-mode golden rerun where mocks drive state and live models are recorded, a route diff, a pre-spend preflight, a guard-on live_offline marker, git-ignored candidate outputs and a secret scan, all tested offline. |
-| OPR.0.2.0.10 | slices/10-judge-provider-lock | Under TJ's one-time network grant, confirm from dspy 3.5.0's source which extra reaches Anthropic, add it to [judge], lock it and admit every new package through the licence allowlist as pending TJ review, or stop with no lock change if any package fails. |
+| OPR.0.2.0.10 | slices/10-judge-provider-lock | Record that dspy 3.5.0 already reaches Anthropic natively (no lock change, R232), pin that route in the live preflight, and raise the [judge] dspy floor to the verified 3.5.0 if the lock diff is one specifier line. |
 | OPR.0.2.0.11 | slices/11-docs | Document v0.2.0: restore the README source-authority list from the Canon (tested), add the TJ live-run runbook T0-T5 with sourced estimates and the new verbs, and write the CHANGELOG entry. |
 <!-- END HACF GENERATED: slices -->
 

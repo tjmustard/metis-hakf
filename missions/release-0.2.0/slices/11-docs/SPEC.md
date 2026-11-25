@@ -118,4 +118,4 @@ N/A (non-visual slice).
 ## Dependencies
 
 - Slice 9 (the recorded shadow judge call count and the live test names).
-- Slice 10 (TJ, R201 A: the `--extra judge` command and any provider-prefix change it records). T4 is on the tag gate.
+- Slice 10 (R232: no new extra; T4 uses the existing `--extra judge`, and the runbook notes that the preflight checks dspy's native `anthropic/` route). T4 is on the tag gate.

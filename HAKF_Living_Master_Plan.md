@@ -200,9 +200,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
   - [ ] **T3:** the live calibration and triage bench.
   - [ ] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
-        real judges see the same inputs and are recorded; step 11 shadows NLI only. Its Anthropic
-        provider is added to the lock by slice 10 under TJ's one-time network grant (TJ, R201 A,
-        row `qitem-20261125152416-0aafef068fc23309`); T4 stays on the v0.2.0 tag gate.
+        real judges see the same inputs and are recorded; step 11 shadows NLI only. The locked dspy
+        3.5.0 reaches Anthropic natively (its vendored `lm15`), so no provider package is added
+        (mission R232). T4 stays on the v0.2.0 tag gate (TJ, R201 A).
   - [ ] **T5:** TJ reviews `tests/candidate_outputs/`, applies T\* and the baseline, and triages each
         route divergence in the Change Log.
 - [ ] **Credentials (RT-M06):**
@@ -576,3 +576,10 @@ New (2026-11-25):
     network grant, preferring `dspy[anthropic]` over litellm.
   - New packages are marked pending TJ review, and any failing package means no lock change.
   - T4 stays on the v0.2.0 tag gate.
+- `2026-11-25`: **Replan R232** (spec-resolve; builder halt on slice 10, row
+  `qitem-20261125153130-1f93c09c`): RT-201's premise was false.
+  - dspy 3.5.0 routes `anthropic/` natively through its vendored `lm15`, as checked from source and
+    from a scratch env built on the unchanged lock.
+  - **No lock change** (the lead's ruling, keeping TJ's intent).
+  - Slice 10 now pins the native route in the live preflight and raises the `[judge]` floor to
+    `dspy>=3.5.0` if the lock diff is one line.

@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 13
-  STORY: 8
+  STORY: 9
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -858,3 +858,48 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.9
+- id: STORY-0009
+  type: story
+  title: 'Replan R232: dspy 3.5.0 reaches Anthropic natively, so no lock change; the
+    preflight pins the route (slice 10)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0009-replan-r232-dspy-3-5-0-reaches-anthropic-natively-so-no-lock.md
+  content_sha256: 1f2e8eb2cde755a06387b73dbdf756d42ea5403cb273cdaa6d673d154f70b4f4
+  anchors:
+    components:
+    - hakf_scaffold
+    - hakf_live
+    - hakf_gates_judge
+    files:
+    - pyproject.toml
+    - uv.lock
+    - src/hakf/live/preflight.py
+    - src/hakf/defaults.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0002
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T15:33:38+00:00'
+    source: OPR.0.2.0.10
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T15:33:38+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.10
