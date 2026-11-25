@@ -515,3 +515,11 @@ def test_validate_is_quiet_when_the_revisions_agree_or_one_is_unset(root):
         MISMATCH.replace("revision: aaa", "revision: null")
     )
     assert "WARN" not in hakf("validate", "--root", root).output
+
+
+@pytest.mark.parametrize("verb", ["triage", "curate"])
+def test_scorer_help_names_the_triage_extra(verb):
+    # Rich markup would eat an unescaped [triage] as a tag and render "needs the  extra".
+    result = runner.invoke(cli.app, [verb, "--help"], env={"COLUMNS": "200", "NO_COLOR": "1"})
+    assert result.exit_code == 0
+    assert "[triage]" in result.output

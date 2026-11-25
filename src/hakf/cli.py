@@ -53,7 +53,7 @@ ScorerOpt = Annotated[
     typer.Option(
         "--scorer",
         help="NLI scorer: mock (default, offline) or cross-encoder. The cross-encoder is opt-in:"
-        " it needs the [triage] extra and local model weights, and never downloads.",
+        " it needs the \\[triage] extra and local model weights, and never downloads.",
     ),
 ]
 
