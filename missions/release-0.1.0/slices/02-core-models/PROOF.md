@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: oracle exit 0 at ee7111a: 89 unit tests incl. id grammar, slug injectivity, path escape, model rules, node round-trip
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

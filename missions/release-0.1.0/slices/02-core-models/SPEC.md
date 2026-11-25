@@ -2,7 +2,7 @@
 id: OPR.0.1.0.2
 slice: 02-core-models
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Define HAKF's Pydantic models, closed id grammar with an injective slug
 depends_on: [OPR.0.1.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_core_models
 parent: null
 hacf_touches: ["src/hakf/core/**", tests/unit/test_ids_paths.py, tests/unit/test_models.py, tests/unit/test_nodefile.py, "tests/fixtures/nodes/**", spec/compiled/architecture.yml]
