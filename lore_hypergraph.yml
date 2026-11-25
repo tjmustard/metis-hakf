@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 19
+  ADR: 24
   STORY: 14
   CANON: 0
 nodes:
@@ -1338,3 +1338,220 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.9
+- id: ADR-0020
+  type: decision
+  title: Example instances ship hakf init revision 0; validate is read-only and runs
+    on copies
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0020-example-instances-ship-hakf-init-revision-0-validate-is-read.md
+  content_sha256: fd6f73c4e0e9e7d901c39c982c5e09552de00c3abeb6cfeb7162ea9b30f11c92
+  anchors:
+    components:
+    - hakf_scaffold
+    - hakf_store
+    files:
+    - src/hakf/cli.py
+    - examples/reaction-screening/graph/**
+    symbols: []
+  planned:
+    components:
+    - hakf_evals
+    files:
+    - examples/chem-cat-opt-v1/graph/**
+    - tests/unit/test_chem_cat_instance.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T21:00:53+00:00'
+    source: OPR.0.3.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T21:00:53+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.1
+- id: ADR-0021
+  type: decision
+  title: Gold provenance uses root-relative source ids rewritten at publish; none
+    may be skipped
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0021-gold-provenance-uses-root-relative-source-ids-rewritten-at-p.md
+  content_sha256: 16a17396beda594e9dd19f17df38009869b57132545f5315ab4b51369c221029
+  anchors:
+    components:
+    - hakf_connectors
+    - hakf_gates_judge
+    files:
+    - src/hakf/connectors/local_fs.py
+    - src/hakf/gates/provenance.py
+    symbols: []
+  planned:
+    components:
+    - hakf_evals
+    files:
+    - evals/corpus.py
+    - examples/chem-cat-opt-v1/gold/**
+    - tests/unit/test_corpus_gold.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T21:00:57+00:00'
+    source: OPR.0.3.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T21:00:57+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.1
+- id: ADR-0022
+  type: decision
+  title: Corpus chemistry/governance split is enforced per node; inter edges carry
+    the coupling
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0022-corpus-chemistry-governance-split-is-enforced-per-node-inter.md
+  content_sha256: e38cffc0cdfe0daffdf931d5adc099830ec0e44e8e1c520340926ce90f609a63
+  anchors:
+    components:
+    - hakf_core_models
+    - hakf_canon
+    files:
+    - src/hakf/core/models.py
+    - src/hakf/core/templates.py
+    symbols: []
+  planned:
+    components:
+    - hakf_evals
+    files:
+    - examples/chem-cat-opt-v1/gold/**
+    - examples/chem-cat-opt-v1/sources/**
+    - tests/unit/test_corpus_gold.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T21:00:59+00:00'
+    source: OPR.0.3.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T21:00:59+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.1
+- id: ADR-0023
+  type: decision
+  title: Test/eval releases never change src/; a failing new test stops the slice
+    for a lead replan
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0023-test-eval-releases-never-change-src-a-failing-new-test-stops.md
+  content_sha256: ecde100f4633918f386bbf3250248dbed701c4479bfa8e35ed26287ec4434578
+  anchors:
+    components:
+    - hakf_golden_slice
+    files:
+    - tests/integration/conftest.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/integration/test_e2e_golden_8.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T21:01:02+00:00'
+    source: OPR.0.3.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T21:01:02+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.1
+- id: ADR-0024
+  type: decision
+  title: Corpus licences are verified at DOI landing pages by a pinned procedure under
+    a TJ grant
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0024-corpus-licences-are-verified-at-doi-landing-pages-by-a-pinne.md
+  content_sha256: c607e9800e51273eeb32182be4ee7d8f0a3f425655f3769a60b0a9cf0ef7f73f
+  anchors:
+    components:
+    - hakf_scaffold
+    files:
+    - licenses/allowlist.toml
+    symbols: []
+  planned:
+    components: []
+    files:
+    - licenses/doi_denylist.toml
+    - licenses/corpus_sources.toml
+    - tests/unit/test_corpus_guard.py
+    - examples/chem-cat-opt-v1/ATTRIBUTION.md
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T21:01:05+00:00'
+    source: OPR.0.3.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T21:01:05+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.1
