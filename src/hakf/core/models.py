@@ -199,7 +199,9 @@ class GapFlag(_Strict):
 
     flag_id: str
     ts: AwareDatetime
-    kind: Literal["gap", "patch", "contradiction_rejected", "ratification_missing"]
+    kind: Literal[
+        "gap", "patch", "contradiction_rejected", "ratification_missing", "secret_quarantined"
+    ]
     effective_scopes: list[str]
     intent: str
     node_refs: list[str] = Field(default_factory=list)

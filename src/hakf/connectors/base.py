@@ -1,7 +1,8 @@
 """The ``SourceConnector`` ABC and the SQLite state store (R17).
 
-The state store holds cursors, processed chunks and work items. ``commit_chunks`` writes all
-three in one ``BEGIN IMMEDIATE`` transaction, so a crash leaves nothing half-enqueued.
+The state store holds cursors, processed chunks, work items and quarantined chunks.
+``commit_chunks`` writes them in one ``BEGIN IMMEDIATE`` transaction, so a crash leaves nothing
+half-enqueued.
 """
 
 import json
@@ -40,6 +41,15 @@ CREATE TABLE IF NOT EXISTS work_items (
     state TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS quarantined_chunks (
+    chunk_hash TEXT PRIMARY KEY,
+    connector_id TEXT NOT NULL,
+    source_id_sha256 TEXT NOT NULL,
+    section_path_sha256 TEXT NOT NULL,
+    pattern_id TEXT NOT NULL,
+    scanner_version INTEGER NOT NULL,
+    ts TEXT NOT NULL
+);
 """
 
 
@@ -52,6 +62,17 @@ class WorkItem:
     payload: dict[str, Any]
     state: str
     created_at: str
+
+
+@dataclass(frozen=True)
+class Quarantine:
+    """One chunk withheld by the secret scanner: hashes and a pattern id, never content."""
+
+    chunk_hash: str
+    source_id_sha256: str
+    section_path_sha256: str
+    pattern_id: str
+    scanner_version: int
 
 
 class SourceConnector(ABC):
@@ -83,7 +104,7 @@ class StateStore:
     """SQLite state at ``<root>/queue/state/connector_state.sqlite`` in WAL mode."""
 
     def __init__(self, root: Path | str, clock: Clock | None = None) -> None:
-        """Open (creating if absent) the database and its three tables."""
+        """Open (creating if absent) the database and its tables."""
         self.path = Path(root) / STATE_RELPATH
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._clock = clock or SystemClock()
@@ -128,12 +149,14 @@ class StateStore:
         watermark: str,
         chunks: Iterable[Chunk],
         fault: Callable[[], None] | None = None,
+        quarantined: Iterable[Quarantine] = (),
     ) -> list[WorkItem]:
         """Record new chunks, enqueue one work item each and move the cursor, atomically.
 
         Chunks whose hash is already processed are ignored (checked inside the transaction, so
-        concurrent writers cannot both enqueue one). ``fault`` is a test hook called after every
-        write and before ``COMMIT``.
+        concurrent writers cannot both enqueue one). ``quarantined`` rows land in the same
+        transaction (a rescan of a still-quarantined chunk keeps its first row). ``fault`` is a
+        test hook called after every write and before ``COMMIT``.
 
         Returns:
             The work items created by this call.
@@ -166,6 +189,21 @@ class StateStore:
                     (item.id, item.chunk_hash, json.dumps(payload, sort_keys=True), "pending", now),
                 )
                 created.append(item)
+            for q in quarantined:
+                self._db.execute(
+                    "INSERT OR IGNORE INTO quarantined_chunks (chunk_hash, connector_id,"
+                    " source_id_sha256, section_path_sha256, pattern_id, scanner_version, ts)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        q.chunk_hash,
+                        connector_id,
+                        q.source_id_sha256,
+                        q.section_path_sha256,
+                        q.pattern_id,
+                        q.scanner_version,
+                        now,
+                    ),
+                )
             self._db.execute(
                 "INSERT INTO cursors (connector_id, key, watermark, updated_at) VALUES (?, ?, ?, ?)"
                 " ON CONFLICT (connector_id, key)"

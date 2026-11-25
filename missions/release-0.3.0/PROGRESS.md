@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.3.0.1 | 01-domain-key | audited |  | 2026-11-25T16:48:25+00:00 audited |
-| OPR.0.3.0.2 | 02-secret-scanner | compiled | OPR.0.3.0.1 | 2026-11-25T16:38:21+00:00 compiled |
+| OPR.0.3.0.2 | 02-secret-scanner | executed | OPR.0.3.0.1 | 2026-11-25T16:53:08+00:00 executed |
 | OPR.0.3.0.3 | 03-connector-transport | compiled | OPR.0.3.0.2 | 2026-11-25T16:38:21+00:00 compiled |
 | OPR.0.3.0.4 | 04-connector-deps-lock | compiled |  | 2026-11-25T16:38:21+00:00 compiled |
 | OPR.0.3.0.5 | 05-github-connector | compiled | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4 | 2026-11-25T16:38:21+00:00 compiled |

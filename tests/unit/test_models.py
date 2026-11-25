@@ -262,3 +262,20 @@ def test_models_do_not_hard_code_canon_enums():
     # Canon owns these; the TemplateRegistry (slice 03) checks them, so any string passes here.
     d = node_data() | {"node_family": "made-up", "decay_rate": "whenever", "trust_state": "MAYBE"}
     assert m.Node.model_validate(d).node_family == "made-up"
+
+
+def test_gap_flag_accepts_secret_quarantined_kind():
+    from datetime import datetime, timezone
+
+    from hakf.core.models import GapFlag
+
+    flag = GapFlag(
+        flag_id="flag:secret-quarantined:0123456789abcdef",
+        ts=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        kind="secret_quarantined",
+        effective_scopes=["instance"],
+        intent="quarantined",
+        detail='{"count":1,"pattern_ids":["jwt"]}',
+        graph_revision="unversioned",
+    )
+    assert flag.kind == "secret_quarantined"

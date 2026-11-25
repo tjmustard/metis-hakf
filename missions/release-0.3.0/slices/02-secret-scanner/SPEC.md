@@ -10,7 +10,7 @@ intent: "Add a pure, bounded, versioned secret scanner and call it in Stage A on
 depends_on: [OPR.0.3.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/scanner.py, src/hakf/connectors/base.py, src/hakf/curate/stage_a.py, "src/hakf/queue/**", src/hakf/core/models.py, tests/unit/test_scanner.py, tests/unit/test_stage_a.py, tests/unit/test_models.py, tests/conftest.py, spec/compiled/architecture.yml]
@@ -79,11 +79,11 @@ records it, without dropping a `pattern_id`.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests for requirements 1, 5 (scanner unit tests).
-- [ ] Task 2: `scanner.py`. Make them pass.
-- [ ] Task 3: failing Stage A tests (requirements 2-4) and the no-leak fixture.
-- [ ] Task 4: `quarantined_chunks`, the transaction argument, the flag kind and the Stage A wiring.
-- [ ] Task 5: requirements 6-7. Run the oracle.
+- [x] Task 1: failing tests for requirements 1, 5 (scanner unit tests).
+- [x] Task 2: `scanner.py`. Make them pass.
+- [x] Task 3: failing Stage A tests (requirements 2-4) and the no-leak fixture.
+- [x] Task 4: `quarantined_chunks`, the transaction argument, the flag kind and the Stage A wiring.
+- [x] Task 5: requirements 6-7. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

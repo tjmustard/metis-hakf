@@ -1,16 +1,38 @@
 """Stage A: scan, chunk, drop what is already processed, enqueue the rest exactly once."""
 
 import hashlib
+import json
 from collections.abc import Callable
 from pathlib import Path
 
-from hakf.connectors.base import SourceConnector, StateStore, WorkItem
+from hakf.connectors.base import Quarantine, SourceConnector, StateStore, WorkItem
 from hakf.connectors.chunking import Chunk, chunk_source
+from hakf.connectors.scanner import SCANNER_VERSION, scan
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.models import GapFlag
 from hakf.queue.flags import append_flag, read_flag_ids
 
 CURSOR_KEY = "scan"
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def _strings(value: object) -> list[str]:
+    """Return every string inside ``value`` (a str, or a list or dict of them)."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for v in value.values() for s in _strings(v)]
+    if isinstance(value, (list, tuple)):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+def _hit_ids(*fields: str) -> list[str]:
+    """Return the pattern id of every scanner hit across ``fields``; never any text."""
+    return [h.pattern_id for field in fields for h in scan(field)]
 
 
 class StageA:
@@ -41,6 +63,8 @@ class StageA:
         envelopes = list(connector.scan())
         downgraded = dict(connector.unratified)  # path -> sha256
         fresh: list[Chunk] = []
+        quarantined: list[Quarantine] = []
+        secret_sources: dict[str, tuple[list[str], set[str], int]] = {}
         flag_sources: dict[str, tuple[str, list[str]]] = {}
         for env in envelopes:
             meta = {
@@ -51,7 +75,24 @@ class StageA:
             }
             if env.domain is not None:  # an unset domain leaves the meta, and every hash, as is
                 meta["domain"] = env.domain
+            # the source-level fields: a hit here quarantines every chunk of the source
+            source_hits = _hit_ids(env.source_id, env.path, *_strings(meta))
+            source_sha = _sha(env.source_id)
             for chunk in chunk_source(env.source_id, env.path, env.text):
+                hits = source_hits + _hit_ids(chunk.text, chunk.section_path)
+                if hits:  # before has_chunk and before anything is written
+                    quarantined.append(
+                        Quarantine(
+                            chunk.chunk_hash,
+                            source_sha,
+                            _sha(chunk.section_path),
+                            hits[0],
+                            SCANNER_VERSION,
+                        )
+                    )
+                    scopes, ids, count = secret_sources.get(source_sha, (env.acl_scopes, set(), 0))
+                    secret_sources[source_sha] = (scopes, ids | set(hits), count + 1)
+                    continue
                 if self.store.has_chunk(chunk.chunk_hash):
                     continue
                 fresh.append(
@@ -60,9 +101,15 @@ class StageA:
                 if env.path in downgraded:
                     flag_sources[env.path] = (env.sha256, env.acl_scopes)
         self._flag_unratified(flag_sources)
+        self._flag_secrets(secret_sources)
         watermark = self.clock.now().isoformat()
         return self.store.commit_chunks(
-            connector.connector_id, CURSOR_KEY, watermark, fresh, fault=self.fault
+            connector.connector_id,
+            CURSOR_KEY,
+            watermark,
+            fresh,
+            fault=self.fault,
+            quarantined=quarantined,
         )
 
     def _flag_unratified(self, sources: dict[str, tuple[str, list[str]]]) -> None:
@@ -81,6 +128,34 @@ class StageA:
                     effective_scopes=scopes,
                     intent="ratify this decision_record source or leave it as doc",
                     detail=f"{path} (sha256 {sha}) ingested as doc: no source ratification",
+                    graph_revision="unversioned",
+                ),
+            )
+
+    def _flag_secrets(self, sources: dict[str, tuple[list[str], set[str], int]]) -> None:
+        """Append one content-free ``secret_quarantined`` flag per source, once per scanner version.
+
+        The flag carries the source's sha256, pattern ids and a count; the scopes are the
+        source's own, so the flag is visible to whoever may see the source.
+        """
+        existing = read_flag_ids(self.root)
+        for source_sha, (scopes, pattern_ids, count) in sorted(sources.items()):
+            digest = hashlib.sha256(f"{source_sha}{SCANNER_VERSION}".encode()).hexdigest()[:16]
+            flag_id = f"flag:secret-quarantined:{digest}"
+            if flag_id in existing:
+                continue
+            detail = json.dumps(
+                {"count": count, "pattern_ids": sorted(pattern_ids)}, sort_keys=True
+            )
+            append_flag(
+                self.root,
+                GapFlag(
+                    flag_id=flag_id,
+                    ts=self.clock.now(),
+                    kind="secret_quarantined",
+                    effective_scopes=list(scopes),
+                    intent="a chunk matched the secret scanner and was quarantined by hash",
+                    detail=detail,
                     graph_revision="unversioned",
                 ),
             )
