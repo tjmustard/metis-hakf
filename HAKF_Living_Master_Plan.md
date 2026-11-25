@@ -720,3 +720,7 @@ New (2026-11-25):
     invites the bot; L3's load is a second-process `hakf ingest` loop.
   - **Errata:** mission `release-0.2.0` §3 T3 names `tests/live/` whole; a note in its `NOTES.md`
     says to target the files by path, as its README does.
+- `2026-11-25`: **TJ answered RT-306: A** (row `qitem-20261125164727-bad39595f5477bf9`, relayed by
+  `advisor-lead@kernel`): a purge leaves the trust counters and HITL/HOTL state unchanged and raises
+  one advisory, non-blocking `purge_affected_template` flag per affected template. Slice 9 (purge)
+  compiled; mission `release-0.3.0` now has all 12 slices compiled and lint clean.

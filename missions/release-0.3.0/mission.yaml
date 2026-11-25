@@ -43,4 +43,7 @@ composition:
     - ref: slices/12-docs/slice.yaml
       order: 110
       active: true
+    - ref: slices/09-purge/slice.yaml
+      order: 85
+      active: true
 # Optional team and SDLC sections are added here.

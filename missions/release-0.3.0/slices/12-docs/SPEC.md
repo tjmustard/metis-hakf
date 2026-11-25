@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
 intent: "Document v0.3.0: connector configuration, Slack app and GitHub PAT setup, the scanner and quarantine, purge and its stated limits, the L0-L4 runbook targeting live files by path, and an unreleased CHANGELOG entry, all scanner-clean and with no version bump."
-depends_on: [OPR.0.3.0.11]
+depends_on: [OPR.0.3.0.9, OPR.0.3.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled

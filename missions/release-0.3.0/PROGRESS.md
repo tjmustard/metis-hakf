@@ -21,7 +21,8 @@
 | OPR.0.3.0.6 | 06-slack-connector | compiled | OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4, OPR.0.3.0.5 | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.7 | 07-transcript-srt | compiled |  | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.8 | 08-ingest-surface | compiled | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7 | 2026-11-25T16:40:46+00:00 compiled |
+| OPR.0.3.0.9 | 09-purge | compiled | OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8 | 2026-11-25T16:47:49+00:00 compiled |
 | OPR.0.3.0.10 | 10-bench-ingest | compiled | OPR.0.3.0.3, OPR.0.3.0.8 | 2026-11-25T16:40:46+00:00 compiled |
 | OPR.0.3.0.11 | 11-live-connectors | compiled | OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10 | 2026-11-25T16:40:46+00:00 compiled |
-| OPR.0.3.0.12 | 12-docs | compiled | OPR.0.3.0.11 | 2026-11-25T16:40:47+00:00 compiled |
+| OPR.0.3.0.12 | 12-docs | compiled | OPR.0.3.0.9, OPR.0.3.0.11 | 2026-11-25T16:40:47+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
