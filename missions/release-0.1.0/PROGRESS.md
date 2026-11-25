@@ -24,7 +24,7 @@
 | OPR.0.1.0.9 | 09-trust-gate | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:42:57+00:00 audited |
 | OPR.0.1.0.10 | 10-curator | audited | OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.7, OPR.0.1.0.8, OPR.0.1.0.9 | 2026-11-25T08:02:21+00:00 audited |
 | OPR.0.1.0.11 | 11-bootstrap | audited | OPR.0.1.0.6, OPR.0.1.0.10 | 2026-11-25T08:19:08+00:00 audited |
-| OPR.0.1.0.12 | 12-context-packets | audit_failed | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7 | 2026-11-25T08:23:58+00:00 audit_failed |
+| OPR.0.1.0.12 | 12-context-packets | audited | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7 | 2026-11-25T08:28:09+00:00 audited |
 | OPR.0.1.0.13 | 13-tool-surface-cli | compiled | OPR.0.1.0.10, OPR.0.1.0.11, OPR.0.1.0.12 | 2026-11-25T06:32:05+00:00 compiled |
 | OPR.0.1.0.14 | 14-rig-metis | compiled | OPR.0.1.0.3, OPR.0.1.0.13 | 2026-11-25T06:32:05+00:00 compiled |
 | OPR.0.1.0.15 | 15-golden-slice | compiled | OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16 | 2026-11-25T06:32:05+00:00 compiled |

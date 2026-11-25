@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/12-qa.md - qa PASS: Zero-provenance node now yields no uncited items; oracle exit 0 (341 passed)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

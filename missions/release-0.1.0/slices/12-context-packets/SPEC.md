@@ -2,7 +2,7 @@
 id: OPR.0.1.0.12
 slice: 12-context-packets
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement ContextCompiler: typed, cited, token-budgeted context packets
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: audited
 node_id: hakf_context_compiler
 parent: null
 hacf_touches: [src/hakf/core/context.py, tests/unit/test_context_packets.py, spec/compiled/architecture.yml]

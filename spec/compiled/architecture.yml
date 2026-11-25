@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -161,12 +161,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -217,12 +217,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -282,12 +282,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -357,12 +357,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -423,12 +423,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -492,12 +492,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -551,12 +551,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -622,12 +622,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -699,22 +699,67 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.12
   review:
-    reviewed_at: '2026-11-25T08:18:53+00:00'
-    reviewed_by: audit:OPR.0.1.0.11
-    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
+    summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
-  description: ''
-  inputs: []
-  outputs: []
+  - config/packet.yaml
+  description: >-
+    Context packet compiler (R10, R13, R25). core/context.py: TokenCounter protocol;
+    HeuristicCounter = ceil(len/4). load_packet_config reads config/packet.yaml (min_budget
+    int >= 1, default 256, else InvalidPacketConfig). usable_budget(b) = b*10//11
+    (floor(b/1.1)). packet_json: model_dump(mode=json) with sorted keys. ContextCompiler.compile(view,
+    intent, domain, token_budget, effective_scopes, as_of, ledger=None): PacketError(budget_too_small)
+    below min_budget; re-filters view.nodes by scopes (public or intersecting) and
+    valid_from <= as_of < valid_to so it never widens the view, then by domain_of(id)
+    when domain is given. canon_rule items first, one per constitution.global_invariants
+    entry, cited canon:constitution at global_invariants[i]. Nodes ranked by HybridNodeIndex(nodes).search(intent);
+    per node a context_fact (context_projection.summary + Context Projection section)
+    and kinetic_step items (owner role/decision authority, then each numbered Kinetic
+    Projection step). trust_state from ledger templates[template_id].state, default
+    HITL; hitl_warning unless HOTL; source_type from the first provenance; one citation
+    per provenance entry; a node with no provenance emits no items. Whole items kept
+    in order until the next exceeds the usable budget; truncated/omitted_count report
+    the rest. Returns CompiledPacket (ContextPacket + R25 content_notice). Tests (tests/unit/test_context_packets.py)
+    cover budgets and the minimum, config refusal and default parity, canon-first
+    citations, no uncited items, kinetic steps, truncation, HITL/HOTL, domain, ACL
+    and valid_to filtering, non-widening, byte-identical repeats, and raw text.
+  inputs:
+  - data_type: snapshot_view
+    source_id: hakf_store
+  - data_type: constitution
+    source_id: hakf_canon
+  - data_type: hybrid_search_results
+    source_id: hakf_triage
+  - data_type: node_models_and_version_refs
+    source_id: hakf_core_models
+  - data_type: hakf_error_base
+    source_id: hakf_scaffold
+  - data_type: packet_yaml_config
+    external: filesystem
+  - data_type: compile_request
+    external: caller
+  outputs:
+  - data_type: context_packet_or_packet_error
+    external: caller
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_canon
+    - hakf_core_models
+    - hakf_scaffold
+    - hakf_store
+    - hakf_triage
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.12
+  review:
+    reviewed_at: '2026-11-25T08:27:53+00:00'
+    reviewed_by: audit:OPR.0.1.0.12
+    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
+      edges.member_of
