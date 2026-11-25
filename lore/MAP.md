@@ -64,6 +64,11 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0007](STORIES/STORY-0007-replan-r229-hakf-curate-builds-stage-b-from-config-triage-ya.md) Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)
 - [STORY-0008](STORIES/STORY-0008-replan-r230-r231-a-zero-price-is-refused-before-spend-so-the.md) Replan R230/R231: a zero price is refused before spend, so the cap always bites (slice 09)
 - [STORY-0009](STORIES/STORY-0009-replan-r232-dspy-3-5-0-reaches-anthropic-natively-so-no-lock.md) Replan R232: dspy 3.5.0 reaches Anthropic natively, so no lock change; the preflight pins the route (slice 10)
+- [STORY-0010](STORIES/STORY-0010-replan-r338-keyed-hashes-for-quarantined-and-purged-content.md) Replan R338: keyed hashes for quarantined and purged content
+- [STORY-0011](STORIES/STORY-0011-replan-r339-cap-retry-after-at-300-s.md) Replan R339: cap Retry-After at 300 s
+- [STORY-0012](STORIES/STORY-0012-replan-r340-bench-instance-copies-exclude-queue-state.md) Replan R340: bench instance copies exclude queue/state/
+- [STORY-0013](STORIES/STORY-0013-replan-r341-a-node-purge-removes-only-its-own-chunk-rows.md) Replan R341: a node purge removes only its own chunk rows
+- [STORY-0014](STORIES/STORY-0014-replan-r342-r344-purge-scrubs-unattributable-ledger-reasons.md) Replan R342-R344: purge scrubs unattributable ledger reasons; compile takes the store lock
 
 ## Where things live
 

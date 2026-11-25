@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 19
-  STORY: 9
+  STORY: 14
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -1157,3 +1157,184 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+- id: STORY-0010
+  type: story
+  title: 'Replan R338: keyed hashes for quarantined and purged content'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0010-replan-r338-keyed-hashes-for-quarantined-and-purged-content.md
+  content_sha256: 6a07ee4fe9b0ba7783814212fa7bfff0266b5f60347efcd52aba58ed1118a4a8
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:13+00:00'
+    source: OPR.0.3.0.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:13+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.2
+- id: STORY-0011
+  type: story
+  title: 'Replan R339: cap Retry-After at 300 s'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0011-replan-r339-cap-retry-after-at-300-s.md
+  content_sha256: e1eec8ce46ce6a34dbae50a0091346a8c53b48ca9ed23f4262eb19f22aa4b157
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.3
+- id: STORY-0012
+  type: story
+  title: 'Replan R340: bench instance copies exclude queue/state/'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0012-replan-r340-bench-instance-copies-exclude-queue-state.md
+  content_sha256: 0b43ffcd0b9a829be62948171acfe967b8ddd97cffc0b7368c4885afe6faa152
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.5
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.5
+- id: STORY-0013
+  type: story
+  title: 'Replan R341: a node purge removes only its own chunk rows'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0013-replan-r341-a-node-purge-removes-only-its-own-chunk-rows.md
+  content_sha256: a76ae0c962689f3adddcd1c3110673f36d67863dba719532204eac540aca6a5d
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.9
+- id: STORY-0014
+  type: story
+  title: 'Replan R342-R344: purge scrubs unattributable ledger reasons; compile takes
+    the store lock'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0014-replan-r342-r344-purge-scrubs-unattributable-ledger-reasons.md
+  content_sha256: 8f0722723835f81ce19f6cb335f59e361c14a3386def4c0a70eba943bc4c45ed
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:17+00:00'
+    source: OPR.0.3.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:17+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.9

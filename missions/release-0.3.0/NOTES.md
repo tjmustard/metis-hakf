@@ -34,9 +34,10 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.10) bench --out is now cwd-relative (R334): any test or script passing a relative --out with --root writes into the cwd; tests/unit/test_cli.py clobbered benchmarks/baseline-v0.2.0.json until it passed an absolute path. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.13) Unattributable-row set is fixed at plan time (journal bundle_ids_retained, union of all manifests minus removed) so a resume agrees; rows without a bundle_id carry only fixed text ("human edit by <actor>"), so none are scrubbed. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.11) Under HAKF_LIVE=1 a module-level live mark lifts the socket guard for every test in the file, so the github_git leg (local clone) is marked live_offline per test and only the github_api test carries live. anchors: none
+- 2026-11-25 [errata] (agent:desk-scribe, mission close) Mission §5 gates the tag on "Secret scan clean over every L1-L3 output", but L3's `bench_packet_ingest.json` (timings only) is not covered by the automatic post-run scan. The lead ruled this acceptable as documented in the README (a manual check); SPEC not edited. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.12) No CLI path writes bench_packet_ingest.json beside run.json: live.connectors.record_bench is tested but unwired, so the README tells TJ to point bench packet --out at that filename inside the run directory. anchors: none
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 5
+- stories: STORY-0010, STORY-0011, STORY-0012, STORY-0013, STORY-0014
