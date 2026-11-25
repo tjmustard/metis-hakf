@@ -10,7 +10,7 @@ intent: "Add one injectable HTTP transport whose stdlib implementation alone ope
 depends_on: [OPR.0.3.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/http.py, src/hakf/connectors/secrets.py, src/hakf/connectors/__init__.py, tests/unit/test_transport.py, "tests/fixtures/connectors/**", spec/compiled/architecture.yml]
@@ -101,7 +101,7 @@ unparseable value falls back to the exponential schedule.
 - [x] Only `UrllibTransport` unwraps; `FixtureTransport` never sees `Authorization` (tests).
 - [x] Backoff obeys `Retry-After` and the cap with a fake clock.
 - [x] The no-leak fixture passes with a planted token.
-- [ ] A `Retry-After` above 300 s raises `ConnectorError` without sleeping (R339 tests).
+- [x] A `Retry-After` above 300 s raises `ConnectorError` without sleeping (R339 tests).
 - [x] The oracle exits 0.
 
 ## Source material

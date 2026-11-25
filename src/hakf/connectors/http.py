@@ -9,6 +9,8 @@ path and the status, never a header, a body or a query value.
 import http.client
 import json
 import logging
+import math
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,6 +28,8 @@ from hakf.core.clock import Clock
 _QUIET_LOGGERS = ("urllib3", "http.client", "slack_sdk")
 _BACKOFF_START = 1.0
 _BACKOFF_CAP = 60.0
+MAX_RETRY_AFTER_S = 300
+_DELTA_SECONDS = re.compile(r"-?[0-9]+")  # ASCII only: str.isdigit() accepts '\xb2'
 
 
 def _path_of(what: str) -> str:
@@ -131,12 +135,17 @@ class UrllibTransport:
         req.add_header("User-Agent", f"hakf/{__version__}")
         if auth is not None:
             # Unredirected: urllib must not forward the bearer to another host on a redirect.
-            req.add_unredirected_header("Authorization", f"Bearer {auth.reveal()}")
+            bearer = f"Bearer {auth.reveal()}"
+            if not (bearer.isascii() and bearer.isprintable()):
+                # A CR/LF or non-latin-1 character makes http.client echo the whole value.
+                raise ConnectorError(self._connector_id, url) from None
+            req.add_unredirected_header("Authorization", bearer)
         try:
             raw = self._opener.open(req, timeout=self._timeout)
         except urllib.error.HTTPError as exc:
             raw = exc
-        except (urllib.error.URLError, OSError, http.client.HTTPException):
+        except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
+            # ValueError: http.client reports an illegal header value with the value in the text.
             # `from None`: the original may name a host or echo a header; keep only ids.
             raise ConnectorError(self._connector_id, url) from None
         try:
@@ -215,15 +224,17 @@ def _retry_after(value: str | None, clock: Clock) -> float | None:
     if value is None:
         return None
     text = value.strip()
-    if text.isdigit():
-        return float(text)
-    try:
-        when = parsedate_to_datetime(text)
-    except (TypeError, ValueError):
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    return max(0.0, (when - clock.now()).total_seconds())
+    if _DELTA_SECONDS.fullmatch(text):
+        seconds = float(text)  # "9" * 400 gives inf
+    else:
+        try:
+            when = parsedate_to_datetime(text)
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            seconds = (when - clock.now()).total_seconds()
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return max(0.0, seconds) if math.isfinite(seconds) else None
 
 
 class _BackoffTransport:
@@ -264,6 +275,9 @@ class _BackoffTransport:
             wait = None
             if _is_rate_limit(resp):
                 wait = _retry_after(resp.headers.get("retry-after"), self._clock)
+            if wait is not None and wait > MAX_RETRY_AFTER_S:
+                # R339: not obeyed; the cursor stays, so the next run resumes.
+                raise ConnectorError(self._connector_id, url, last)
             if wait is None:
                 wait = delay
                 delay = min(delay * 2, _BACKOFF_CAP)
@@ -283,8 +297,8 @@ def with_backoff(
 
     A 429 (or a 403 that carries ``Retry-After`` or ``X-RateLimit-Remaining: 0``) sleeps the
     ``Retry-After`` value, in seconds or as an HTTP-date read against ``clock``. A 5xx, or a rate
-    limit without a usable ``Retry-After``, sleeps 1 s doubling to a 60 s cap. The ``Retry-After``
-    wait itself is not capped: a server that asks for longer is obeyed. ``sleeper`` is injected so
-    tests spend no real time.
+    limit without a usable ``Retry-After``, sleeps 1 s doubling to a 60 s cap. A ``Retry-After``
+    above ``MAX_RETRY_AFTER_S`` (300 s) raises ``ConnectorError`` at once without sleeping (R339).
+    ``sleeper`` is injected so tests spend no real time.
     """
     return _BackoffTransport(transport, clock, sleeper, max_tries, connector_id)

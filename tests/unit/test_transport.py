@@ -443,9 +443,9 @@ def test_backoff_works_in_zero_real_time():
     import time
 
     start = time.monotonic()
-    _, sleeps, bt = _run(_resp(429, retry_after="3600"), _resp(200))
+    _, sleeps, bt = _run(_resp(429, retry_after="300"), _resp(200))
     bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
-    assert sleeps == [3600.0]
+    assert sleeps == [300.0]
     assert time.monotonic() - start < 1.0
 
 
@@ -537,3 +537,109 @@ def test_a_planted_env_token_reaches_no_log_exception_repr_or_record(
     )
     for text in (repr(c) for c in caught):
         assert token not in text
+
+
+# --- round 2: U1 header-illegal secret, U2 hostile Retry-After, R339 cap ---------------------
+
+
+@pytest.mark.parametrize("bad", ["PART1\nPART2", "PART1\rPART2", "PART1\r\nX-Evil: 1", "\xb2PART1"])
+def test_a_header_illegal_secret_raises_an_id_only_error_with_no_leak(
+    tmp_path, caplog, capsys, assert_no_leak, bad
+):
+    """U1: a multi-line or non-latin-1 token must not reach an exception or a traceback."""
+    import traceback
+
+    token = "FAKEQ" + bad
+    caplog.set_level(logging.DEBUG)
+    # The real default opener: http.client itself rejects the header, before any connect.
+    t = UrllibTransport(connector_id="demo")
+    with pytest.raises(ConnectorError) as ei:
+        t.request("GET", "https://127.0.0.1:9/x?q=1", headers={}, params=None, auth=Secret(token))
+    exc = ei.value
+    assert str(exc) == "demo: /x"
+    assert exc.__cause__ is None and exc.__suppress_context__
+    rendered = "".join(traceback.format_exception(exc))
+    for frag in ("PART1", "PART2", "X-Evil", "FAKEQ"):
+        assert frag not in rendered and frag not in repr(exc)
+    assert_no_leak(tmp_path, token, caplog, capsys, exceptions=[exc])
+
+
+def test_a_value_error_from_the_opener_is_converted_without_its_text():
+    token = _planted()
+    opener = FakeOpener(ValueError(f"Invalid header value b'Bearer {token}'"))
+    with pytest.raises(ConnectorError) as ei:
+        UrllibTransport(opener=opener).request(
+            "GET", "https://api.example/p", headers={}, params=None, auth=Secret(token)
+        )
+    assert token not in str(ei.value) and ei.value.__cause__ is None
+    assert ei.value.__suppress_context__
+
+
+@pytest.mark.parametrize("junk", ["\xb2", "\u0663", "\xb2\xb2", "1\xb2"])
+def test_backoff_non_ascii_digit_retry_after_falls_back_to_exponential(junk):
+    """U2: ``"²".isdigit()`` is True but ``float("²")`` raises; it must be unusable, not fatal."""
+    _, sleeps, bt = _run(_resp(429, retry_after=junk), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [1.0]
+
+
+def test_backoff_non_finite_retry_after_falls_back_to_exponential():
+    """U2: ``"9" * 400`` converts to inf; it is unusable, so the exponential schedule applies."""
+    _, sleeps, bt = _run(_resp(429, retry_after="9" * 400), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [1.0]
+
+
+def test_backoff_retry_after_above_the_cap_raises_without_sleeping():
+    stub, sleeps, bt = _run(_resp(429, retry_after="99999999"), _resp(200))
+    with pytest.raises(ConnectorError) as ei:
+        bt.request("GET", "https://x/y?secretq=1", headers={}, params=None, auth=None)
+    assert sleeps == [] and stub.calls == 1
+    assert ei.value.status == 429 and str(ei.value) == "http: /y (status 429)"
+
+
+def test_backoff_retry_after_one_second_over_the_cap_raises():
+    _, sleeps, bt = _run(_resp(429, retry_after="301"), _resp(200))
+    with pytest.raises(ConnectorError):
+        bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == []
+
+
+def test_backoff_retry_after_at_the_cap_sleeps_the_cap():
+    assert http_mod.MAX_RETRY_AFTER_S == 300
+    _, sleeps, bt = _run(_resp(429, retry_after="300"), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [300.0]
+
+
+def test_backoff_http_date_far_in_the_future_raises_without_sleeping():
+    when = format_datetime(datetime(9999, 1, 1, tzinfo=timezone.utc), usegmt=True)
+    _, sleeps, bt = _run(_resp(403, retry_after=when), _resp(200))
+    with pytest.raises(ConnectorError) as ei:
+        bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [] and ei.value.status == 403
+
+
+def test_backoff_http_date_just_over_the_cap_raises_and_at_the_cap_sleeps():
+    over = format_datetime(T0 + timedelta(seconds=301), usegmt=True)
+    _, sleeps, bt = _run(_resp(429, retry_after=over))
+    with pytest.raises(ConnectorError):
+        bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == []
+    at = format_datetime(T0 + timedelta(seconds=300), usegmt=True)
+    _, sleeps, bt = _run(_resp(429, retry_after=at), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [300.0]
+
+
+def test_backoff_negative_retry_after_sleeps_zero():
+    """R339: a value of 0 or below sleeps 0 s (``-5`` is not digits-only, so check the contract)."""
+    _, sleeps, bt = _run(_resp(429, retry_after="-5"), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [0.0]
+
+
+def test_backoff_retry_after_zero_sleeps_zero():
+    _, sleeps, bt = _run(_resp(429, retry_after="0"), _resp(200))
+    bt.request("GET", "https://x/y", headers={}, params=None, auth=None)
+    assert sleeps == [0.0]
