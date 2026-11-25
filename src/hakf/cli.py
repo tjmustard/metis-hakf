@@ -531,14 +531,18 @@ def bench_packet(
     typer.echo(f"wrote {path}")
 
 
-def _calibration_scorer(model_id: str, cfg):
-    """Build the native-column cross-encoder for ``model_id`` (identity ``label_order``)."""
+def _calibration_scorer(model_id: str, cfg, revision: str | None = None):
+    """Build the native-column cross-encoder for ``model_id`` (identity ``label_order``).
+
+    ``revision`` is that model's own ``nli.models.<id>.revision`` pin, never the selected
+    model's (R219).
+    """
     import dataclasses
 
     from hakf.curate.nli import LABELS, CrossEncoderNLIScorer
 
     return CrossEncoderNLIScorer(
-        config=dataclasses.replace(cfg, model=model_id, label_order=LABELS)
+        config=dataclasses.replace(cfg, model=model_id, label_order=LABELS, revision=revision)
     )
 
 
@@ -566,13 +570,15 @@ def calibrate_nli(
             raise _fail(f"unknown model {model!r}: not in nli.models", 2)
         entry = models[model]
         try:
+            scorer = _calibration_scorer(model, load_triage_config(path), entry.get("revision"))
             record = run_calibration(
                 dev,
-                _calibration_scorer(model, load_triage_config(path)),
+                scorer,
                 model,
                 entry["label_order"],
                 clock=SystemClock(),
-                model_revision=entry.get("revision"),
+                # The commit the scorer actually loaded, not the configured pin (US-225).
+                model_revision=getattr(scorer, "model_revision", None),
             )
         except CalibrationError as exc:
             raise _fail(str(exc), 2) from exc

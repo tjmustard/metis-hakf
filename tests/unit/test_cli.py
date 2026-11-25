@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 import yaml
@@ -547,7 +548,7 @@ def _calibration_instance(tmp_path):
 def _fake_scorer(monkeypatch, table):
     from hakf.curate.nli import MockNLIScorer
 
-    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c: MockNLIScorer(table=table))
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c, r=None: MockNLIScorer(table=table))
 
 
 def test_calibrate_nli_runs_end_to_end_and_leaves_config_untouched(tmp_path, monkeypatch):
@@ -556,10 +557,12 @@ def test_calibrate_nli_runs_end_to_end_and_leaves_config_untouched(tmp_path, mon
     from hakf.defaults import NLI_MODEL
 
     inst, dev, table, before = _calibration_instance(tmp_path)
+    repo_before = hashlib.sha256(Path("config/triage.yaml").read_bytes()).hexdigest()
     _fake_scorer(monkeypatch, table)
     out = tmp_path / "out"
     r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
     assert r.exit_code == 0, r.output
+    assert hashlib.sha256(Path("config/triage.yaml").read_bytes()).hexdigest() == repo_before
     rec = json.loads((out / "report.json").read_text())
     assert abs(rec["t_star"] - 2.0) < 0.1 and rec["proposed_patch"]
     assert "```yaml" in (out / "report.md").read_text()
@@ -577,7 +580,7 @@ def test_calibrate_nli_exits_3_on_a_suspect_label_order(tmp_path, monkeypatch):
     data = yaml.safe_load(cfg.read_text())
     data["nli"]["models"][NLI_MODEL]["label_order"] = ["entailment", "neutral", "contradiction"]
     cfg.write_text(yaml.safe_dump(data))
-    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c: MockNLIScorer(table=table))
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c, r=None: MockNLIScorer(table=table))
     out = tmp_path / "out"
     r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
     assert r.exit_code == 3
@@ -597,3 +600,49 @@ def test_calibrate_nli_exits_2_on_bad_input(tmp_path, monkeypatch):
     empty = tmp_path / "empty.jsonl"
     empty.write_text(json.dumps({"sentence1": "a", "sentence2": "b", "gold_label": "-"}) + "\n")
     assert hakf("calibrate", "nli", "--dev", empty, "--model", NLI_MODEL, *common).exit_code == 2
+
+
+@pytest.mark.parametrize(
+    "model_id,pin",
+    [
+        ("dleemiller/ModernCE-base-nli", "aaaa_base_sha"),
+        ("dleemiller/ModernCE-large-nli", "bbbb_large_sha"),
+    ],
+)
+def test_calibrate_nli_loads_each_model_at_its_own_revision_and_records_the_loaded_commit(
+    tmp_path, monkeypatch, model_id, pin
+):
+    """U1/U2: no factory patch; a stubbed CrossEncoder sees the model id and revision."""
+    import sys
+    import types
+
+    import numpy as np
+
+    from hakf.curate.nli import pair_key
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    cfg = inst / "config" / "triage.yaml"
+    data = yaml.safe_load(cfg.read_text())
+    data["nli"]["models"]["dleemiller/ModernCE-base-nli"]["revision"] = "aaaa_base_sha"
+    data["nli"]["models"]["dleemiller/ModernCE-large-nli"]["revision"] = "bbbb_large_sha"
+    cfg.write_text(yaml.safe_dump(data))
+    seen = {}
+
+    class StubCE:
+        def __init__(self, name, **kw):
+            seen["name"], seen["revision"] = name, kw.get("revision")
+            self.config = types.SimpleNamespace(_commit_hash="cccc_loaded_commit")
+
+        def predict(self, pairs, apply_softmax=False, batch_size=32):
+            return np.array([table[pair_key(*p)] for p in pairs])
+
+    monkeypatch.setitem(
+        sys.modules, "sentence_transformers", types.SimpleNamespace(CrossEncoder=StubCE)
+    )
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", model_id, "--out", out, "--root", inst)
+    assert r.exit_code == 0, r.output
+    assert seen == {"name": model_id, "revision": pin}
+    rec = json.loads((out / "report.json").read_text())
+    assert rec["model_revision"] == "cccc_loaded_commit"
+    assert "cccc_loaded_commit" in json.dumps(rec["proposed_patch"])

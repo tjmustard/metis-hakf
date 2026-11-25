@@ -21,6 +21,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.5) `hakf curate` builds Curator without triage_config, so the cross-encoder scorer there gets the config but the engine keeps default temperature/label_order; only `hakf triage` passes load_triage_config. Not in slice 05 scope. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.7) Charge happens right after predict returns (before parsing); a missing usage charges ceil(bytes/2) in and max_tokens out and returns usage_unavailable, so no started call is ever free. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.6) CalibrationError subclasses HakfError, so _run would exit 1; calibrate_nli raises _fail(...,2) inside go() before _run sees it. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.6) calibrate nli: the scorer's loaded commit (model_revision) is recorded, not the configured pin; each model loads at its own nli.models.<id>.revision. anchors: none
 
 ## Lore capture
 
