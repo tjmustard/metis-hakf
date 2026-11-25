@@ -42,6 +42,9 @@ GIT_CONNECTOR_ID = "github_git"
 API_CONNECTOR_ID = "github_api"
 _HEX_SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _GIT_TIMEOUT_S = 300
+#: Config keys that mark a partial clone (git 2.53 writes ``remote.<n>.promisor``; older git also
+#: wrote ``extensions.partialClone``).
+_PROMISOR_KEYS = r"^(extensions\.partialclone|remote\..*\.promisor)$"
 #: The only environment variables a ``git`` child sees (R317). A token variable is never among them.
 _ENV_ALLOWLIST = ("PATH", "HOME", "LANG")
 
@@ -64,6 +67,11 @@ def _child_env() -> dict[str, str]:
     # Ignore the user's ~/.gitconfig and XDG config too: HOME is allowlisted, so a hostile one would
     # otherwise reach every key neutralised below.
     env["GIT_CONFIG_GLOBAL"] = os.devnull
+    # Never lazy-fetch a missing object from a promisor remote (git >= 2.44): that would run the
+    # clone's ``remote.<n>.uploadpack`` program and, for https/ssh, make a network call (US-327).
+    # A second layer: ``_scan_repo`` refuses a partial clone outright, so an older git that ignores
+    # this variable is never asked to read a missing object either.
+    env["GIT_NO_LAZY_FETCH"] = "1"
     return env
 
 
@@ -174,6 +182,14 @@ class GithubGitConnector(SourceConnector):
             raise GitUnavailable(GIT_CONNECTOR_ID, what, "not a git repository")
         if probe.stdout.strip() == b"true":
             raise GitUnavailable(GIT_CONNECTOR_ID, what, "shallow clone")
+        # A partial clone (``extensions.partialClone`` or a promisor remote) lazily fetches any
+        # object it lacks; refused like a shallow clone so no read can reach a remote (US-327).
+        promisor = self._git(
+            repo,
+            ["config", "--name-only", "--get-regexp", _PROMISOR_KEYS],
+        )
+        if promisor.returncode == 0:
+            raise GitUnavailable(GIT_CONNECTOR_ID, what, "partial clone")
         head_proc = self._git(repo, ["rev-parse", "--verify", "-q", "HEAD^{commit}"])
         if head_proc.returncode != 0:
             return  # no commits yet

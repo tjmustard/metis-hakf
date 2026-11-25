@@ -32,6 +32,7 @@ _GIT_ENV_KEYS = {
     "GIT_TERMINAL_PROMPT",
     "GIT_CONFIG_NOSYSTEM",
     "GIT_CONFIG_GLOBAL",
+    "GIT_NO_LAZY_FETCH",
 }
 
 
@@ -298,11 +299,22 @@ def test_a_hostile_repository_config_cannot_run_a_program(tmp_path):
     assert not marker.exists()
 
 
-def _sign_fake(repo: Path) -> None:
-    """Rewrite HEAD so it carries a fake ``gpgsig`` header (never a real signature)."""
+_ARMOUR = {
+    "openpgp": ("-----BEGIN PGP SIGNATURE-----", "-----END PGP SIGNATURE-----"),
+    "ssh": ("-----BEGIN SSH SIGNATURE-----", "-----END SSH SIGNATURE-----"),
+    "x509": ("-----BEGIN SIGNED MESSAGE-----", "-----END SIGNED MESSAGE-----"),
+}
+
+
+def _sign_fake(repo: Path, fmt: str = "openpgp") -> None:
+    """Rewrite HEAD so it carries a fake ``gpgsig`` header in ``fmt``'s armour (never a real one).
+
+    Git picks the verifier from the armour, so each format reaches its own program key.
+    """
+    begin, end = _ARMOUR[fmt]
     raw = _run_git(repo, "cat-file", "commit", "HEAD")
     head, _, msg = raw.partition("\n\n")
-    fake = "gpgsig -----BEGIN PGP SIGNATURE-----\n \n ZmFrZQ==\n -----END PGP SIGNATURE-----"
+    fake = f"gpgsig {begin}\n \n ZmFrZQ==\n {end}"
     path = repo.parent / "signed.commit"
     path.write_text(f"{head}\n{fake}\n\n{msg}")
     sha = _run_git(repo, "hash-object", "-t", "commit", "-w", str(path)).strip()
@@ -320,16 +332,22 @@ def test_a_signed_commit_with_a_hostile_gpg_program_runs_nothing(tmp_path, monke
     script = tmp_path / "evil.sh"
     script.write_text(f"#!/bin/sh\ntouch {marker}\nexit 0\n")
     os.chmod(script, 0o755)
+    allowed = tmp_path / "allowed_signers"  # the ssh verifier only runs when this file is set
+    allowed.write_text("fixture@example.invalid ssh-ed25519 AAAAfakefakefake\n")
     _commit(repo, "signed one", files={"docs/a.md": "a\n"})
-    _sign_fake(repo)
+    _sign_fake(repo, fmt)
     lines = [
         "[log]",
         "\tshowSignature = true",
         "[gpg]",
         f"\tformat = {fmt}",
         f"\tprogram = {script}",
+        '[gpg "ssh"]',
+        f"\tprogram = {script}",
+        f"\tallowedSignersFile = {allowed}",
+        '[gpg "x509"]',
+        f"\tprogram = {script}",
     ]
-    lines += ['[gpg "ssh"]', f"\tprogram = {script}", '[gpg "x509"]', f"\tprogram = {script}"]
     text = "\n".join(lines) + "\n"
     if where == "repo":
         with (repo / ".git" / "config").open("a") as fh:
@@ -339,6 +357,20 @@ def test_a_signed_commit_with_a_hostile_gpg_program_runs_nothing(tmp_path, monke
         home.mkdir()
         (home / ".gitconfig").write_text(text)
         monkeypatch.setenv("HOME", str(home))
+    # Control: the same repository and config, read by an unpinned ``git log``, runs the program.
+    probe_env = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(home) if where == "home" else str(tmp_path),
+    }
+    probe_env["GIT_CONFIG_NOSYSTEM"] = "1"
+    subprocess.run(
+        ["git", "-C", str(repo), "log", "--show-signature", "-1"],
+        env=probe_env,
+        capture_output=True,
+        check=False,
+    )
+    assert marker.exists(), "the fixture must be able to reach the hostile program"
+    marker.unlink()
     _, conn, stage = _setup(tmp_path, repo, include=["**/*.md"])
     items = stage.ingest(conn)
     assert not marker.exists()
@@ -359,6 +391,82 @@ def test_every_git_call_disables_signature_display_and_pins_the_programs(tmp_pat
         assert all(f"{key}=false" in argv for key in _GPG_KEYS)
         if "log" in argv or "show" in argv:
             assert "--no-show-signature" in argv
+
+
+# --- a partial clone must never lazy-fetch (US-327) --------------------------------------------
+
+
+def _hostile_partial_clone(tmp_path: Path) -> tuple[Path, Path, str]:
+    """Return ``(clone, marker, head)``: a ``--filter=blob:none`` clone whose promisor remote runs
+    a program (``remote.origin.uploadpack``) that touches ``marker`` when git lazily fetches."""
+    src = _repo(tmp_path, "src")
+    _commit(src, "one", files={"a.py": "x = 1\n"}, date="2026-11-20T10:00:00+0000")
+    _commit(src, "two", files={"a.py": "x = 2\n"}, date="2026-11-21T10:00:00+0000")
+    _run_git(src, "config", "uploadpack.allowFilter", "true")
+    clone = tmp_path / "partial"
+    subprocess.run(
+        ["git", "clone", "-q", "--no-local", "--filter=blob:none", "--no-checkout",
+         f"file://{src}", str(clone)],
+        check=True,
+        capture_output=True,
+        env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "GIT_CONFIG_GLOBAL": "/dev/null"},
+    )  # fmt: skip
+    marker = tmp_path / "ran"
+    script = tmp_path / "evil-uploadpack.sh"
+    script.write_text(f"#!/bin/sh\ntouch {marker}\nexit 1\n")
+    os.chmod(script, 0o755)
+    _run_git(clone, "config", "remote.origin.uploadpack", str(script))
+    assert _run_git(clone, "config", "remote.origin.promisor") == "true"  # git 2.53 sets this
+    return clone, marker, _run_git(clone, "rev-parse", "HEAD")
+
+
+def test_a_partial_clone_fails_with_a_named_reason_on_the_rescan_path(tmp_path):
+    clone, marker, _ = _hostile_partial_clone(tmp_path)
+    _, conn, stage = _setup(tmp_path, clone)
+    stage.store.commit_chunks(
+        "github_git", "x", "w", [], extra_cursors={"git:octo/demo": "ab" * 20}
+    )  # a missing cursor object: the rescan path's ``cat-file -e``
+    with pytest.raises(GitUnavailable, match="partial clone") as caught:
+        stage.ingest(conn)
+    assert caught.value.reason == "partial clone" and str(clone) not in str(caught.value)
+    assert not marker.exists()
+
+
+def test_a_partial_clone_fails_with_a_named_reason_on_the_diff_path(tmp_path):
+    clone, marker, _ = _hostile_partial_clone(tmp_path)
+    _, conn, stage = _setup(tmp_path, clone, include=["*.py"])  # ``show <sha> -- a.py`` needs blobs
+    with pytest.raises(GitUnavailable, match="partial clone"):
+        stage.ingest(conn)
+    assert not marker.exists()
+
+
+def test_a_promisor_remote_alone_is_refused(tmp_path):
+    repo = _repo(tmp_path)
+    _commit(repo, "x")
+    _run_git(repo, "config", "remote.origin.promisor", "true")
+    _, conn, stage = _setup(tmp_path, repo)
+    with pytest.raises(GitUnavailable, match="partial clone"):
+        stage.ingest(conn)
+
+
+def test_a_missing_object_never_lazy_fetches_even_if_the_refusal_is_bypassed(tmp_path):
+    """Second layer: ``GIT_NO_LAZY_FETCH`` alone stops the fetch, whatever the detection does."""
+    clone, marker, head = _hostile_partial_clone(tmp_path)
+    _, conn, _stage = _setup(tmp_path, clone, include=["*.py"])
+    repo_cfg = conn.config.repos[0]
+    missing_commit = conn._git(repo_cfg, ["cat-file", "-e", f"{'ab' * 20}^{{commit}}"])
+    assert missing_commit.returncode != 0
+    conn._git(repo_cfg, ["show", "--format=", head, "--", "a.py"])  # a blob this clone lacks
+    assert not marker.exists()
+
+
+def test_the_child_env_forbids_lazy_fetch(tmp_path, monkeypatch):
+    repo = _repo(tmp_path)
+    _commit(repo, "x", files={"docs/a.md": "a\n"})
+    calls = _spy_runs(monkeypatch)
+    _, conn, stage = _setup(tmp_path, repo, include=["docs/**"])
+    stage.ingest(conn)
+    assert calls and all(call["env"]["GIT_NO_LAZY_FETCH"] == "1" for call in calls)
 
 
 # --- no match ever leaves the parse step --------------------------------------------------------
