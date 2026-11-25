@@ -268,7 +268,8 @@ class Curator:
             ctx.escalate(matched.template_id, route.matched_ref, "unknown_source_type", str(exc))
             report.routes.append({**rec, "outcome": "escalate"})
             return
-        ctx.event("contradiction", matched.template_id, route.matched_ref, decision.action)
+        if decision.action != "skip":  # a lower-authority contradiction writes nothing (R14)
+            ctx.event("contradiction", matched.template_id, route.matched_ref, decision.action)
         report.routes.append(
             {
                 **rec,

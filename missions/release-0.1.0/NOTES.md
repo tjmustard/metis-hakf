@@ -27,6 +27,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) Stage B never sets matched_ref on NOVEL_EXTENSION (triage.py neutral branch), so a novel claim always becomes a new node; the extension-of-a-matched-node path in TemplateFillSynthesizer is reachable only with a Route that carries matched_ref. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) Connectors put no domain in the work-item payload, so the synthesizer reads chunk_meta domain and defaults to general; Stage A chunks are one paragraph, so Owner: and Decision authority: lines must share a chunk with the claim. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) quantities.py units need the degree sign (80 °C); a bare 80 C is not a quantity, so numeric contradiction never fires on it. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) A node-free bundle's demotions are snapshot-independent, so approve re-bases it; node-bearing stale bundles still conflict and are re-curated. anchors: none
 
 ## Lore capture
 

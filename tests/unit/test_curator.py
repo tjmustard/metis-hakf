@@ -186,7 +186,11 @@ def test_lower_authority_is_skipped_with_one_flag(world):
     seed(store)
     cur = make_curator(world)
     report = cur.run([item(CONTRA_TEXT, "slack")])
-    assert report.nodes == [] and report.escalations == []
+    assert report.nodes == [] and report.escalations == [] and report.events == []
+    assert report.bundle_id is None and store.list_bundles() == []
+    assert not (root / "graph" / ".staging").exists() or not any(
+        (root / "graph" / ".staging").iterdir()
+    )
     lines = [json.loads(x) for x in (root / "queue/flags/flags.jsonl").read_text().splitlines()]
     assert [(f["kind"], f["node_refs"]) for f in lines] == [
         ("contradiction_rejected", ["node:chem:reactor"])
@@ -490,6 +494,24 @@ def test_hotl_bundle_touching_canon_needs_a_human(world):
     path.write_text(path.read_text().replace("tier: 1", "tier: 0"))
     with pytest.raises(NeedsHuman, match="Canon"):
         auto_promote(root, report.bundle_id, clock, store=store)
+
+
+def test_pending_escalation_survives_another_promote_and_blocks_hotl(world):
+    root, store, clock = world
+    seed(store)
+    set_hotl(store, DC, clock)
+    b1 = make_curator(world).run([item(CONTRA_TEXT, "doc")])  # equal authority: node-free, pending
+    assert b1.nodes == [] and b1.events and b1.bundle_id
+    b2 = make_curator(world).run(
+        [item("Catalyst loading is fixed for screening.", section="Screening", chunk="c2")]
+    )
+    assert b2.route == "hotl_auto"
+    with pytest.raises(NeedsHuman, match="pending escalation or demotion"):
+        auto_promote(root, b2.bundle_id, clock, store=store)  # HOTL does not pass the escalation
+    approve(root, b2.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    approve(root, b1.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)  # re-based
+    entry = ledger_of(store)["templates"][DC]
+    assert entry["state"] == "HITL" and entry["contradictions"] == 1
 
 
 # -- human edit ------------------------------------------------------------------------------

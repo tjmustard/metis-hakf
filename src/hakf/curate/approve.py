@@ -27,7 +27,7 @@ from hakf.gates import trust
 from hakf.queue.flags import flags_path
 from hakf.queue.resolutions import BLOCKING_KINDS, append_resolution, read_resolved_ids
 from hakf.queue.resolutions import unresolved_flags as count_unresolved
-from hakf.store.base import BundleNotFound, HypergraphStore
+from hakf.store.base import BundleNotFound, HypergraphStore, RevisionConflict
 from hakf.store.git_markdown import GitMarkdownStore
 
 CURATOR = "curator"
@@ -92,6 +92,35 @@ def _load(root: Path | str, store: HypergraphStore, bundle_id: str) -> _Bundle:
         node_id, version = parse_version_ref(ref)
         nodes[ref] = load_node(base / "nodes" / node_file_name(node_id, version))
     return _Bundle(manifest, nodes)
+
+
+_REBASE_ATTEMPTS = 3
+
+
+def _rebase(root: Path | str, bundle_id: str, revision: int) -> None:
+    """Point a staged bundle's ``base_revision`` at ``revision`` (atomic replace)."""
+    path = resolve_inside(Path(root) / "graph" / ".staging", bundle_id) / "bundle.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if str(data.get("base_revision")) == str(revision):
+        return
+    data["base_revision"] = str(revision)
+    tmp = path.with_name("bundle.json.tmp")
+    tmp.write_text(json.dumps(data, sort_keys=True, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _pending_for(
+    store: HypergraphStore, root: Path | str, bundle_id: str, templates: set[str]
+) -> str | None:
+    """Name a staged bundle, other than ``bundle_id``, with an escalation or demotion for them."""
+    for other_id in store.list_bundles():
+        if other_id == bundle_id:
+            continue
+        other = _load(root, store, other_id)
+        pending = {e.get("template_id") for e in other.escalations + other.events}
+        if pending & templates:
+            return other_id
+    return None
 
 
 def _check_accepted(bundle: _Bundle) -> None:
@@ -233,7 +262,18 @@ def approve(
         raise BundleNotFound(bundle_id)
     verify_drift(root)
     _check_accepted(bundle)
-    return _promote(root, store, bundle_id, bundle, actor, clock)
+    if bundle.nodes:
+        return _promote(root, store, bundle_id, bundle, actor, clock)
+    # A node-free bundle carries only pending escalations and R4 demotions, which do not depend on
+    # the snapshot it was staged against: re-base it, so another promote cannot make them vanish.
+    for attempt in range(_REBASE_ATTEMPTS):
+        _rebase(root, bundle_id, store.current().revision)
+        try:
+            return _promote(root, store, bundle_id, bundle, actor, clock)
+        except RevisionConflict:
+            if attempt == _REBASE_ATTEMPTS - 1:
+                raise
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 def auto_promote(
@@ -264,6 +304,9 @@ def auto_promote(
         raise NeedsHuman(f"the bundle has {len(bundle.escalations)} pending escalation(s)")
     if bundle.events:
         raise NeedsHuman("the bundle carries a trust-demotion event; a human decides")
+    blocker = _pending_for(store, root, bundle_id, {n.template_id for n in bundle.nodes.values()})
+    if blocker:
+        raise NeedsHuman(f"staged bundle {blocker} has a pending escalation or demotion")
     ledger = trust.ledger_from_dict(
         json.loads((store.current().path / "trust_ledger.json").read_text(encoding="utf-8"))
     )
