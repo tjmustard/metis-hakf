@@ -11,10 +11,10 @@ Agents read this file first to see where to pick up, and update it after each ta
 - [ ] Human decisions before release: the version bump, and whether to push `feature/hakf-v0.1.0`.
 
 ## Session State
-- Branch `feature/hakf-v0.1.0`: the 17 slices are committed, and the scribe commit adds the README, CHANGELOG `[Unreleased]` and this file. Nothing is pushed.
-- Offline suite: `UV_OFFLINE=1 uv run --frozen pytest` gives 443 passed, 4 skipped.
-- `hakf validate` and `hakf status` pass on `examples/reaction-screening`.
-- Five replans (R40 to R44) are PROPOSED stories STORY-0001 to STORY-0005. Their approval is the person's, through `/hyper-lore-approve`.
+- v0.1.0 is tagged (`v0.1.0` at 73fac65) and pushed. Its CHANGELOG section is `## [0.1.0]`.
+- v0.2.0 (mission `release-0.2.0`, OPR.0.2.0): all 11 slices audited. The offline suite gives 616 passed, 7 skipped. The v0.2.0 tag waits on the TJ-run live steps T0-T5 in the README runbook.
+- The v0.2.0 entry is under `[Unreleased]`. The version bump is TJ's call.
+- Replan stories STORY-0001 to STORY-0009 are PROPOSED. Their approval is the person's, through `/hyper-lore-approve`.
 
 ## Recent Decisions
 - The licence allowlist admits `MIT-0`, `CNRI-Python` and `BSL-1.0` (R40, lead decision; TJ informed).
@@ -22,9 +22,9 @@ Agents read this file first to see where to pick up, and update it after each ta
 - The MCP adapter uses `MCPServer`. No `mcp<2` pin (R42).
 
 ## Next Steps
-- The person reviews STORY-0001 to STORY-0005 and approves or rejects each one.
+- The person reviews STORY-0001 to STORY-0009 and approves or rejects each one.
 - The person decides on the version bump in `CHANGELOG.md`; `[Unreleased]` is what has been written so far.
-- Check the `hakf` CLI default NLI scorer (cross-encoder, which needs `[triage]`) against the "offline by default" wording in the docs.
+- TJ runs T0-T5 (README, "Live run (TJ only)"). Nothing runs them for TJ.
 
 ## Field Notes (legacy)
 `hyper_lore.py note --legacy` appends field notes below this line.

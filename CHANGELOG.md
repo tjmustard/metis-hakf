@@ -29,13 +29,15 @@ The version number is not bumped here; that is TJ's call. Mission `release-0.2.0
 - **Flags that name nodes now block (slice 02, F1):** any flag with `node_refs` blocks its templates until resolved.
 - **Templates need provenance (slice 02, F4):** `min_provenance_refs >= 1` is required on every template.
 - **Carried-forward bundles are deduplicated (slice 03, F2)** under a curate sidecar lock, and an empty seed no longer locks an instance out (bootstrap refuses only when the graph holds a node).
-- **Non-positive prices are refused before spend (R230):** a price at or below zero is no price, whatever `HAKF_ACCEPT_UNVERIFIED_PRICES` says, and `hakf validate` fails on it.
+- **Non-positive prices are refused before spend (R230):** a price at or below zero is no price, whatever `HAKF_ACCEPT_UNVERIFIED_PRICES` says, and `hakf validate` fails on it only when `config/judges.yaml` has `backend: dspy`.
 
 **Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
 
 **Owed before the v0.2.0 tag (TJ-run, see the README runbook):** T0 real positive prices in `config/prices.yaml`; T1 the NLI weights; T2 the MNLI and SNLI dev files; T3 calibration and the live triage benchmark; T4 the shadow-mode live golden rerun; T5 review, apply `T*`, promote the triage baseline and triage each route divergence. The 138 pending allowlist entries are reviewed by TJ before the v0.8.0 release candidate (Q5 B).
 
-### v0.1.0
+## [0.1.0] - 2026-11-25
+
+Tagged `v0.1.0` at 73fac65.
 
 ### Added
 - **`hakf` package, v0.1.0 build**: the local, offline core engine of Metis (HAKF). It covers the core models and id grammar, Canon and templates, the hypergraph compiler, the git-markdown snapshot store, Stage A dedup and the local filesystem connector, Stage B triage, judges and gates, the trust gate, the curator, the day-0 bootstrap, cited context packets, the `hakf` CLI, and an MCP stdio adapter (`hakf serve`).

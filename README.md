@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release: planning"/>
+    <img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release: v0.1.0"/>
     <a href="https://github.com/tjmustard/metis-hakf/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/metis-hakf?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/metis-hakf/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT"/></a>
 </p>
@@ -101,17 +101,17 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 **Current state: v0.2.0 built, unreleased.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
 ([mission `release-0.2.0`](missions/release-0.2.0/SPEC.md), OPR.0.2.0) adds per-model NLI config, a
-calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness.
+calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness. The offline suite passes (616 passed, 7 skipped).
 The v0.2.0 tag waits on the TJ-run live steps in [Live run (TJ only)](#-live-run-tj-only).
 
 **v0.1.0:** all 17 slices of mission
-[`release-0.1.0`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0) are audited. At the time of writing, the
-offline suite passes (443 passed, 4 skipped). Five mid-mission replans are recorded as PROPOSED stories
+[`release-0.1.0`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0) are audited. At the v0.1.0 close, the
+offline suite passed (443 passed, 4 skipped). Five mid-mission replans are recorded as PROPOSED stories
 in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Living_Master_Plan.md).
 
 | Release | Goal |
 |---|---|
-| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks and the NLI scorer is `mock` by default. Built. |
+| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer was a cross-encoder by default, and `mock` became the default in v0.2.0. Built. |
 | **v0.2.0** | Real NLI models and live judges, calibrated. Built; the tag waits on the TJ-run live steps T0-T5. |
 | **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
@@ -207,7 +207,9 @@ as `input: 0.0`, `output: 0.0`, `source: null`, `as_of: null`, `unverified: true
 and no seat fills a price. Prices are USD per million tokens.
 
 - Enter a **real, positive** `input` and `output` for all three models. A zero or negative price is
-  refused before any spend, whatever else you set (R230), and `hakf validate` fails on it.
+  refused before any spend, whatever else you set (R230). `hakf validate` fails on it only when
+  `config/judges.yaml` has `backend: dspy`. With the default mock backend it passes the shipped
+  placeholders, so set `backend: dspy` before you rely on `validate` at T0.
 - Then either set `source` and `as_of` and clear `unverified`, or leave `unverified: true` and run T4
   with `HAKF_ACCEPT_UNVERIFIED_PRICES=1`. That variable only waives the missing citation. It never
   admits a placeholder.
@@ -267,13 +269,18 @@ Use your real key from your own environment; never write it into a file. Add
 `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only if T0 left `unverified: true`. In shadow mode mocks drive state
 and the live models only record what they would have said.
 
+`UV_OFFLINE=1` keeps uv from fetching packages during the run. Without it, a run would fetch wheels
+mid-run. With it, a cache that lacks the `triage` or `judge` wheels fails before any spend. To warm the
+cache first, run `uv sync --frozen --extra triage --extra judge` once, before the run.
+
 - **Outputs:** `route_diff.json`, `verdicts.json`, `cost.json` and `run.json`.
 - **Judge calls (R225):** one run makes **30 shadow judge calls**. This is the count recorded and pinned
   by `tests/unit/test_live_replay.py` (`EXPECTED_SHADOW_CALLS = 30`) over the 12 golden steps.
-- **Spend:** the worst case is at most 30 calls. Each is charged at most
-  `ceil(prompt_bytes / 2) × input + 1024 × output`, per million tokens at your T0 prices. The prompt
-  size is not recorded, so **no dollar figure is given here; not measured.** `cost.json` holds the real
-  `cost_usd` per call and the total.
+- **Spend:** the worst case is at most 30 calls. Each call is charged the provider's reported usage, per
+  million tokens at your T0 prices. Only when the provider reports no usage is it charged the ceiling
+  `ceil(prompt_bytes / 2) × input + 1024 × output`; dspy's prompt wrapping can exceed `bytes / 2`, so the
+  ceiling is not a bound on reported usage. **No dollar figure is given here; not measured.** `cost.json`
+  holds the real `cost_usd` per call and the total.
 - **Cap:** `HAKF_LIVE_MAX_USD` sets it (else `budget_usd` in `config/judges.yaml`, else **5**; TJ, Q6 A).
   It must be a finite number above zero. The meter is checked before each call and charged after each
   call returns or fails, so a run can pass the cap by about one call. Once spent reaches the cap, no
@@ -291,9 +298,12 @@ and the live models only record what they would have said.
 
 1. Read each `calibration/<model-slug>/report.md`. Check `label_order_suspect` is false, and
    `ece_after <= ece_before`.
-2. Apply `t_star` and the model `revision` from the proposed patch to `config/triage.yaml`. Nothing
-   writes that file for you, and the `calibrated` block records `dev_sha256s`, `ece`, `n`,
-   `model_revision` and `fitted_at`.
+2. Apply the proposed patch to `config/triage.yaml` by hand. Copy `temperature` (`T*`, rounded to four
+   places) into `nli.models.<model>.temperature`. The patch has no `revision` key: copy
+   `calibrated.model_revision` into `nli.models.<model>.revision`. Nothing writes that file for you. The
+   `calibrated` block records `dev_sha256s`, `ece`, `n`, `model_revision` and `fitted_at`. `model_revision`
+   is the commit the scorer loaded. If it is null, the loaded model reported no commit hash: note that in
+   your T5 record and do not invent one. `hakf validate` warns when the fitted and pinned revisions differ.
 3. Promote the triage baseline from the run's `bench_triage.json` into `benchmarks/` yourself.
 4. Triage every `route_diff.json` row with `diverged: true`. Add one line per row to the Change Log of
    `HAKF_Living_Master_Plan.md`:
