@@ -10,7 +10,7 @@ intent: "Under TJ's one-time grant, verify the 10 licences at their DOI landing 
 depends_on: [OPR.0.3.1.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: [licenses/corpus_sources.toml, "examples/chem-cat-opt-v1/sources/papers/**", examples/chem-cat-opt-v1/ATTRIBUTION.md, examples/chem-cat-opt-v1/NOTICE, tests/unit/test_corpus_sources.py, missions/release-0.3.1/NOTES.md]
@@ -111,16 +111,16 @@ and TJ's T1 review cover.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `pdftotext` the 10 PDFs into the scratchpad; note title and first author per PDF.
-- [ ] Task 2: run the §5.7 fetch for the 10 DOIs; classify; write the TOML fields and the NOTES log;
+- [x] Task 1: `pdftotext` the 10 PDFs into the scratchpad; note title and first author per PDF.
+- [x] Task 2: run the §5.7 fetch for the 10 DOIs; classify; write the TOML fields and the NOTES log;
   delete the cookie jar; network ends here (req 1).
-- [ ] Task 3: if any `mismatch`: record it, skip that paper, tell the lead in the hand-back.
-- [ ] Task 4: check the seed's quotes and numbers against the main text; write the NOTES table (req 6).
-- [ ] Task 5: author the paper sources (starting from the seed's Context content) and the held-back gap
+- [x] Task 3: if any `mismatch`: record it, skip that paper, tell the lead in the hand-back.
+- [x] Task 4: check the seed's quotes and numbers against the main text; write the NOTES table (req 6).
+- [x] Task 5: author the paper sources (starting from the seed's Context content) and the held-back gap
   source, locating each number (req 2, 3).
-- [ ] Task 6: write ATTRIBUTION.md and NOTICE (req 4).
-- [ ] Task 7: `tests/unit/test_corpus_sources.py` (req 5); run the slice command and the oracle.
-- [ ] Task 8: NOTES spot-check list and coupling lines (req 7); delete scratch paper text.
+- [x] Task 6: write ATTRIBUTION.md and NOTICE (req 4).
+- [x] Task 7: `tests/unit/test_corpus_sources.py` (req 5); run the slice command and the oracle.
+- [x] Task 8: NOTES spot-check list and coupling lines (req 7); delete scratch paper text.
 
 ## 4. The Negative Space (Constraints)
 
