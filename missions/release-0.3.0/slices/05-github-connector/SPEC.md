@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: hakf_connectors
 parent: null
-hacf_touches: [src/hakf/connectors/keyed.py, src/hakf/connectors/base.py, "src/hakf/queue/**", tests/unit/test_stage_a.py, tests/unit/test_keyed.py, src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]
+hacf_touches: [.gitignore, src/hakf/connectors/keyed.py, src/hakf/connectors/base.py, "src/hakf/queue/**", tests/unit/test_stage_a.py, tests/unit/test_keyed.py, src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]
 hacf_oracle: [[env, "UV_OFFLINE=1", uv, run, "--frozen", pytest, "-q"], [env, "UV_OFFLINE=1", "UV_PROJECT_ENVIRONMENT=.venv-extras", uv, run, "--frozen", "--extra", slack, "--extra", github, pytest, "-q", "-m", extras], [uv, run, "--frozen", ruff, check, .], [uv, run, "--frozen", ruff, format, "--check", .]]
 lore_refs: []
 hacf_legacy_source: null
@@ -98,6 +98,10 @@ Context the builder needs:
    `-wal` or `flags.jsonl`; two instances give different stored values for the same chunk; the flag is
    still deduplicated within one instance; the migration deletes old rows once; the key file is 0600
    and never appears in captured output; the missing-key refusal.
+   **Never committed (R338 amendment):** add `**/queue/state/` to `.gitignore` (nothing tracked lives
+   under any `queue/state/`; confirm with `git ls-files`, and stop and report if that changed). A test
+   asserts that `git check-ignore -q examples/reaction-screening/queue/state/instance_hmac.key` and
+   `git check-ignore -q <tmp-instance-inside-repo>/queue/state/instance_hmac.key` both exit 0.
 
 ## 3. Implementation Plan (Task List)
 
@@ -106,8 +110,8 @@ Context the builder needs:
 - [ ] Task 3: failing `github_git` tests; implement.
 - [ ] Task 4: synthetic API fixtures; failing `github_api` tests; implement over `sansio`.
 - [ ] Task 5: the import test and the no-leak cases.
-- [ ] Task 6 (R338): failing keyed-hash tests, then `keyed.py`, the Stage A and flag-id change and the
-  migration. Run the oracle (plain and extras runs).
+- [ ] Task 6 (R338): failing keyed-hash tests, then `keyed.py`, the Stage A and flag-id change, the
+  migration and the `.gitignore` entry with its test. Run the oracle (plain and extras runs).
 
 ## 4. The Negative Space (Constraints)
 
@@ -117,7 +121,8 @@ Context the builder needs:
 - **DO NOT** record real GitHub content into fixtures; ids and text are invented.
 - **DO NOT** give a repo entry a default `acl_scopes`.
 - **DO NOT** change the Markdown, text or VTT chunkers' output.
-- **DO NOT** log, print or copy the instance key, or store any unkeyed hash of a quarantined field (R338).
+- **DO NOT** commit, log, print, copy or snapshot the instance key, or store any unkeyed hash of a
+  quarantined field (R338).
 
 ## Proof contract
 
@@ -128,6 +133,7 @@ Context the builder needs:
 - [ ] Existing `local_fs` chunk hashes are unchanged (test).
 - [ ] No plain hash of a quarantined field or its flag-id derivation is stored; the key is per
   instance and 0600 (R338 tests).
+- [ ] `git check-ignore` covers the key at the example path and at any depth (test).
 - [ ] The oracle (plain and extras runs) exits 0.
 
 ## Source material
