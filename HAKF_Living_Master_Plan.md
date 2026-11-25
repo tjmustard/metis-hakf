@@ -2,8 +2,11 @@
 
 > Codename **Metis**. This file is the living plan. It supersedes the seed at
 > `incoming/handoff-v0.1.3/HAKF_Living_Master_Plan.md`, which keeps the history before 2026-11-25.
-> The current release in planning is **v0.1.0**, compiled (not dispatched) as the mission
-> `missions/release-0.1.0/SPEC.md` (OPR.0.1.0, 15 slices). The Draft PRD and red-team report are archived.
+> **v0.1.0 is built, audited and mission-closed** (`missions/release-0.1.0/`, OPR.0.1.0, 17 slices,
+> 5 replans), merged to `main` (`73fac65`), tagged `v0.1.0` and pushed. Its closing commit is `6c63702`
+> (the message-only rewrite of `f82eb52`; sha map in `missions/release-0.1.0/NOTES.md`). The release in
+> planning is **v0.2.0**, compiled (not dispatched) as the mission `missions/release-0.2.0/SPEC.md`
+> (OPR.0.2.0) on `feature/hakf-v0.2.0`. Its Draft PRD and red-team report are archived.
 >
 > **Version note.** The seed's "v0.1.3" was a *spec revision* (`HAKF_SPEC.md`), not a release. Its
 > "v0.2" storage is now **v0.6.0** (LadybugDB) and **v1.1.0** (PostgreSQL; TJ, Q3 A). Release numbers below
@@ -109,27 +112,38 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - *Done when* `missions/<m>/SPEC.md` and its slice SPECs lint clean (`python3
     .agents/scripts/hyper_spec.py lint`) and no slice is dispatched.
 
-### v0.1.0 — Local core engine and golden vertical slice (Stage 0, offline)
-- [ ] The scaffold, plus a licence-guard test over `uv.lock`.
-- [ ] Tier 0 canon, `TemplateRegistry` and `CanonGuard`. `kinetic_sop` requires both the context and kinetic
+### v0.1.0 — Local core engine and golden vertical slice (Stage 0, offline) — DONE 2026-11-25
+> Mission `missions/release-0.1.0/` (OPR.0.1.0): 17 slices, all audited, with the mission-close lint
+> ok. That is the 15 planned slices plus 16 (R41, Stage B `matched_ref`) and 17 (R43, an extension
+> retires its parent).
+> - **Replans (5):** R40 licence operands, R41, R42 (`MCPServer` not `FastMCP`), R43 and R44
+>   (fixture dates); stories STORY-0001..0005.
+> - **Result:** `UV_OFFLINE=1 uv run --frozen pytest -q` gives 443 passed, 4 skipped, exit 0. The
+>   golden slice passes offline with mocks.
+> - **Ledger:** `spec/compiled/architecture.yml` has 15 Module nodes, all clean. Closed at `6c63702`
+>   on `feature/hakf-v0.1.0` (`f82eb52` before TJ's message-only trailer rewrite; the trees are identical).
+> - **Released:** merged to `main` as `73fac65`, tagged `v0.1.0` and pushed by the lead. The trailer
+>   question (row `qitem-20261125084729-85671b15f09f47a7`) was settled by the rewrite.
+- [x] The scaffold, plus a licence-guard test over `uv.lock`.
+- [x] Tier 0 canon, `TemplateRegistry` and `CanonGuard`. `kinetic_sop` requires both the context and kinetic
       dimensions (TJ, Q4 B).
-- [ ] Models, `HypergraphCompiler` and `ContextCompiler`.
-- [ ] `GitMarkdownStore`: immutable snapshots, a single-writer lock, a `base_revision` check, fsync,
+- [x] Models, `HypergraphCompiler` and `ContextCompiler`.
+- [x] `GitMarkdownStore`: immutable snapshots, a single-writer lock, a `base_revision` check, fsync,
       ACL bound at launch, and HAKF's own incidence index. Plus the **store contract suite** that later
       stores must pass (RT-M04).
-- [ ] Connector base, the SQLite cursor store, and `local_fs` (Markdown and transcripts).
-- [ ] Stage A/B triage with `MockNLIScorer` (default) and a `CrossEncoderNLIScorer` adapter (`[triage]`, untested
+- [x] Connector base, the SQLite cursor store, and `local_fs` (Markdown and transcripts).
+- [x] Stage A/B triage with `MockNLIScorer` (default) and a `CrossEncoderNLIScorer` adapter (`[triage]`, untested
       against real weights).
-- [ ] The provenance gate, `JudgeEnsemble` (mock default, configurable models; `dspy` only in the `[judge]` extra,
+- [x] The provenance gate, `JudgeEnsemble` (mock default, configurable models; `dspy` only in the `[judge]` extra,
       TJ Q2 A) and `TrustGate`
       (per-template thresholds 15/20/25).
-- [ ] Curator, diff builder, temporal supersession and `hakf bootstrap`.
-- [ ] The tool surface as plain functions with `schema_version` "0.1" (RT-M11), an `[mcp]` stdio
+- [x] Curator, diff builder, temporal supersession and `hakf bootstrap`.
+- [x] The tool surface as plain functions with `schema_version` "0.1" (RT-M11), an `[mcp]` stdio
       adapter, the CLI, and `hakf bench packet`, which commits the latency baseline
       `benchmarks/baseline-v0.1.0.json` (RT-M05).
-- [ ] `rig/metis/` converted to real OpenRig RigSpec/AgentSpec and validated by `rig spec validate` / `rig
+- [x] `rig/metis/` converted to real OpenRig RigSpec/AgentSpec and validated by `rig spec validate` / `rig
       agent validate`.
-- [ ] The golden vertical slice E2E: **C, synthetic reaction-screening fidelity escalation** (TJ, Q1 C).
+- [x] The golden vertical slice E2E: **C, synthetic reaction-screening fidelity escalation** (TJ, Q1 C).
 - **Done when:**
   - `uv run pytest` passes with the network disabled;
   - ruff check and format are clean;
@@ -139,23 +153,74 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - `rig/metis/` validates.
 
 ### v0.2.0 — Real models, calibrated (Stage 0 completion)
-- [ ] Run the `CrossEncoderNLIScorer` with `dleemiller/ModernCE-base-nli` (CPU/ONNX) and `-large-nli`
-      (GPU/MPS). Weights are fetched by the library at run time and never committed.
-- [ ] A temperature-scaling (T\*) calibration harness and a reliability report on a public NLI
-      dev set.
-- [ ] The DSPy judge backend with live models from config, and cost metering in USD (a price table
-      keyed by model id, in config).
-- [ ] Re-baseline `hakf bench packet` with real models (RT-M05).
-- [ ] **Credentials (RT-M06):** the live run is **TJ-run**. TJ provides the Anthropic API key and the
-      HF download in his own environment at run time. HAKF reads credentials only from the environment
-      and never reads the HF token file.
-- [ ] The golden slice rerun with real scorers and judges, as a `@pytest.mark.live` manual run. The
-      outputs go to `tests/candidate_outputs/` for TJ's review.
-- **Done when:**
-  - a recorded live run of the golden slice routes every fixture as the mocks do, or each
-    divergence is triaged in the change log;
-  - T\* is fitted with an ECE reported;
-  - no change was needed to the protocols frozen at v0.1.0 (H6, RT-M07).
+> Draft PRD: `spec/active/Draft_PRD.md` (2026-11-25). TJ's answers, relayed by `advisor-lead@kernel`
+> on row `qitem-20261125135038-a95c7e9aebc834fb`, are cited as (TJ, v0.2.0 Qn X).
+- **Overnight-buildable** (no credentials, no network, no TJ; all tests offline):
+  - [ ] **Follow-up fixes:**
+    - the trust gate follows mission R1: any flag with `node_refs` blocks, whatever its kind;
+    - carried-bundle dedupe under the writer lock;
+    - a human-only `hakf discard` (an append-only record, no store-ABC change);
+    - `approve` refuses an empty seed bundle;
+    - `min_provenance_refs >= 1`;
+    - the numpy/scipy bundled `libgfortran`/`libquadmath` recorded as `bundled_runtime` notes, pinned by
+      a test (TJ, v0.2.0 Q4 A).
+  - [ ] **NLI configuration and adapter:**
+    - per-model `temperature`/`label_order`/`calibrated` in `config/triage.yaml`;
+    - the `CrossEncoderNLIScorer` adapter takes `device=cpu`, `local_files_only=True` and
+      `token=False`;
+    - the CLI default scorer becomes `mock` (TJ, v0.2.0 Q3 A).
+  - [ ] **The T\* calibration harness** `hakf calibrate nli`:
+    - numpy-only NLL fit, with a split half for evaluation;
+    - ECE over 15 bins, a reliability report and a label-order check;
+    - it proposes a config patch and never writes config;
+    - the dev sets are MNLI `dev_mismatched` **and** SNLI `dev` (TJ, v0.2.0 Q1 B, not the recommendation),
+      read from local files TJ provides;
+    - one T\* per model, with ECE reported per set and pooled.
+  - [ ] **Judge cost metering:**
+    - `config/prices.yaml` (USD per Mtok, keyed by model id, with `source`/`as_of`);
+    - `DspyJudge` records real tokens and cost;
+    - `hakf validate` refuses an unpriced judge model;
+    - a spend cap `HAKF_LIVE_MAX_USD` (default $5; TJ, Q6 A) fails closed.
+  - [ ] **`hakf bench triage`** (Stage B per claim), and `benchmarks/baseline-v0.2.0.json` holding the
+        packet, Stage A and mock triage numbers. `bench packet` alone never calls a model, so
+        re-baselining it "with real models" measured nothing.
+  - [ ] **The live harness:** calibration, the golden rerun and the triage bench, all
+        `@pytest.mark.live`, plus a mock-vs-live route diff. Outputs go to
+        `tests/candidate_outputs/v0.2.0/<run_id>/`.
+  - [ ] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
+- **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
+  mission `release-0.2.0` §3 and the README runbook:
+  - [ ] **T0:** confirm the three judge prices in `config/prices.yaml` (the build seats write them as
+        `unverified`; no price comes from a model's memory), or run T4 with
+        `HAKF_ACCEPT_UNVERIFIED_PRICES=1`.
+  - [ ] **T1:** `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
+        locked; ONNX and GPU move to v0.5.0 (TJ, v0.2.0 Q2 A).
+  - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
+  - [ ] **T3:** the live calibration and triage bench.
+  - [ ] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
+        real judges see the same inputs and are recorded; step 11 shadows NLI only. It needs an Anthropic
+        provider package in the lock, which `uv.lock` lacks today: TJ decides R201 (row
+        `qitem-20261125140221-1b36ff60258b443f`) whether a v0.2.0 lock-change slice adds it (A), T4 moves
+        to v0.3.0 (B), or TJ changes the lock himself (C).
+  - [ ] **T5:** TJ reviews `tests/candidate_outputs/`, applies T\* and the baseline, and triages each
+        route divergence in the Change Log.
+- [ ] **Credentials (RT-M06):**
+  - the live run is **TJ-run**;
+  - HAKF reads credentials only from the environment and never reads the HF token file;
+  - HAKF never downloads weights or datasets.
+- **Not in v0.2.0:**
+  - the model-backed `NodeSynthesizer` moves to v0.4.0 (TJ, v0.2.0 Q7 A);
+  - routing-threshold retuning moves to v0.5.0.
+- **Done when** (MP-2: each item is a test or a record):
+  - **T\* fitted:** a TJ-applied T\* for `-base` is in `config/triage.yaml`, with
+    `calibrated.model_revision` set, `ece_after ≤ ece_before` and `label_order_suspect: false`;
+  - **live run recorded** (T4, unless R201 = B moves it to v0.3.0): shadow mode completed all 12 steps,
+    every started judge call was charged, spend ≤ the cap, and the secret scan is clean;
+  - **triaged:** each `route_diff.json` row with `diverged: true` has a Change Log line naming its
+    `claim_hash`, the mock→live route and a disposition (`accept-live` | `threshold-v0.5.0` | `bug`);
+  - **H6:** `tests/unit/test_protocols_frozen.py` (a snapshot taken at the v0.1.0 tree) passes.
+  - The mission can close on the overnight slices; **the v0.2.0 tag waits for T0-T5** (T0 and T4 per
+    R201).
 
 ### v0.3.0 — Live engineering loop: GitHub and Slack (Stage 1)
 - [ ] A GitHub connector: local `git` diff first. An API adapter (issues and PRs) needs a client
@@ -167,6 +232,8 @@ Each milestone has a "done when". Seed Stage → version mapping:
       verified first.
 - [ ] Credentials come from the environment at run time, and only TJ provides them. No test needs
       them.
+- [ ] A connector `domain` key in the connector config (v0.1.0 connectors emit none, so ids are
+      `node:general:…`; R41 follow-up).
 - [ ] **Data erasure before live sources (RT-M03):**
   - a human-only `hakf purge <node|source>` rewrites history for that content across node
     versions, snapshots, flags and the processed-chunk store, and leaves a tombstone;
@@ -177,7 +244,10 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - `purge` and the secret scanner are tested.
 
 ### v0.4.0 — Documents, drives and the external instance (Stage 2a)
-- [ ] `docling-parse` document ingestion.
+- [ ] `docling-parse` document ingestion, with multi-paragraph chunks (v0.1.0 Stage A chunks are
+      single paragraphs, so labelled `Owner:` lines must share the claim's paragraph).
+- [ ] A model-backed `NodeSynthesizer` (moved from v0.2.0; TJ, Q7 A) and a real `Embedder`
+      behind the existing protocols.
 - [ ] OneDrive/SharePoint (`msgraph-sdk` `/delta`) and Google Drive (`gdrive-fsspec`) incremental
       connectors.
 - [ ] Hardened external instance roots: the instance lives outside the repository, with a
@@ -201,7 +271,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
 - [ ] TJ authors the Tier 0 canon templates for comp-chem / drug-discovery workflows in a private
       instance.
 - [ ] Tier 1 seeding with `hakf bootstrap` over Terray sources.
-- [ ] Calibrate T\* on 200+ in-domain pairs.
+- [ ] Calibrate T\* on 200+ in-domain pairs, and retune the routing thresholds from the v0.2.0 route
+      divergences.
+- [ ] The ONNX and GPU NLI runtimes, if in-domain throughput needs them (TJ, v0.2.0 Q2 A).
 - [ ] Graduate a proven template to HOTL.
 - **Done when:**
   - the first Terray workflow runs end to end through HITL;
@@ -243,6 +315,8 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - a canon-steward guide;
   - the OpenRig `metis` rig guide.
 - [ ] The API is frozen and the migration notes are written.
+- [ ] TJ reviews the allowlist entries marked "pending TJ review" (138 at v0.1.0), as a release
+      gate (TJ, v0.2.0 Q5 B).
 - [ ] Distribution (RT-M10): the fresh user clones `origin` (private today) or unpacks a release
       tarball. Whether to make the repository public or publish to PyPI is TJ's decision at this
       milestone.
@@ -303,6 +377,13 @@ v1.0.0 ships when **all** of the following hold. Each item is a test or a record
   `qitem-20261125061443-d93fb7dbedf01756`): "Push: NOTHING during planning. After planning, push main
   plus an annotated tag only when a version passes its verdict and checks". The lead pushes; no other
   seat does. Never push secrets.
+
+**Bundled runtime libraries.** TJ accepted the GPL/LGPL-family runtime libraries that the numpy/scipy
+Linux wheels declare (`libgfortran`, GPL-3.0 + GCC Runtime Library Exception; `libquadmath`,
+LGPL-2.1+) as named `bundled_runtime` notes on the allowlist, pinned by a test (TJ, v0.2.0 Q4 A). The
+notes are recorded **per locked version**, from what each wheel's licence file names. They are not a
+fixed pair: numpy 2.5.5, for example, names libgfortran only. A version whose wheel could not be
+inspected offline is marked pending TJ review (MP-3, RT-213).
 
 **Tests and models**
 - Offline CI: mock NLI scorers and mock judges are the test default. Model downloads and live
@@ -425,3 +506,63 @@ New (2026-11-25):
   - RT-23 also lands its deferred scope: the SkillAdam/optimiser loop (v1.x), the network MCP,
     signing and CODEOWNERS (v0.7.0), and auth (v0.4.0).
   - The repository constraint now reflects TJ's private remote.
+- `2026-11-25`: **v0.1.0 done.**
+  - Mission `release-0.1.0` closed at `f82eb52`:
+    - 17 slices audited (15 planned, plus 16 and 17 from replans R41 and R43);
+    - 5 replans (R40-R44, STORY-0001..0005);
+    - 443 passed and 4 skipped offline;
+    - the golden slice passes offline with mocks;
+    - the ledger has 15 nodes, all clean.
+  - The push is held on a TJ trailer question (row `qitem-20261125084729-85671b15f09f47a7`).
+- `2026-11-25`: **v0.2.0 architected** (spec-architect, row `qitem-20261125101152-bad02c96`); the
+  Draft PRD is `spec/active/Draft_PRD.md`.
+  - v0.2.0 is split into overnight-buildable slices and TJ-run steps T1-T5. The tag waits for T3-T5.
+  - Bench: `bench packet` calls no model, so a new `hakf bench triage` carries the real-model
+    baseline.
+  - The plan line "`-large-nli` (GPU/MPS)" conflicts with Q6 A (CPU-only torch). Both models run on
+    CPU (TJ, v0.2.0 Q2 A).
+  - The v0.1.0 follow-ups are placed:
+    - into v0.2.0: R1 trust-gate reconcile, carried-bundle dedupe, the discard verb and empty-seed
+      refusal, `min_provenance_refs >= 1`, the stale `label_order` comments, the CLI default scorer,
+      and the README authority list;
+    - the connector `domain` key goes to v0.3.0;
+    - multi-paragraph chunks go to v0.4.0;
+    - the model-backed synthesizer moves v0.2.0 → v0.4.0 (TJ, v0.2.0 Q7 A);
+    - the allowlist TJ review is a v0.8.0 gate (TJ, v0.2.0 Q5 B);
+    - the numpy/scipy bundled libraries are a constraint (TJ, v0.2.0 Q4 A).
+  - Not placed in a version, with their owners:
+    - the R29 `uv export --no-extras` text: closed, and the v0.1.0 test uses `--frozen --no-dev
+      --no-hashes`;
+    - the fadaab6 trailer: with TJ;
+    - the `.git/info/exclude` entries: the lead's.
+  - v0.2.0 Q1-Q7 were sent as one batched row to `advisor-lead@kernel`.
+- `2026-11-25`: **TJ answered v0.2.0 Q1-Q7** (a new series, not the v0.1.0 Q1-Q8) (question row `qitem-20261125101756-c8ae8ea7bcb6ca77`; answers row
+  `qitem-20261125135038-a95c7e9aebc834fb`, relayed by `advisor-lead@kernel`): Q1 B, Q2 A, Q3 A, Q4 A, Q5 B,
+  Q6 A, Q7 A.
+  - **v0.2.0 Q1 B was not the recommendation:** "MultiNLI dev_mismatched PLUS SNLI dev (CC BY-SA 4.0)". T\*
+    calibrates on both sets, with ECE per set and pooled.
+  - The Draft PRD is updated and ready for the red team.
+- `2026-11-25`: **v0.2.0 resolved and compiled** (spec-resolve, row `qitem-20261125140054-28e93c56`).
+  - **v0.1.0 record corrected (MP-1):**
+    - `f82eb52` was rewritten message-only to `6c63702` (identical trees);
+    - v0.1.0 is merged to `main` (`73fac65`), tagged `v0.1.0` and pushed;
+    - the "push held" note above is historical.
+  - **Mission:** `missions/release-0.2.0/` (OPR.0.2.0) on `feature/hakf-v0.2.0`, base `6c63702`. Not
+    dispatched.
+    - Slices 01-09 and 11 are compiled.
+    - Slice 10 (the judge provider lock change) waits on TJ's R201 answer.
+    - The trade-off log R201-R227 disposes of all 31 red-team findings.
+  - **Decisions taken at resolve, from the artifacts:**
+    - R205: T4 runs in shadow mode;
+    - R213: the bundled-runtime notes are recorded per locked version;
+    - R202-R204: the budget meter is process-wide, charges every started call, and parses its cap
+      strictly;
+    - R206/R207: discard refuses demotions and takes a curate-owned lock;
+    - R214: a protocol snapshot test makes H6 mechanical.
+  - **Plan edits:**
+    - MP-2: the v0.2.0 Done-when is now testable;
+    - MP-3: the bundled-runtime constraint is reworded;
+    - MP-4: T0 (TJ confirms prices) is added, and R201's owner is named (TJ, via `advisor-lead@kernel`).
+  - **Open (TJ, R201):** `uv.lock` has no Anthropic provider for `dspy` (`litellm` and `anthropic`
+    are both dspy extras). Option A adds a lock-change slice, B moves T4 to v0.3.0, C has TJ change
+    the lock himself.
