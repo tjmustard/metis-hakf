@@ -20,7 +20,7 @@
 | OPR.0.2.0.5 | 05-nli-config-adapter | audited | OPR.0.2.0.1 | 2026-11-25T14:52:31+00:00 audited |
 | OPR.0.2.0.6 | 06-calibration-harness | audited | OPR.0.2.0.5 | 2026-11-25T15:09:30+00:00 audited |
 | OPR.0.2.0.7 | 07-judge-metering-budget | audited | OPR.0.2.0.1 | 2026-11-25T14:58:53+00:00 audited |
-| OPR.0.2.0.8 | 08-bench-triage | compiled | OPR.0.2.0.5, OPR.0.2.0.7 | 2026-11-25T14:13:48+00:00 compiled |
+| OPR.0.2.0.8 | 08-bench-triage | executed | OPR.0.2.0.5, OPR.0.2.0.7 | 2026-11-25T15:12:35+00:00 executed |
 | OPR.0.2.0.9 | 09-live-harness | compiled | OPR.0.2.0.5, OPR.0.2.0.6, OPR.0.2.0.7, OPR.0.2.0.8 | 2026-11-25T14:13:48+00:00 compiled |
 | OPR.0.2.0.11 | 11-docs | compiled | OPR.0.2.0.9 | 2026-11-25T14:13:48+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

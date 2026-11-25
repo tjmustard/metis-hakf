@@ -646,3 +646,113 @@ def test_calibrate_nli_loads_each_model_at_its_own_revision_and_records_the_load
     rec = json.loads((out / "report.json").read_text())
     assert rec["model_revision"] == "cccc_loaded_commit"
     assert "cccc_loaded_commit" in json.dumps(rec["proposed_patch"])
+
+
+# -- bench triage and the triage config (OPR.0.2.0.8, R229) ---------------------------------------
+
+V020 = Path("benchmarks") / "baseline-v0.2.0.json"
+TRIAGE_YAML = (
+    "nli:\n  entail_threshold: 0.8\n  models:\n    custom/nli:\n      temperature: 2.5\n"
+    "      label_order: [contradiction, entailment, neutral]\n  model: custom/nli\n"
+)
+
+
+def test_bench_triage_on_a_seeded_instance_reports_the_snapshot(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    publish(store, [make_node()])
+    result = hakf("bench", "triage", "--root", inst, "--iterations", "2")
+    assert result.exit_code == 0, result.output
+    record = json.loads((inst / V020).read_text())["triage"]
+    assert record["node_source"] == "snapshot" and record["scorer"] == "mock"
+    assert {"claims", "nodes", "iterations", "claim_ms", "routes"} <= set(record)
+
+
+def test_bench_triage_on_a_revision_zero_instance_seeds_a_copy(tmp_path):
+    inst, _, _ = make_instance(tmp_path)
+    before = sorted(p.relative_to(inst) for p in inst.rglob("*") if p.is_file())
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "1").exit_code == 0
+    record = json.loads((inst / V020).read_text())["triage"]
+    assert record["node_source"] == "staged_seed" and record["nodes"] > 0
+    after = sorted(p.relative_to(inst) for p in inst.rglob("*") if p.is_file())
+    assert after == sorted([*before, V020])  # only the baseline is new
+
+
+def test_bench_triage_merges_under_the_packet_numbers(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    publish(store, [make_node()])
+    out = V020.as_posix()
+    assert hakf("bench", "packet", "--root", inst, "--iterations", "2", "--out", out).exit_code == 0
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "2").exit_code == 0
+    record = json.loads((inst / V020).read_text())
+    assert record["baseline_for"] == "v0.2.0" and "hakf_version" in record
+    assert {"packet_ms", "stage_a_chunk_ms", "triage"} <= set(record)
+    assert not (inst / "benchmarks" / "baseline-v0.1.0.json").exists()
+
+
+def test_bench_triage_rejects_iterations_below_one(tmp_path):
+    inst, _, _ = make_instance(tmp_path)
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "0").exit_code == 2
+    assert not (inst / V020).exists()
+
+
+def test_bench_triage_defaults_to_the_mock_scorer():
+    assert "default: mock" in " ".join(hakf("bench", "triage", "--help").output.split())
+
+
+def _spy_curator(monkeypatch):
+    seen = {}
+
+    def spy(*args, **kw):
+        seen["cfg"] = kw.get("triage_config")
+        raise cli.HakfError("stop here")
+
+    monkeypatch.setattr("hakf.curate.curator.Curator", spy)
+    return seen
+
+
+def test_curate_builds_stage_b_from_the_triage_file(tmp_path, monkeypatch):
+    from hakf.curate.triage import load_triage_config
+
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(TRIAGE_YAML)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    expected = load_triage_config(inst / "config" / "triage.yaml")
+    assert seen["cfg"] == expected
+    assert expected.temperature == 2.5 and expected.entail_threshold == 0.8
+
+
+def test_curate_without_a_triage_file_gets_the_defaults(tmp_path, monkeypatch):
+    from hakf.curate.triage import load_triage_config
+
+    inst, _, _ = make_instance(tmp_path)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    assert seen["cfg"] == load_triage_config(None)
+
+
+def test_triage_and_curate_receive_equal_configs_from_one_file(tmp_path, monkeypatch):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(TRIAGE_YAML)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    engine_cfg = {}
+    real = cli._triage_config
+
+    def capture(root):
+        engine_cfg["cfg"] = real(root)
+        return engine_cfg["cfg"]
+
+    monkeypatch.setattr(cli, "_triage_config", capture)
+    assert hakf("triage", "--root", inst).exit_code == 0
+    assert engine_cfg["cfg"] == seen["cfg"] == real(inst)
+
+
+@pytest.mark.parametrize("verb", ["triage", "curate"])
+def test_a_bad_triage_file_fails_both_commands_with_its_message(tmp_path, verb):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 2.0\n  models:\n    a/b: {temperature: 1.0, label_order: [x]}\n"
+    )
+    result = hakf(verb, "--root", inst)
+    assert result.exit_code == 1 and "TriageConfigError" in result.output

@@ -17,7 +17,13 @@ import typer
 import yaml
 
 from hakf import __version__
-from hakf.bench import DEFAULT_ITERATIONS, run_packet_bench, write_baseline
+from hakf.bench import (
+    BASELINE_RELPATH,
+    DEFAULT_ITERATIONS,
+    run_packet_bench,
+    run_triage_bench,
+    write_baseline,
+)
 from hakf.confirm import NotInteractive, TTYConfirmer, human_actor
 from hakf.core.canon import CanonDrift, verify_drift, write_canon
 from hakf.core.clock import SystemClock
@@ -98,6 +104,14 @@ def _scorer(name: str, root: Path):
         path = root / "config" / "triage.yaml"
         return CrossEncoderNLIScorer(config=load_triage_config(path if path.is_file() else None))
     raise _fail(f"unknown scorer {name!r}: use cross-encoder or mock", 2)
+
+
+def _triage_config(root: Path):
+    """Load ``<root>/config/triage.yaml`` over the defaults (one loader for triage and curate)."""
+    from hakf.curate.triage import load_triage_config
+
+    path = root / "config" / "triage.yaml"
+    return load_triage_config(path if path.is_file() else None)
 
 
 def _bundle_detail(root: Path, bundle_id: str) -> str:
@@ -363,7 +377,7 @@ def _ingest(root: Path):
 def triage(root: RootOpt = Path("."), scorer: ScorerOpt = "mock") -> None:
     """Scan the sources and report how Stage B would route each pending passage (stages nothing)."""
     from hakf.curate.retrieval import HybridNodeIndex
-    from hakf.curate.triage import StageBTriageEngine, load_triage_config
+    from hakf.curate.triage import StageBTriageEngine
 
     def go() -> dict[str, int]:
         items = _ingest(root)
@@ -371,11 +385,8 @@ def triage(root: RootOpt = Path("."), scorer: ScorerOpt = "mock") -> None:
         latest: dict[str, Any] = {}
         for node in sorted(view.nodes, key=lambda n: n.version):
             latest[node.id] = node
-        cfg_path = root / "config" / "triage.yaml"
         engine = StageBTriageEngine(
-            HybridNodeIndex(list(latest.values())),
-            _scorer(scorer, root),
-            load_triage_config(cfg_path if cfg_path.is_file() else None),
+            HybridNodeIndex(list(latest.values())), _scorer(scorer, root), _triage_config(root)
         )
         counts: dict[str, int] = {}
         for item in items:
@@ -407,7 +418,9 @@ def curate(
         items = _ingest(root)
         store = _store(root)
         ensemble = build_ensemble(load_config(root), prices=load_prices(root))
-        curator = Curator(root, store, _scorer(scorer, root), ensemble)
+        curator = Curator(
+            root, store, _scorer(scorer, root), ensemble, triage_config=_triage_config(root)
+        )
         report = curator.run(items, resolves or [])
         promoted = None
         if report.bundle_id and report.route == "hotl_auto":
@@ -517,11 +530,17 @@ def bench_packet(
     root: RootOpt = Path("."),
     iterations: Annotated[int, typer.Option("--iterations")] = DEFAULT_ITERATIONS,
     scopes: Annotated[str, typer.Option("--scopes", envvar="HAKF_SCOPES")] = "public",
+    out: Annotated[
+        Path, typer.Option("--out", help="Baseline path under the root (default: v0.1.0 file).")
+    ] = BASELINE_RELPATH,
 ) -> None:
-    """Time packet assembly and Stage A; write benchmarks/baseline-v0.1.0.json."""
+    """Time packet assembly and Stage A; write benchmarks/baseline-v0.1.0.json (or --out)."""
 
     def go() -> Path:
         record = run_packet_bench(root, iterations, _scopes(scopes))
+        if out != BASELINE_RELPATH:
+            record = {**record, "baseline_for": "v0.2.0"}
+            return write_baseline(root, record, out, merge_key=None)
         return write_baseline(root, record)
 
     try:
@@ -529,6 +548,32 @@ def bench_packet(
     except ValueError as exc:
         raise _fail(str(exc), 2) from exc
     typer.echo(f"wrote {path}")
+
+
+@bench_app.command("triage")
+def bench_triage(
+    root: RootOpt = Path("."),
+    scorer: ScorerOpt = "mock",
+    iterations: Annotated[int, typer.Option("--iterations")] = DEFAULT_ITERATIONS,
+    out: Annotated[
+        Path, typer.Option("--out", help="Baseline path under the root; merged under `triage`.")
+    ] = Path("benchmarks") / "baseline-v0.2.0.json",
+) -> None:
+    """Time Stage B per claim; merge the result into benchmarks/baseline-v0.2.0.json."""
+    if iterations < 1:
+        raise _fail(f"iterations must be >= 1: {iterations}", 2)
+
+    def go() -> Path:
+        record = run_triage_bench(
+            root,
+            _scorer(scorer, root),
+            iterations,
+            triage_config=_triage_config(root),
+            scorer_name=scorer,
+        )
+        return write_baseline(root, record, out, merge_key="triage")
+
+    typer.echo(f"wrote {_run(go)}")
 
 
 def _calibration_scorer(model_id: str, cfg, revision: str | None = None):

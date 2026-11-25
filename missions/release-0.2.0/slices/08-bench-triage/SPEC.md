@@ -10,7 +10,7 @@ intent: "Add hakf bench triage to time Stage B per claim and commit benchmarks/b
 depends_on: [OPR.0.2.0.5, OPR.0.2.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/bench.py, src/hakf/cli.py, tests/unit/test_cli.py, tests/unit/test_bench.py, benchmarks/baseline-v0.2.0.json, spec/compiled/architecture.yml]
@@ -123,15 +123,15 @@ slice's step 2 already proves.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: the failing tests (the sha pin first).
-- [ ] Task 2: `bench.py`: `write_baseline` relpath/merge, and `run_triage_bench` with the staged-seed
+- [x] Task 1: the failing tests (the sha pin first).
+- [x] Task 2: `bench.py`: `write_baseline` relpath/merge, and `run_triage_bench` with the staged-seed
   fallback.
-- [ ] Task 3: `cli.py`: `bench triage`, and `bench packet --out`.
-- [ ] Task 3b (R229): `cli.py`: `_triage_config(root)`, used by `triage` and `curate`, with the
+- [x] Task 3: `cli.py`: `bench triage`, and `bench packet --out`.
+- [x] Task 3b (R229): `cli.py`: `_triage_config(root)`, used by `triage` and `curate`, with the
   requirement-6 tests (failing first).
-- [ ] Task 4: generate and commit `benchmarks/baseline-v0.2.0.json` (requirement 4), recording the
+- [x] Task 4: generate and commit `benchmarks/baseline-v0.2.0.json` (requirement 4), recording the
   commands and machine in the report.
-- [ ] Task 5: the oracle.
+- [x] Task 5: the oracle.
 
 ## 4. The Negative Space (Constraints)
 

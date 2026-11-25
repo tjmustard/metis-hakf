@@ -1,0 +1,32 @@
+{
+  "baseline_for": "v0.2.0",
+  "hakf_version": "0.1.0",
+  "iterations": 200,
+  "packet_ms": {
+    "p50": 2.4572,
+    "p95": 2.8549
+  },
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+  "python": "3.12.16",
+  "revision": 0,
+  "stage_a_chunk_ms": {
+    "p50": 0.1609,
+    "p95": 0.1835
+  },
+  "triage": {
+    "claim_ms": {
+      "p50": 0.2888,
+      "p95": 0.3713
+    },
+    "claims": 14,
+    "iterations": 200,
+    "node_source": "staged_seed",
+    "nodes": 6,
+    "routes": {
+      "CONTRADICTION": 2,
+      "NOVEL_EXTENSION": 0,
+      "SKIP": 12
+    },
+    "scorer": "mock"
+  }
+}
