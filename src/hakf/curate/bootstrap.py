@@ -28,6 +28,7 @@ from hakf.core.templates import TemplateRegistry
 from hakf.curate.claims import Claim, decompose
 from hakf.curate.curator import BundleReport
 from hakf.curate.diff_builder import DiffEntry, build_manifest, render_diff, write_diff
+from hakf.curate.discard import curate_lock
 from hakf.curate.stage_a import StageA
 from hakf.curate.synth import (
     _AUTH_RE,
@@ -42,6 +43,7 @@ from hakf.gates.budget import load_prices
 from hakf.gates.judge import EnsembleResult, JudgeContext, JudgeEnsemble
 from hakf.gates.judge_config import build_ensemble, load_config
 from hakf.gates.trust import ledger_from_dict
+from hakf.queue.purge_pending import assert_no_purge_pending
 from hakf.store.base import HypergraphStore
 from hakf.store.git_markdown import GitMarkdownStore
 
@@ -228,6 +230,7 @@ def bootstrap(
         ValueError: for a ``cap`` below 1.
     """
     root = Path(root)
+    assert_no_purge_pending(root)
     clock = clock or SystemClock()
     store = store or GitMarkdownStore(root, clock)
     ref = store.current()
@@ -274,7 +277,9 @@ def bootstrap(
         },
         route="human",  # never auto-promoted: a person approves the seed
     )
-    report.bundle_id = store.stage_bundle(manifest, nodes, [], [])
+    with curate_lock(root):  # the journal is checked again under the curate lock (R302)
+        assert_no_purge_pending(root)
+        report.bundle_id = store.stage_bundle(manifest, nodes, [], [])
     write_diff(root, report.bundle_id, render_diff(report.bundle_id, entries, report.escalations))
     return report
 

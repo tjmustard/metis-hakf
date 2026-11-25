@@ -46,11 +46,16 @@ flag_app = typer.Typer(
 calibrate_app = typer.Typer(help="Calibration harnesses.", no_args_is_help=True)
 watch_app = typer.Typer(help="Long-running watchers.", no_args_is_help=True)
 quarantine_app = typer.Typer(help="Chunks the secret scanner withheld.", no_args_is_help=True)
+purge_app = typer.Typer(
+    help="Erase a source or a node everywhere (a human verb; plan first, then --apply).",
+    no_args_is_help=True,
+)
 app.add_typer(bench_app, name="bench")
 app.add_typer(calibrate_app, name="calibrate")
 app.add_typer(flag_app, name="flag")
 app.add_typer(watch_app, name="watch")
 app.add_typer(quarantine_app, name="quarantine")
+app.add_typer(purge_app, name="purge")
 
 RootOpt = Annotated[
     Path,
@@ -746,6 +751,107 @@ def scan_secrets(root: RootOpt = Path(".")) -> None:
         typer.echo(f"matched in {len(found)} of {scanned} location(s)")
         raise typer.Exit(3)
     typer.echo(f"clean: {scanned} location(s) scanned")
+
+
+_PURGE_HELP = (
+    "Without --apply this prints the plan and its sha and writes nothing. --apply needs the plan"
+    " sha, a human at a real terminal (the confirmation is read from /dev/tty, never from stdin)"
+    " and the first 12 characters of the sha typed back; there is no bypass flag. A TTY is not"
+    " proof of a human: the command only refuses inside an agent harness. The hashes are"
+    " pseudonymous."
+    " HAKF cannot change copies outside the instance root (backups, clones, git history)."
+    " --reason is kept in the tombstone: describe the request, never restate the content."
+)
+TargetArg = Annotated[str | None, typer.Argument(help="The id (or use --target-file).")]
+TargetFileOpt = Annotated[
+    Path | None,
+    typer.Option("--target-file", help="Read the target from a file (keeps it out of history)."),
+]
+ApplyOpt = Annotated[bool, typer.Option("--apply", help="Run the plan with --plan-sha.")]
+PlanShaOpt = Annotated[str | None, typer.Option("--plan-sha", help="The plan's 64-hex sha.")]
+ReasonOpt = Annotated[str, typer.Option("--reason", help="Up to 200 characters; scanned.")]
+
+
+def _purge_confirmer():
+    """Return the confirmer ``--apply`` uses; tests replace this seam (ADR-0007)."""
+    from hakf.store.purge import tty_confirm
+
+    return tty_confirm
+
+
+def _purge_target(target: str | None, target_file: Path | None) -> str:
+    if (target is None) == (target_file is None):
+        raise _fail("give exactly one of the target argument and --target-file", 2)
+    if target_file is not None:
+        try:
+            return target_file.read_text(encoding="utf-8").strip()
+        except OSError as exc:
+            raise _fail(f"cannot read the target file: {type(exc).__name__}", 2) from exc
+    return str(target)
+
+
+def _purge(
+    kind: str,
+    target: str | None,
+    target_file: Path | None,
+    apply: bool,
+    plan_sha: str | None,
+    reason: str,
+    root: Path,
+) -> None:
+    value = _purge_target(target, target_file)
+    store = _store(root)
+    if not apply:
+        typer.echo(_run(lambda: store.plan(kind, value)).render())
+        typer.echo("nothing was written; rerun with --apply --plan-sha <sha> to run it")
+        return
+    if not plan_sha:
+        raise _fail("--apply needs --plan-sha", 2)
+    result = _run(
+        lambda: store.apply(
+            kind,
+            value,
+            plan_sha,
+            actor=human_actor(),
+            reason=reason,
+            confirm=_purge_confirmer(),
+        )
+    )
+    typer.echo(
+        f"purge {result.purge_id} {'resumed and ' if result.resumed else ''}done: revision "
+        f"{result.revision_before} -> {result.revision_after}; "
+        + ", ".join(f"{k}={v}" for k, v in sorted(result.counts.items()))
+    )
+    for path in result.git_tracked_paths:
+        typer.echo(f"tracked by git (history is not rewritten): {path}")
+    for limit in result.limits:
+        typer.echo(f"limit: {limit}")
+
+
+@purge_app.command("source", help="Purge every node citing a source. " + _PURGE_HELP)
+def purge_source(
+    target: TargetArg = None,
+    root: RootOpt = Path("."),
+    target_file: TargetFileOpt = None,
+    apply: ApplyOpt = False,
+    plan_sha: PlanShaOpt = None,
+    reason: ReasonOpt = "",
+) -> None:
+    """Purge a source."""
+    _purge("source", target, target_file, apply, plan_sha, reason, root)
+
+
+@purge_app.command("node", help="Purge one node, all its versions. " + _PURGE_HELP)
+def purge_node(
+    target: TargetArg = None,
+    root: RootOpt = Path("."),
+    target_file: TargetFileOpt = None,
+    apply: ApplyOpt = False,
+    plan_sha: PlanShaOpt = None,
+    reason: ReasonOpt = "",
+) -> None:
+    """Purge a node."""
+    _purge("node", target, target_file, apply, plan_sha, reason, root)
 
 
 @app.command()

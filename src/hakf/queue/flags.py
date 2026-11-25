@@ -5,7 +5,6 @@ per-process token bucket to the agent-facing kinds, and writes the whole line wi
 ``os.write`` under ``fcntl.flock(LOCK_EX)``.
 """
 
-import fcntl
 import json
 import os
 import threading
@@ -19,6 +18,7 @@ import yaml
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.models import MAX_FLAG_LINE_BYTES, GapFlag
 from hakf.errors import HakfError
+from hakf.queue.purge_pending import open_append_locked
 
 FLAGS_RELPATH = Path("queue") / "flags" / "flags.jsonl"
 DEFAULT_RATE_PER_MINUTE = 60
@@ -128,6 +128,7 @@ def append_flag(
         pydantic.ValidationError: when the mapping is not a valid ``GapFlag``.
         FlagTooLarge: when the line is over ``max_line_bytes`` (default 16384).
         RateLimited: when an agent-facing kind exceeds ``rate_per_minute`` for this process.
+        PurgeInProgress: when a purge journal exists (US-331).
     """
     base = Path(root)
     if not isinstance(flag, GapFlag):
@@ -144,9 +145,8 @@ def append_flag(
         raise RateLimited(f"more than {config.rate_per_minute} flags a minute")
     path = flags_path(base)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    fd = open_append_locked(base, path)  # flock held, inode re-checked, no purge journal (R302)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
         written = os.write(fd, line)  # one write for the whole line
         if written != len(line):  # pragma: no cover - a short write on a regular file
             raise OSError(f"short write to {path}: {written} of {len(line)} bytes")

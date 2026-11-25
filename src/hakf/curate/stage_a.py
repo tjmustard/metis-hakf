@@ -85,6 +85,7 @@ class StageA:
     def ingest(self, connector: SourceConnector) -> list[WorkItem]:
         """Scan ``connector`` and enqueue every chunk not seen before; return the new items."""
         self._check_key()
+        is_purged = self.store.purged_chunk_check()  # keyed denylist; empty needs no key (R316)
         envelopes = list(connector.scan())
         downgraded = dict(connector.unratified)  # path -> sha256
         fresh: list[Chunk] = []
@@ -124,7 +125,7 @@ class StageA:
                     )
                     secret_sources[flag_digest] = (scopes, ids | set(hits), count + 1)
                     continue
-                if self.store.has_chunk(chunk.chunk_hash):
+                if self.store.has_chunk(chunk.chunk_hash) or is_purged(chunk.chunk_hash):
                     continue
                 fresh.append(
                     Chunk(chunk.source_id, chunk.section_path, chunk.text, chunk.chunk_hash, meta)

@@ -10,7 +10,7 @@ intent: "Add the human-only hakf purge node|source: a content-free plan with a s
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/store/git_markdown.py, "src/hakf/queue/**", src/hakf/curate/stage_a.py, src/hakf/connectors/base.py, src/hakf/curate/curator.py, src/hakf/curate/approve.py, src/hakf/curate/discard.py, src/hakf/curate/bootstrap.py, src/hakf/cli.py, src/hakf/mcp_server.py, src/hakf/core/models.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_git_store.py, tests/unit/test_models.py, spec/compiled/architecture.yml]
@@ -153,14 +153,14 @@ committed.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing plan tests (requirement 2, redaction) and the `Purgeable` Protocol.
-- [ ] Task 2: the gate (requirement 3) with an injected confirmer.
-- [ ] Task 3: journal, locks, `assert_no_purge_pending` and the writer hooks (requirements 4-6),
+- [x] Task 1: failing plan tests (requirement 2, redaction) and the `Purgeable` Protocol.
+- [x] Task 2: the gate (requirement 3) with an injected confirmer.
+- [x] Task 3: journal, locks, `assert_no_purge_pending` and the writer hooks (requirements 4-6),
   tests first.
-- [ ] Task 4: steps 1-2 and the store hooks (requirement 8); the filter-exactness test first (halt
+- [x] Task 4: steps 1-2 and the store hooks (requirement 8); the filter-exactness test first (halt
   rule).
-- [ ] Task 5: steps 3-8 and the denylist.
-- [ ] Task 6: the canary, crash matrix and concurrency tests. Run the oracle.
+- [x] Task 5: steps 3-8 and the denylist.
+- [x] Task 6: the canary, crash matrix and concurrency tests. Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

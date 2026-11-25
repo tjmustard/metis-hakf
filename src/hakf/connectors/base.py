@@ -15,8 +15,10 @@ from pathlib import Path
 from typing import Any
 
 from hakf.connectors.chunking import Chunk
+from hakf.connectors.keyed import hmac_sha256_hex, instance_key
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.models import SourceEnvelope
+from hakf.queue.purge_pending import assert_no_purge_pending
 
 STATE_RELPATH = Path("queue") / "state" / "connector_state.sqlite"
 
@@ -76,6 +78,18 @@ CREATE TABLE IF NOT EXISTS slack_threads (
     last_fetched TEXT,
     PRIMARY KEY (channel, thread_ts)
 );
+CREATE TABLE IF NOT EXISTS purged_sources (
+    source_id_sha256 TEXT PRIMARY KEY,
+    purge_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS purged_chunks (
+    chunk_hash TEXT PRIMARY KEY,
+    purge_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS purged_bundles (
+    bundle_id TEXT PRIMARY KEY,
+    purge_id TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS slack_inbox (
     envelope_id TEXT PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -89,7 +103,7 @@ CREATE TABLE IF NOT EXISTS slack_inbox (
 
 #: Run inside ``commit_chunks``' transaction, after its writes and before ``COMMIT``.
 InTransaction = Callable[[sqlite3.Connection], None]
-_BUSY_TIMEOUT_S = 5.0
+_BUSY_TIMEOUT_S = 30.0  # busy_timeout = 30000 ms: a purge may hold the write lock (R303)
 
 
 @dataclass(frozen=True)
@@ -168,11 +182,13 @@ class StateStore:
 
     def __init__(self, root: Path | str, clock: Clock | None = None) -> None:
         """Open (creating if absent) the database and its tables."""
-        self.path = Path(root) / STATE_RELPATH
+        self.root = Path(root)
+        self.path = self.root / STATE_RELPATH
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._clock = clock or SystemClock()
         # autocommit mode: transactions are explicit BEGIN IMMEDIATE ... COMMIT
-        self._db = sqlite3.connect(self.path, isolation_level=None)
+        self._db = sqlite3.connect(self.path, timeout=_BUSY_TIMEOUT_S, isolation_level=None)
+        self._db.execute(f"PRAGMA busy_timeout={int(_BUSY_TIMEOUT_S * 1000)}")
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(_SCHEMA)
         self._migrate_keyed_hashes()
@@ -214,6 +230,15 @@ class StateStore:
         """Close the connection."""
         self._db.close()
 
+    def purged_chunk_check(self) -> Callable[[str], bool]:
+        """Return ``is_purged(chunk_hash)`` for the denylist as it stands now (R316, R338).
+
+        The denylist holds keyed hashes, so each lookup keys the chunk hash first. When the
+        denylist is empty no key is needed (and none is created). A missing key with rows present
+        raises ``MissingInstanceKey`` (a lost key would silently re-admit purged content).
+        """
+        return _purged_chunk_check(self._db, self.root)
+
     def has_chunk(self, chunk_hash: str) -> bool:
         """Return True when ``chunk_hash`` is already in ``processed_chunks``."""
         row = self._db.execute(
@@ -252,9 +277,10 @@ class StateStore:
     ) -> list[WorkItem]:
         """Record new chunks, enqueue one work item each and move the cursor, atomically.
 
-        Chunks whose hash is already processed are ignored (checked inside the transaction, so
-        concurrent writers cannot both enqueue one). ``quarantined`` rows land in the same
-        transaction (a rescan of a still-quarantined chunk keeps its first row). ``fault`` is a
+        Chunks whose hash is already processed, or whose keyed hash is in ``purged_chunks``, are
+        ignored (checked inside the transaction, so concurrent writers cannot both enqueue one).
+        Raises ``PurgeInProgress`` while a purge journal exists. ``quarantined`` rows land in the
+        same transaction (a rescan of a still-quarantined chunk keeps its first row). ``fault`` is a
         test hook called after every write and before ``COMMIT``. ``extra_cursors`` moves further
         cursors of the same connector in the same transaction; ``in_transaction`` is called with the
         connection after every other write, so its rows commit or roll back with the chunks.
@@ -266,9 +292,13 @@ class StateStore:
         created: list[WorkItem] = []
         self._db.execute("BEGIN IMMEDIATE")
         try:
+            assert_no_purge_pending(self.root)  # inside the transaction: a purge cannot slip in
+            is_purged = self.purged_chunk_check()
             seen: set[str] = set()
             for chunk in chunks:
                 if chunk.chunk_hash in seen or self.has_chunk(chunk.chunk_hash):
+                    continue
+                if is_purged(chunk.chunk_hash):  # purged content does not come back (R316)
                     continue
                 seen.add(chunk.chunk_hash)
                 payload = {
@@ -471,3 +501,48 @@ def inbox_mark_processed(db: sqlite3.Connection, envelope_ids: Iterable[str], no
             " WHERE envelope_id = ? AND processed_at IS NULL",
             (now, envelope_id),
         )
+
+
+def _purged_chunk_check(db: sqlite3.Connection, root: Path) -> Callable[[str], bool]:
+    """Build the keyed ``purged_chunks`` lookup over an open connection."""
+    hashes = {r[0] for r in db.execute("SELECT chunk_hash FROM purged_chunks")}
+    if not hashes:
+        return lambda _chunk_hash: False
+    key = instance_key(root, create=False)
+    return lambda chunk_hash: hmac_sha256_hex(key, chunk_hash) in hashes
+
+
+def _read_only(root: Path | str) -> sqlite3.Connection | None:
+    path = Path(root) / STATE_RELPATH
+    if not path.is_file():
+        return None
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=_BUSY_TIMEOUT_S)
+
+
+def is_bundle_purged(root: Path | str, bundle_id: str) -> bool:
+    """Return True when ``purged_bundles`` names ``bundle_id``; no state file means False."""
+    db = _read_only(root)
+    if db is None:
+        return False
+    try:
+        return (
+            db.execute("SELECT 1 FROM purged_bundles WHERE bundle_id = ?", (bundle_id,)).fetchone()
+            is not None
+        )
+    except sqlite3.OperationalError:  # a state file from before the table existed
+        return False
+    finally:
+        db.close()
+
+
+def purged_chunk_filter(root: Path | str) -> Callable[[str], bool]:
+    """Return ``is_purged(chunk_hash)`` read from the state file, or a filter that admits all."""
+    db = _read_only(root)
+    if db is None:
+        return lambda _chunk_hash: False
+    try:
+        return _purged_chunk_check(db, Path(root))
+    except sqlite3.OperationalError:
+        return lambda _chunk_hash: False
+    finally:
+        db.close()

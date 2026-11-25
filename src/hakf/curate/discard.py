@@ -19,10 +19,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from hakf.connectors.base import is_bundle_purged
 from hakf.core.canon import Confirmer, require_human
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.paths import resolve_inside
 from hakf.errors import HakfError
+from hakf.queue.purge_pending import assert_no_purge_pending, open_append_locked
 from hakf.store.base import BundleNotFound, HypergraphStore
 from hakf.store.git_markdown import GitMarkdownStore
 
@@ -74,9 +76,8 @@ def _append(root: Path | str, record: dict[str, Any]) -> None:
     path = Path(root) / DISCARDED_RELPATH
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    fd = open_append_locked(Path(root), path)  # flock held, inode re-checked, no purge journal
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
         os.write(fd, (line + "\n").encode("utf-8"))  # one write per line
         os.fsync(fd)
     finally:
@@ -109,6 +110,9 @@ def discard(
         actor, confirmer, f"{actor} discards bundle {bundle_id}: {reason or '(no reason)'}"
     )
     with curate_lock(root):
+        assert_no_purge_pending(root)
+        if is_bundle_purged(root, bundle_id):
+            raise BundleNotFound(bundle_id)  # a purged bundle is, to every reader, not staged
         if bundle_id not in store.list_bundles():
             raise BundleNotFound(bundle_id)
         path = resolve_inside(Path(root) / "graph" / ".staging", bundle_id) / "bundle.json"

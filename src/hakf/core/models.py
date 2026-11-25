@@ -207,6 +207,7 @@ class GapFlag(_Strict):
         "secret_quarantined",
         "source_tombstoned",
         "suspicious_mass_deletion",
+        "purge_affected_template",
     ]
     effective_scopes: list[str]
     intent: str

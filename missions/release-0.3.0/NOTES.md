@@ -25,6 +25,11 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.7) SRT parser walks lines (no whitespace-spanning regex) so hostile input stays linear; a block with no text counts as malformed; speaker is a bounded Name: prefix. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.8) The watch lock lives at queue/state/.watch.lock (WATCH_LOCK_RELPATH in cli.py), beside connector_state.sqlite, not a bare state/ dir; slice 9 purge must flock that path. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.8) A read-only sqlite open of the WAL state file creates -shm/-wal side files; scan-secrets and quarantine list use mode=ro (not immutable=1, which would miss un-checkpointed WAL rows). anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: node ids in the plan, journal and tombstone are always shown as node:<domain>:redacted-<keyed sha8>, not only on a scanner hit; a canary in a title reaches the id, so only always-redact keeps it out of the plan (RT-305). anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: the journal holds keyed hashes only (node, chunk and source keys), so a resume matches files by keyed id and never needs the target in clear; the flag ids to drop are fixed when the journal is written. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: a crash between a snapshot's two renames leaves that revision out of _revisions(), so step 2 takes its revision list from the journal as well as the directory, or the retention count breaks. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: the plan creates the instance key on first use (R338) because target_sha256 is keyed and apply must recompute the same sha; a plan on a fresh instance writes exactly that one file. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.9) purge: hakf compile leaves graph/.compiled/hypergraph.json, a copy of the pre-purge graph with node ids in it; step 1 refreshes it when it exists. anchors: none
 
 ## Lore capture
 

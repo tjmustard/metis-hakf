@@ -33,6 +33,7 @@ from hakf.core.models import BundleManifest, Hyperedge, Node
 from hakf.core.nodefile import dump_node, load_node, parse_node
 from hakf.core.paths import resolve_inside
 from hakf.core.templates import TemplateRegistry
+from hakf.queue.purge_pending import assert_no_purge_pending, pending_purges
 from hakf.store.base import (
     BundleNotFound,
     FaultHook,
@@ -56,6 +57,7 @@ DEFAULT_RETAIN = 3
 MIN_RETAIN = 2
 _BUNDLE_ID_RE = re.compile(r"^b-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$")
 _PATCH_KEYS = {"ref", "valid_to"}
+_READ_ATTEMPTS = 3  # a read re-reads the manifest and starts over at most this often (R304)
 
 
 class StoreAlreadyInitialised(StoreError):
@@ -99,8 +101,12 @@ def _write_bytes(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _etag(revision: int, canon_sha: str) -> str:
-    return hashlib.sha256(f"{revision}:{canon_sha}".encode()).hexdigest()[:16]
+def _etag(revision: int, canon_sha: str, purge_ids: Sequence[str] = ()) -> str:
+    """Return the snapshot's ETag; ``purge_ids`` are folded in only when present (R304)."""
+    seed = f"{revision}:{canon_sha}"
+    if purge_ids:  # a snapshot a purge rewrote changes ETag; every other one keeps its ETag
+        seed += ":purged:" + ",".join(sorted(purge_ids))
+    return hashlib.sha256(seed.encode()).hexdigest()[:16]
 
 
 def _visible(acl_scopes: Sequence[str], effective: frozenset[str]) -> bool:
@@ -223,7 +229,11 @@ class GitMarkdownStore(HypergraphStore):
         """Return the revision, ETag and directory the pointer names."""
         revision, path = self._resolve()
         manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
-        return SnapshotRef(revision, _etag(revision, manifest["canon_sha256"]), path)
+        return SnapshotRef(
+            revision,
+            _etag(revision, manifest["canon_sha256"], manifest.get("purge_ids", ())),
+            path,
+        )
 
     def read(
         self, effective_scopes: frozenset[str] | set[str], as_of: datetime | None = None
@@ -238,7 +248,22 @@ class GitMarkdownStore(HypergraphStore):
         when = as_of if as_of is not None else self.clock.now()
         if when.tzinfo is None:
             raise ValueError("as_of must be tz-aware")
-        ref = self.current()
+        for attempt in range(_READ_ATTEMPTS):
+            ref = self.current()
+            manifest = ref.path / "manifest.json"
+            try:
+                before = manifest.read_bytes()
+                view = self._read_snapshot(ref, scopes, when)
+                if manifest.read_bytes() == before:
+                    return view
+            except FileNotFoundError:  # a purge swapped this snapshot under us: start over
+                if attempt == _READ_ATTEMPTS - 1:
+                    raise
+        raise StoreError("the snapshot kept changing while it was read (a purge is rewriting it)")
+
+    def _read_snapshot(
+        self, ref: SnapshotRef, scopes: frozenset[str], when: datetime
+    ) -> SnapshotView:
         nodes = [load_node(p) for p in sorted((ref.path / "nodes").glob("*.md"))]
         served = [n for n in nodes if _visible(n.acl_scopes, scopes) and _valid_at(n, when)]
         served_refs = {f"{n.id}@v{n.version}" for n in served}
@@ -275,6 +300,7 @@ class GitMarkdownStore(HypergraphStore):
         ``manifest`` supplies ``base_revision``, ``actor``, ``route`` and the optional
         ``resolves_flags``/``verdicts``; ``bundle_id``, ``created_at`` and ``nodes`` are set here.
         """
+        assert_no_purge_pending(self.root)
         data = (
             manifest.model_dump(mode="json")
             if isinstance(manifest, BundleManifest)
@@ -354,6 +380,12 @@ class GitMarkdownStore(HypergraphStore):
                 shutil.rmtree(self._snapshots / str(rev), ignore_errors=True)
         for p in self._staging.glob(".tmp-*"):
             shutil.rmtree(p, ignore_errors=True)
+        if not pending_purges(self.root):  # with a journal, the resume finishes (and restores) them
+            for p in [
+                *self._snapshots.glob(".purge-tmp-*"),
+                *self._snapshots.glob(".purge-trash-*"),
+            ]:
+                shutil.rmtree(p, ignore_errors=True)
 
     def _write_manifest(
         self, snap: Path, revision: int, base: int | None, bundle_ids: list[str]
@@ -456,6 +488,7 @@ class GitMarkdownStore(HypergraphStore):
             IllegalPatch: for a patch with any key but ``ref`` and ``valid_to``.
             VersionExists: when a new version file name already exists.
             BundleNotFound: when the bundle is not staged.
+            PurgeInProgress: while a purge journal exists.
         """
 
         def hit(point: str) -> None:
@@ -463,6 +496,7 @@ class GitMarkdownStore(HypergraphStore):
                 fault(point)
 
         with self._locked():
+            assert_no_purge_pending(self.root)  # after our own lock, like every writer (R302)
             current, cur_path = self._resolve()
             self._cleanup_leftovers(current)
             bundle, manifest, patches = self._load_bundle(bundle_id)
@@ -501,3 +535,17 @@ class GitMarkdownStore(HypergraphStore):
             shutil.rmtree(bundle, ignore_errors=True)
             _fsync_dir(self._staging)
             return revision
+
+    # -- purge (the Purgeable protocol; not on the HypergraphStore ABC, H6) --------------------
+
+    def plan(self, kind: str, target: str):
+        """Compute the content-free purge plan for ``kind`` (``source``/``node``) and ``target``."""
+        from hakf.store.purge import compute_plan
+
+        return compute_plan(self, kind, target)
+
+    def apply(self, kind: str, target: str, plan_sha: str, **kwargs: Any):
+        """Run or resume the purge whose plan has ``plan_sha`` (see ``hakf.store.purge``)."""
+        from hakf.store.purge import apply_purge
+
+        return apply_purge(self, kind, target, plan_sha, **kwargs)

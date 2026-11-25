@@ -370,11 +370,8 @@ def test_a_missing_key_with_no_rows_is_created_on_the_first_hit(tmp_path, fake_t
 
 
 def test_purged_rows_also_need_the_key(tmp_path):
-    """Slice 09 adds purged_* tables; a row in any of them makes a missing key fatal."""
+    """Slice 09 created the purged_* tables; a row in any of them makes a missing key fatal."""
     inst, stage = _stage(tmp_path)
-    stage.store._db.execute(
-        "CREATE TABLE purged_chunks (chunk_hash TEXT PRIMARY KEY, purge_id TEXT)"
-    )
     stage.store._db.execute("INSERT INTO purged_chunks VALUES ('h', 'p')")
     with pytest.raises(MissingInstanceKey):
         stage.ingest(Stub(_env()))

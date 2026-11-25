@@ -300,6 +300,23 @@ def test_gap_flag_accepts_the_slack_deletion_kinds(kind):
     assert flag.kind == kind
 
 
+def test_gap_flag_accepts_the_purge_advisory_kind():
+    from datetime import datetime, timezone
+
+    from hakf.core.models import GapFlag
+
+    flag = GapFlag(
+        flag_id="flag:purge-affected:0123456789abcdef",
+        ts=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        kind="purge_affected_template",
+        effective_scopes=["instance"],
+        intent="a purge removed bundles from this template's history",
+        detail='{"removed_bundles":2,"template_id":"tpl:x"}',
+        graph_revision="4",
+    )
+    assert flag.kind == "purge_affected_template" and flag.node_refs == []
+
+
 def test_gap_flag_still_refuses_an_unknown_kind():
     from datetime import datetime, timezone
 
@@ -309,7 +326,7 @@ def test_gap_flag_still_refuses_an_unknown_kind():
         GapFlag(
             flag_id="flag:x",
             ts=datetime(2026, 1, 1, tzinfo=timezone.utc),
-            kind="purge_affected_template",  # slice 09's, not this slice's
+            kind="purge_affected_templates",  # near miss: one letter too many
             effective_scopes=["team"],
             intent="i",
             detail="d",

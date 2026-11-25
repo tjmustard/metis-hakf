@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from hakf.connectors.base import purged_chunk_filter
 from hakf.core.canon import CanonGuard, UnknownSourceType
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.ids import version_ref
@@ -20,6 +21,7 @@ from hakf.core.nodefile import load_node
 from hakf.core.templates import TemplateRegistry
 from hakf.curate.claims import Claim
 from hakf.curate.diff_builder import DiffEntry, build_manifest, render_diff, write_diff
+from hakf.curate.discard import curate_lock
 from hakf.curate.nli import NLIScorer
 from hakf.curate.retrieval import HybridNodeIndex, tokenize
 from hakf.curate.synth import (
@@ -36,12 +38,14 @@ from hakf.errors import HakfError
 from hakf.gates.judge import EnsembleResult, JudgeContext, JudgeEnsemble
 from hakf.gates.trust import TrustLedger, ledger_from_dict
 from hakf.queue.flags import append_flag, flags_path, read_flag_ids
+from hakf.queue.purge_pending import assert_no_purge_pending
 from hakf.store.base import HypergraphStore, SnapshotRef
 
 __all__ = [
     "BundleReport",
     "ContradictionDecision",
     "Curator",
+    "PurgedContent",
     "UnknownFlag",
     "derive_scopes",
     "narrow_scopes",
@@ -52,6 +56,10 @@ DEFAULT_TEMPLATE = "tpl:domain_concept:v1"
 CURATOR_ACTOR = "curator"
 NEW = "<new>"
 Action = Literal["supersede", "escalate", "skip"]
+
+
+class PurgedContent(HakfError):
+    """Raised when a work item's chunk was purged after Stage A enqueued it (R316)."""
 
 
 class UnknownFlag(HakfError):
@@ -197,6 +205,8 @@ class Curator:
 
         Raises:
             UnknownFlag: for a flag id that is not in the flag log.
+            PurgeInProgress: while a purge journal exists (checked under the curate lock).
+            PurgedContent: when a work item's chunk is in the purge denylist.
         """
         ref = self.store.current()
         snapshot = self._snapshot_nodes(ref)
@@ -220,6 +230,8 @@ class Curator:
 
         for item in work_items:
             payload = item.payload if hasattr(item, "payload") else dict(item)
+            if payload.get("chunk_hash"):
+                ctx.chunk_hashes.append(str(payload["chunk_hash"]))
             source = self._envelope(payload)
             groups: dict[str, list[ClaimRoute]] = {}
             for claim, route in engine.triage(payload["text"]):
@@ -430,12 +442,17 @@ class Curator:
             },
             route=report.route,
         )
-        report.bundle_id = self.store.stage_bundle(manifest, nodes, [], patches)
-        write_diff(
-            self.root,
-            report.bundle_id,
-            render_diff(report.bundle_id, entries, report.escalations),
-        )
+        with curate_lock(self.root):  # the journal and the denylist are checked under it (R302)
+            assert_no_purge_pending(self.root)
+            is_purged = purged_chunk_filter(self.root)
+            if any(is_purged(h) for h in ctx.chunk_hashes):
+                raise PurgedContent("a chunk of this run was purged after it was enqueued")
+            report.bundle_id = self.store.stage_bundle(manifest, nodes, [], patches)
+            write_diff(
+                self.root,
+                report.bundle_id,
+                render_diff(report.bundle_id, entries, report.escalations),
+            )
 
 
 class _Hitl:
@@ -458,6 +475,7 @@ class _RunState:
     ) -> None:
         self.report, self.ref, self.ledger = report, ref, ledger
         self.limits, self.existing_ids = limits, existing_ids
+        self.chunk_hashes: list[str] = []
 
     def event(self, trigger: str, template_id: str, ref: str | None, reason: str) -> None:
         """Record an R4 demotion trigger for approval to apply."""

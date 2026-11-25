@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from hakf.connectors.base import is_bundle_purged
 from hakf.core.canon import Confirmer, require_human, verify_drift
 from hakf.core.clock import Clock, SystemClock
 from hakf.core.ids import node_file_name, parse_version_ref
@@ -27,6 +28,7 @@ from hakf.curate.discard import curate_lock, is_discarded
 from hakf.errors import HakfError
 from hakf.gates import trust
 from hakf.queue.flags import flags_path
+from hakf.queue.purge_pending import assert_no_purge_pending
 from hakf.queue.resolutions import append_resolution, blocks, read_resolved_ids
 from hakf.queue.resolutions import unresolved_flags as count_unresolved
 from hakf.store.base import BundleNotFound, HypergraphStore, RevisionConflict
@@ -321,11 +323,15 @@ def approve(
         CanonViolation: for an ``agent:*`` or non-human actor, a missing or declining confirmer.
         CanonDrift: when the Canon differs from its last ratification.
         BundleNotFound: when the bundle is not staged, or has been discarded.
-        ApprovalRefused: when any node is not a recorded CONFIDENT_ACCEPT.
+        PurgeInProgress: while a purge journal exists.
+        ApprovalRefused: when any node is not a recorded CONFIDENT_ACCEPT, or the bundle id was
+            removed by a purge.
         RevisionConflict: for a node-bearing bundle on a stale base; its events are carried on.
     """
     clock = clock or SystemClock()
     store = _open_store(root, clock, store)
+    if is_bundle_purged(root, bundle_id):
+        raise ApprovalRefused(f"bundle {bundle_id} was removed by a purge and cannot be approved")
     try:
         bundle: _Bundle | None = _load(root, store, bundle_id)
     except BundleNotFound:
@@ -339,6 +345,7 @@ def approve(
     verify_drift(root)
     _check_accepted(bundle)
     with curate_lock(root):  # held through the promote: a discard cannot land in between
+        assert_no_purge_pending(root)
         if is_discarded(root, bundle_id):
             raise BundleNotFound(bundle_id)
         return _approve_locked(root, store, bundle_id, bundle, actor, clock)
@@ -396,11 +403,14 @@ def auto_promote(
     """
     clock = clock or SystemClock()
     store = _open_store(root, clock, store)
+    if is_bundle_purged(root, bundle_id):
+        raise ApprovalRefused(f"bundle {bundle_id} was removed by a purge and cannot be promoted")
     bundle = _load(root, store, bundle_id)
     if is_discarded(root, bundle_id):
         raise BundleNotFound(bundle_id)
     verify_drift(root)
     with curate_lock(root):
+        assert_no_purge_pending(root)
         if is_discarded(root, bundle_id):
             raise BundleNotFound(bundle_id)
         return _auto_promote_locked(root, store, bundle_id, bundle, clock)
