@@ -10,7 +10,7 @@ intent: "Add the top-level evals/ package with versioned pydantic sample and rep
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/__init__.py, evals/schemas.py, evals/thresholds.py, evals/reports.py, config/evals.yaml, tests/unit/test_evals_skeleton.py, pyproject.toml]
@@ -77,13 +77,13 @@ proves it before anything else.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: create empty `evals/__init__.py` and a one-line import test; run it; decide on
+- [x] Task 1: create empty `evals/__init__.py` and a one-line import test; run it; decide on
   `pythonpath` (req 1).
-- [ ] Task 2: `evals/schemas.py` + round-trip tests (req 2).
-- [ ] Task 3: `config/evals.yaml` + `evals/thresholds.py` + loader tests (req 3).
-- [ ] Task 4: `evals/reports.py` + tests on `tmp_path` (req 4).
-- [ ] Task 5: import-hygiene subprocess test and the `src/hakf` no-`evals` test (req 5).
-- [ ] Task 6: run the oracle; record the test count delta and `git diff --stat 2178438 -- src uv.lock`
+- [x] Task 2: `evals/schemas.py` + round-trip tests (req 2).
+- [x] Task 3: `config/evals.yaml` + `evals/thresholds.py` + loader tests (req 3).
+- [x] Task 4: `evals/reports.py` + tests on `tmp_path` (req 4).
+- [x] Task 5: import-hygiene subprocess test and the `src/hakf` no-`evals` test (req 5).
+- [x] Task 6: run the oracle; record the test count delta and `git diff --stat 2178438 -- src uv.lock`
   (empty) in PROGRESS.
 
 ## 4. The Negative Space (Constraints)

@@ -12,6 +12,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-25 - mission scaffolded.
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.1) pytest imports top-level evals with no pythonpath setting (tests/__init__.py puts the repo root on sys.path), so pyproject.toml is unchanged; hakf_evals ensure-node skipped pyproject.toml (owned by hakf_scaffold), which the updater also marked dirty. anchors: none
 
 ## Lore capture
 
