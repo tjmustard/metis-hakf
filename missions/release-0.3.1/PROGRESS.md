@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.3.1.1 | 01-evals-skeleton | audited |  | 2026-11-25T21:14:30+00:00 audited |
-| OPR.0.3.1.2 | 02-corpus-guard | executed |  | 2026-11-25T21:18:15+00:00 executed |
+| OPR.0.3.1.2 | 02-corpus-guard | executed |  | 2026-11-25T21:23:53+00:00 executed |
 | OPR.0.3.1.3 | 03-corpus-sources | compiled | OPR.0.3.1.2 | 2026-11-25T20:59:30+00:00 compiled |
 | OPR.0.3.1.4 | 04-corpus-gold | compiled | OPR.0.3.1.1, OPR.0.3.1.3 | 2026-11-25T20:59:30+00:00 compiled |
 | OPR.0.3.1.5 | 05-nli-calibration-pairs | compiled | OPR.0.3.1.1, OPR.0.3.1.4 | 2026-11-25T20:59:30+00:00 compiled |

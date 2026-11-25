@@ -87,12 +87,17 @@ def _git(root, *args):
     ).stdout
 
 
-def scope_files(root):
-    """Files in scope: `git ls-files -co --exclude-standard -- examples evals`."""
+def require_git(root):
+    """The one guard every repo-level check shares: a .git directory and a git binary."""
     if not (Path(root) / ".git").exists():
         raise NoGit("no .git directory")
     if shutil.which("git") is None:
         raise NoGit("no git binary on PATH")
+
+
+def scope_files(root):
+    """Files in scope: `git ls-files -co --exclude-standard -- examples evals`."""
+    require_git(root)
     out = _git(root, "ls-files", "-co", "--exclude-standard", "--", *SCOPE_DIRS)
     return [Path(root) / p for p in out.splitlines() if p]
 
@@ -141,8 +146,7 @@ def scan_text(texts, deny, allowed, mismatched):
 
 def pdf_findings(root):
     """Any tracked *.pdf anywhere (git ls-files), or any *.pdf on disk under examples/ or evals/."""
-    if not (Path(root) / ".git").exists():
-        raise NoGit("no .git directory")
+    require_git(root)
     found = [
         f"tracked PDF: {p}"
         for p in _git(root, "ls-files").splitlines()
@@ -363,6 +367,16 @@ def test_no_git_binary_skips_with_a_reason(tmp_path, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda name: None)
     with pytest.raises(pytest.skip.Exception) as info:
         scope_or_skip(tmp_path)
+    assert "no git binary" in str(info.value)
+
+
+def test_pdf_findings_without_a_git_binary_raises_nogit(tmp_path, monkeypatch):
+    (tmp_path / ".git").mkdir()
+    empty = tmp_path / "empty-bin"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    with pytest.raises(NoGit) as info:
+        pdf_findings(tmp_path)
     assert "no git binary" in str(info.value)
 
 
