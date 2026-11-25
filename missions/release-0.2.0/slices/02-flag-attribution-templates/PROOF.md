@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: oracle exit 0: 453 passed, 4 skipped; new tests fail 7 on unchanged code; BLOCKING_KINDS grep empty; protocols snapshot unchanged
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

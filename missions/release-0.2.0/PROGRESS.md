@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.2.0.1 | 01-protocol-freeze | audited |  | 2026-11-25T14:18:45+00:00 audited |
-| OPR.0.2.0.2 | 02-flag-attribution-templates | executed | OPR.0.2.0.1 | 2026-11-25T14:20:38+00:00 executed |
+| OPR.0.2.0.2 | 02-flag-attribution-templates | audited | OPR.0.2.0.1 | 2026-11-25T14:24:36+00:00 audited |
 | OPR.0.2.0.3 | 03-discard-carry-forward | compiled | OPR.0.2.0.2 | 2026-11-25T14:09:20+00:00 compiled |
 | OPR.0.2.0.4 | 04-bundled-runtime-licence | compiled | OPR.0.2.0.1 | 2026-11-25T14:09:20+00:00 compiled |
 | OPR.0.2.0.5 | 05-nli-config-adapter | compiled | OPR.0.2.0.1 | 2026-11-25T14:09:20+00:00 compiled |

@@ -110,7 +110,7 @@ nodes:
     summary: patched description
 - id: hakf_canon
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -119,22 +119,23 @@ nodes:
   - tests/unit/test_canon.py
   - tests/unit/test_canon_data.py
   description: >-
-    Tier 0 Canon for hakf. src/hakf/_data/canon/ is the one packaged starter Canon
-    (R21): constitution.yaml, templates domain_concept, decision_record and kinetic_sop
-    (seed plus TJ's Q4 B required_dimensions [context, kinetic] and Q8 A context_projection.summary
-    and self_cross_relations; ids stay tpl:*:v1, R33) and RATIFICATION.json (authorising
-    rows, date, per-file sha256). core/templates.py: Pydantic Constitution/Template
-    models; TemplateRegistry.load(canon_dir) and validate(node) -> ValidationResult(ok,
-    missing_fields, missing_sections, enum_errors, dimension_errors) with dotted required
-    fields (None, '' and [] count as missing), closed enums, provenance source_type
-    in the precedence keys, registered template_id, min_provenance_refs, and the R32
-    rule (declared dimensions cover required_dimensions; each declared dimension has
-    a non-empty <dim>_projection and section); validate_edge refuses authored self_cross
-    and supersedes and checks endpoint dimensions per projection_scope. core/canon.py
-    (R12/R34): a policy check plus detection, not a sandbox. canon_sha256 over sorted
-    relpath-TAB-sha256 lines of canon/constitution.yaml and canon/templates/*.yaml;
-    ratifications.jsonl appended under flock, one write per line; write_canon, ratify_source
-    and init need a human:* actor and a confirmer returning True (no bypass); verify_drift
+    Tier 0 Canon. src/hakf/_data/canon/ is the one packaged starter Canon (R21): constitution.yaml,
+    templates domain_concept, decision_record and kinetic_sop (Q4 B required_dimensions
+    [context, kinetic], Q8 A context_projection.summary and self_cross_relations;
+    ids stay tpl:*:v1, R33) and RATIFICATION.json (authorising rows, date, per-file
+    sha256). core/templates.py: Pydantic Constitution/Template models (Template.min_provenance_refs:
+    an int >= 1, not bool); TemplateRegistry.load(canon_dir) raises CanonLoadError
+    naming an invalid template file; validate(node) -> ValidationResult(ok, missing_fields,
+    missing_sections, enum_errors, dimension_errors) with dotted required fields (None,
+    '' and [] count as missing), closed enums, provenance source_type in the precedence
+    keys, registered template_id, min_provenance_refs, and the R32 rule (declared
+    dimensions cover required_dimensions; each declared dimension has a non-empty
+    <dim>_projection and section); validate_edge refuses authored self_cross and supersedes
+    and checks endpoint dimensions per projection_scope. core/canon.py (R12/R34):
+    a policy check plus detection, not a sandbox. canon_sha256 over sorted relpath-TAB-sha256
+    lines of canon/constitution.yaml and canon/templates/*.yaml; ratifications.jsonl
+    appended under flock, one write per line; write_canon, ratify_source and init
+    need a human:* actor and a confirmer returning True (no bypass); verify_drift
     raises CanonDrift against the last record (and when none exists); ratify_source
     verifies drift first; authority() reads the constitution precedence, unknown types
     raise. instance.py init_instance(root, actor, confirmer) refuses an existing canon/
@@ -165,12 +166,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
+    summary: patched description
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -221,12 +222,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -286,12 +287,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -320,11 +321,11 @@ nodes:
     one ratification_missing GapFlag per downgraded sha256 (deduped, no node_refs).
     queue/flags.py: append_flag validates a GapFlag, refuses lines over max_line_bytes
     (FlagTooLarge), token-bucket limits gap|patch per process (RateLimited; config/flags.yaml
-    rate_per_minute, default 60), appends with one os.write + fsync under flock to
-    queue/flags/flags.jsonl. queue/resolutions.py: append_resolution appends a FlagResolution
-    to queue/flags/resolutions.jsonl (one write, flock, fsync); unresolved_flags(root,
-    template_id, snapshot_nodes) counts unresolved gap|patch|contradiction_rejected
-    flags whose node_refs include a node of that template.
+    rate_per_minute, default 60), appends (one os.write, fsync, flock) to queue/flags/flags.jsonl.
+    queue/resolutions.py: append_resolution appends a FlagResolution to queue/flags/resolutions.jsonl
+    (one write, flock, fsync); blocks(flag, resolved): unresolved and has node_refs,
+    any kind (R211); unresolved_flags(root, template_id, snapshot_nodes) counts blocking
+    flags naming a node of that template.
   inputs:
   - data_type: source_files_md_txt_vtt
     external: filesystem
@@ -363,9 +364,9 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
+    summary: patched description
 - id: hakf_triage
   dimension: Module
   status: clean
@@ -434,7 +435,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -498,12 +499,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -557,12 +558,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -631,12 +632,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -708,12 +709,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -768,12 +769,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -850,12 +851,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -894,12 +895,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -941,6 +942,6 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.2
   review:
-    reviewed_at: '2026-11-25T14:18:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.1
+    reviewed_at: '2026-11-25T14:24:16+00:00'
+    reviewed_by: audit:OPR.0.2.0.2
     summary: reviewed; nothing patched
