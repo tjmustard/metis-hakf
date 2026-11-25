@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: real escalation-only seed: discard refused, approve applies one demotion per event, re-seed on base 1, AlreadySeeded once a node exists; oracle exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

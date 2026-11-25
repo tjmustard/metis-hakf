@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T14:41:04+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T14:43:54+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-11-25T14:31:44+00:00 audit_failed
 - 2026-11-25T14:39:06+00:00 executing - escape_tracking: v1; Start dccbff7; round 2 R228
 - 2026-11-25T14:41:04+00:00 executed
+- 2026-11-25T14:43:54+00:00 audited

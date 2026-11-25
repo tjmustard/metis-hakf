@@ -568,7 +568,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -578,30 +578,29 @@ nodes:
   - src/hakf/curate/discard.py
   - tests/unit/test_discard.py
   description: >-
-    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer protocol and TemplateFillSynthesizer,
-    a template-fill synthesizer that never paraphrases: an update of matched X@vN
-    gives version N+1 (supersedes_version/supersedes_dimension on a CONTRADICTION),
-    a NOVEL_EXTENSION appends the claim plus a provenance entry, no match gives node:<domain>:<slug(title)>@v1;
-    output must pass TemplateRegistry.validate else SynthesisIncomplete; derive_scopes/narrow_scopes
-    implement R5(d) (non-public beats public, differing non-public sets or an empty
-    flag intersection raise ScopeConflict). curator.py: route_contradiction (D-4/R14:
-    higher authority supersedes, equal escalates with nothing written, lower is SKIPped
-    with a contradiction_rejected flag) and Curator.run(work_items, resolves_flags)
-    -> BundleReport: Stage B triage, synthesis, judge ensemble with parent = matched
-    version, trust_state stamped from the trust ledger (R13), one staged bundle with
-    base_revision = current. R43: each new version of a matched node (extend or supersede)
-    retires its parent by one {ref, valid_to} patch, valid_to = the child's valid_from
-    (no clock re-read, no clamp); a child older than its parent escalates validity_regression
-    (no node/patch/event). diff_builder.py builds the bundle manifest and bundle.diff.md.
-    approve.py: approve (human actor + injected confirmer, Canon drift check, only
-    CONFIDENT_ACCEPT nodes) promotes with a ledger_update that records the bundle,
-    applies R4 demotion events and then appends flag resolutions; a node-free bundle
-    is re-based on conflict, a stale node-bearing bundle is refused and its escalations/demotions
-    are carried to a node-free bundle (carried_to sidecar). auto_promote (curator)
-    needs all-HOTL templates, unanimous CONFIDENT_ACCEPT, no tier-0 node, no escalation/demotion
-    and no other staged bundle pending for the template, then appends hotl_promoted
-    to queue/notifications.jsonl, else NeedsHuman. record_human_edit demotes via TrustGate
-    and records human_edit_distance.
+    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer protocol and TemplateFillSynthesizer
+    (template fill, never paraphrases: matched X@vN -> N+1 with supersedes_version/dimension
+    on a CONTRADICTION, NOVEL_EXTENSION appends claim + provenance, no match -> node:<domain>:<slug>@v1;
+    must pass TemplateRegistry.validate else SynthesisIncomplete); derive_scopes/narrow_scopes
+    implement R5(d). curator.py: route_contradiction (D-4/R14) and Curator.run ->
+    BundleReport: triage, synthesis, judge ensemble, trust_state stamped (R13), one
+    staged bundle on base = current; R43 retires each matched parent by a {ref, valid_to}
+    patch, an older child escalates validity_regression. diff_builder.py: manifest
+    and bundle.diff.md. discard.py (R207, D-207): curate_lock(root) flocks the sidecar
+    graph/.staging/.curate.lock (not the store lock, no ABC change); is_discarded
+    reads queue/bundles/discarded.jsonl; discard (require_human first) appends {bundle_id,
+    actor, ts, reason} under the lock, refuses with DiscardRefused any bundle with
+    R4 events and escalations without a reason, BundleNotFound if not staged, idempotent.
+    approve.py: approve (human + confirmer, Canon drift check, only CONFIDENT_ACCEPT)
+    re-checks is_discarded and promotes under curate_lock; the ledger_update records
+    the bundle, applies R4 demotions, appends flag resolutions. A node-free bundle
+    (a Day-0 seed included, no seed refusal) is re-based on conflict; a stale node-bearing
+    bundle is refused and, under the lock, its events/escalations are carried to one
+    node-free bundle deduped by carry_key (sha256 of the sorted events+escalations,
+    in verdicts) with a carried_to marker. auto_promote (all-HOTL, unanimous accept,
+    no tier-0, no escalation/demotion, no pending non-discarded bundle) notifies hotl_promoted,
+    else NeedsHuman; discarded bundles raise BundleNotFound. record_human_edit demotes
+    via TrustGate.
   inputs:
   - data_type: work_items
     external: caller
@@ -624,6 +623,8 @@ nodes:
     external: filesystem
   - data_type: flag_resolutions_jsonl
     external: filesystem
+  - data_type: discard_record_jsonl
+    external: filesystem
   edges:
     depends_on:
     - hakf_canon
@@ -639,39 +640,41 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.3
   review:
-    reviewed_at: '2026-11-25T14:37:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:43:32+00:00'
+    reviewed_by: audit:OPR.0.2.0.3
+    summary: patched description, outputs
 - id: hakf_bootstrap
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
   - tests/fixtures/bootstrap/**
   description: >-
-    Day-0 seed for hakf (hakf.curate.bootstrap; R2, US-015). tokenize_terms keeps
-    lowercase [a-z0-9-]{3,} tokens minus a built-in STOPWORDS set. census(chunks)
-    ranks passages by sum(tf * spread) / sqrt(distinct terms), where tf is a term's
-    corpus count and spread its number of distinct source_ids. Ties break on (source_id,
-    section_path), then chunk_hash. There is no model, embedding or network. choose_template:
+    Day-0 seed for hakf (hakf.curate.bootstrap; R2, US-015). tokenize_terms: lowercase
+    [a-z0-9-]{3,} minus STOPWORDS. census(chunks) ranks passages by sum(tf * spread)
+    / sqrt(distinct terms), where tf is a term's corpus count and spread its number
+    of distinct source_ids. Ties: (source_id, section_path), chunk_hash. choose_template:
     tpl:kinetic_sop:v1 for an Owner: line, a Decision authority: line and a numbered
     step; tpl:decision_record:v1 for a decision_record source; else tpl:domain_concept:v1.
     load_bootstrap_config reads config/bootstrap.yaml (cap >= 1, default 25). bootstrap(root,
-    cap) raises AlreadySeeded when the revision is > 0, and the cap argument overrides
-    config. It ingests the configured roots through Stage A and LocalFsConnector,
+    cap) raises AlreadySeeded iff the current snapshot holds at least one nodes/*.md
+    file (the message names the count; a zero-node revision above 0, from an approved
+    node-free seed or a node-free human edit, does not lock it out), and the cap argument
+    overrides config. It ingests the configured roots through Stage A and LocalFsConnector,
     censuses the pending chunks, and in rank order synthesizes each through the curator's
     NodeSynthesizer (TemplateFillSynthesizer by default), stamps trust_state from
     trust_ledger.json and runs the judge ensemble until cap nodes are taken. SynthesisIncomplete
     and duplicate ids are skipped. REJECT/ESCALATE is recorded as the curator does
     (an escalation, an R4 event and a skip) and the walk continues. It stages one
-    bundle (actor bootstrap, route human, never auto-promoted) and writes bundle.diff.md.
+    bundle (actor "bootstrap", route human, never auto-promoted) and writes bundle.diff.md.
     A node-free bundle carries the escalations when every passage is rejected. Nothing
     is staged when there are no nodes and no escalations. Tests (tests/unit/test_bootstrap.py,
     corpus tests/fixtures/bootstrap/**) cover the census order and ties, template
-    choice, the cap and its override, byte-identical reruns, AlreadySeeded, a staged
-    unpromoted bundle, a visible and approvable judge rejection, and an all-rejected
-    node-free bundle.
+    choice, the cap and its override, byte-identical reruns, AlreadySeeded on a node-bearing
+    snapshot, a staged unpromoted bundle, a visible and approvable judge rejection,
+    an all-rejected seed refused by discard, approved (one demotion per event) and
+    re-seeded on base 1, and no lockout after a node-free human edit.
   inputs:
   - data_type: instance_root_and_cap
     external: caller
@@ -716,9 +719,9 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.3
   review:
-    reviewed_at: '2026-11-25T14:37:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:43:32+00:00'
+    reviewed_by: audit:OPR.0.2.0.3
+    summary: patched description
 - id: hakf_context_compiler
   dimension: Module
   status: clean
@@ -781,7 +784,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -812,8 +815,9 @@ nodes:
     p50/p95; write_baseline writes benchmarks/baseline-v0.1.0.json. cli.py: typer
     app with --root/HAKF_ROOT: version, init, bootstrap, validate (canon, drift, every
     config, snapshot manifest hashes), compile, flag / flag dismiss, triage, curate
-    (hotl_auto auto-promote), judge, approve, status, serve (--scopes/HAKF_SCOPES),
-    bench packet, ratify; human verbs go through TTYConfirmer.
+    (hotl_auto auto-promote), judge (prints a DISCARDED line for a discarded bundle),
+    approve, discard <id> --reason (TTY confirmer, non-zero exit on refusal), status,
+    serve (--scopes/HAKF_SCOPES), bench packet, ratify; human verbs go through TTYConfirmer.
   inputs:
   - data_type: snapshot_view
     source_id: hakf_store
@@ -858,12 +862,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.3
   review:
-    reviewed_at: '2026-11-25T14:37:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T14:43:32+00:00'
+    reviewed_by: audit:OPR.0.2.0.3
+    summary: patched description
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -902,12 +906,12 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.3
   review:
-    reviewed_at: '2026-11-25T14:37:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
+    reviewed_at: '2026-11-25T14:43:32+00:00'
+    reviewed_by: audit:OPR.0.2.0.3
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -949,6 +953,6 @@ nodes:
   provenance:
     last_slice: OPR.0.2.0.3
   review:
-    reviewed_at: '2026-11-25T14:37:31+00:00'
-    reviewed_by: audit:OPR.0.2.0.4
+    reviewed_at: '2026-11-25T14:43:32+00:00'
+    reviewed_by: audit:OPR.0.2.0.3
     summary: reviewed; nothing patched
