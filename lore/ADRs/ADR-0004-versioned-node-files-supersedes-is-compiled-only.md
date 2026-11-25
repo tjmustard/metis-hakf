@@ -1,0 +1,1 @@
+RT-08, settled without a Tier 0 change (TJ: no objection). The logical id is stable; each version is graph/nodes/<slug>@v<N>.md with version, supersedes_version and supersedes_dimension; edges bind to logical ids resolved at as_of; supersedes edges are compiled only, scoped intra_<supersedes_dimension>; no supersession enum value. Mission R8, D-7.

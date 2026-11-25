@@ -1,0 +1,1 @@
+RT-13, settled without a Tier 0 change (TJ: no objection). trust_state stays a required node field, stamped when the version is staged and never rewritten; packets read live trust from the trust_ledger.json copied into each snapshot. Mission R13.
