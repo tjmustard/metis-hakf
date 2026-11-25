@@ -98,6 +98,20 @@ def test_hex_run_anywhere_in_the_window_fires(prefix):
     assert "high_entropy" in ids(prefix + run.upper())
 
 
+@pytest.mark.parametrize(
+    "prefix",
+    ["token=", "api_key=", "secret=", "token:", "token: ", 'token="', "token='", "Bearer "],
+)
+def test_base64_run_after_a_separator_fires(prefix):
+    rnd = random.Random(23)
+    run = "".join(
+        rnd.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/")
+        for _ in range(48)
+    )
+    assert "high_entropy" in ids(prefix + run)
+    assert "high_entropy" in ids(prefix + run + "==")
+
+
 def test_pem_body_with_crlf_lines(fake_tokens):
     assert "pem_body" in ids(fake_tokens["pem_body"].replace("\n", "\r\n") + "\r\n")
 

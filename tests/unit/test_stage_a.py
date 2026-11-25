@@ -288,6 +288,26 @@ def test_a_secret_in_meta_is_quarantined(tmp_path, fake_tokens, caplog, capsys, 
     assert flag["effective_scopes"] and token not in json.dumps(flag)
 
 
+def test_the_flag_scope_is_independent_of_the_secret(tmp_path, fake_tokens):
+    """A flagged scope becomes a fixed marker: different secrets give an identical flag."""
+    seen = []
+    for i, key in enumerate(("hf_token", "github_pat")):
+        token = fake_tokens[key]
+        (tmp_path / str(i)).mkdir()
+        inst, conn, stage = _secret_setup(tmp_path / str(i), token, where="none")
+        real = conn.scan
+
+        def scan_with_meta(real=real, token=token):
+            for env in real():
+                yield env.model_copy(update={"acl_scopes": [token]})
+
+        conn.scan = scan_with_meta
+        stage.ingest(conn)
+        (flag,) = _flags(inst)
+        seen.append((flag["effective_scopes"], flag["detail"]))
+    assert seen[0][0] == seen[1][0] == ["quarantined"]
+
+
 def test_quarantine_and_enqueue_are_one_transaction(tmp_path, fake_tokens):
     def boom():
         raise RuntimeError("fault")

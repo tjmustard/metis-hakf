@@ -65,7 +65,7 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 # A key-like word; the secret is a hex or base64 run that starts within 20 characters after it.
 _KEYWORD = re.compile(r"key|token|secret|password|passwd|bearer", re.IGNORECASE)
 _HEX = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,512}")
-_B64 = re.compile(r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/_-][A-Za-z0-9+/=_-]{31,511}")
+_B64 = re.compile(r"(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-][A-Za-z0-9+/=_-]{31,511}")
 _WINDOW = 20
 HEX_MIN_ENTROPY = 3.0
 BASE64_MIN_ENTROPY = 4.3

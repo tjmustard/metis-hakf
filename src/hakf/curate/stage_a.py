@@ -35,9 +35,15 @@ def _hit_ids(*fields: str) -> list[str]:
     return [h.pattern_id for field in fields for h in scan(field)]
 
 
+_SCOPE_MARKER = "quarantined"
+
+
 def _safe_scopes(scopes: list[str]) -> list[str]:
-    """Return ``scopes`` with any scope the scanner flags replaced by its hash, never its text."""
-    return [f"quarantined:{_sha(s)[:16]}" if scan(s) else s for s in scopes]
+    """Return ``scopes`` with any scope the scanner flags replaced by a fixed marker.
+
+    The marker is content-free: nothing derived from the scope's text is stored.
+    """
+    return [_SCOPE_MARKER if scan(s) else s for s in scopes]
 
 
 class StageA:
