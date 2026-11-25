@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.2) Corpus guard decodes %2F before the DOI regex (so an encoded prefix slash still matches) and runs the denylist bare-id check on the raw line; self-test strings are built from licenses/doi_denylist.toml at runtime so tests/ holds no denylisted id. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.3) Nine of ten publisher landing pages (Wiley, ACS, RSC) answer doi.org with a 403 Cloudflare challenge ("Just a moment") on both attempts; only Nature serves article metadata, and its licence is in JSON-LD because dc.rights holds just "2026 The Author(s)". Plan for TJ hand checks (T2) on the other nine. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.3) pdftotext drops ligature letters (fi, ft, ff) and joins line-end hyphens, so a verbatim quote must be matched with those ignored and committed with the printed word; the Gee, Pennel and Chen Accepted Manuscripts print no copyright line. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.4) A gold quote must sit on ONE line of its source (restated bullets wrap at about 100 columns) and be at most 40 words, so policy sentences are written one per line and short enough to quote whole; the provenance gate silently passes an unknown source id, so the tests compare the id sets instead of trusting ok. anchors: none
 
 ## Slice 03
 
@@ -173,6 +174,72 @@ and kept the restated text in my own wording.
 4. `licenses/corpus_sources.toml`: besides the check fields, I changed the header comment line "until then every entry is
    pending-source-check" to say the outcomes are recorded. No field outside the check fields changed.
 5. Network was used only for the 10 DOI landing pages and their redirects; no PDF, no robots.txt, no other host.
+
+
+## Slice 04
+
+Slice OPR.0.3.1.4 (corpus-gold), executed by agent:build-execute. Start bd9ff12. No network, no `src/`, no `uv.lock`,
+no change under `examples/reaction-screening/`. Gate R31-25: `licenses/corpus_sources.toml` held 1 `verified`, 9 `refused`
+and no `pending-source-check`, so the slice ran.
+
+### Counts
+
+- Gold graph: 20 nodes, 16 edges. Nodes: 12 public Context-only `domain_concept` (every one of the 10 allowlisted DOIs has at
+  least one; Kalita-AIMNet2-NSE and Monreal-Corona have two each), 5 `kinetic_sop`, 2 `decision_record`, 1 restricted Context
+  node (`node:chem:restricted-negative-results-ledger`). Edges: 14 `inter` (3 corrected couplings + 11 joins), 1
+  `intra_kinetic` (`edge:chem:001`), 1 `intra_context` (`edge:chem:014`). Every node is `HITL`, `tier: 1`, none `immutable`.
+- Sources written by this slice: 6 `sources/policy/*.md`, 1 `sources/restricted/*.md`, and the 2 held-back governance files
+  (`sources/decisions/relax-descriptor-review.md`, `sources/transcripts/2026-11-20-screening-sync.vtt`). The third held-back
+  path, `sources/papers/dalmau-descriptor-limits.md`, is slice 03's gap-closing file. `evals.corpus.LATER_SOURCES` lists all
+  three; no gold node or edge cites any of them.
+- A bootstrap smoke on a scratch copy (cap 8, later sources removed) staged 8 nodes from 58 passages, so the Golden 8 start
+  has sources it can use. This ran in the scratchpad only.
+- No node was rejected by the packaged templates: every one of the 20 validates, and `provenance.check` is `ok` for all.
+
+### The three corrected couplings, paper says / policy says (R31-11)
+
+1. Element coverage (`edge:chem:004`): the paper says AIMNet2-NSE covers 14 main-group elements and lists transition metals as
+   future work / the instance policy says a species with an element outside the Context list `supported_elements` is escalated to
+   a reference-level calculation and a person approves the escalation.
+2. Low soluble yield (`edge:chem:005`): the paper says one run gave a soluble yield of only 20 %, the rest gaseous, and the
+   authors stepped in to revise the design space / the instance policy says a run at or below the Context threshold
+   `intervention_soluble_yield_percent` with gaseous product pauses automated queries until a person has redesigned the space.
+3. Descriptor agreement (`edge:chem:006`): the paper says it treats R-squared 0.7 against DFT as the line for a meaningful
+   correlation / the instance policy says a descriptor below the Context threshold `descriptor_r_squared_floor` is not used for
+   screening until a chemist has reviewed it.
+
+Each coupling edge cites the policy source only, never "the paper requires".
+
+### Deviations and judgement calls for the auditor
+
+1. **`hakf init`.** There is no TTY on this seat, so the scratch instance was made by `init_instance(root, "human:test-steward",
+   <confirm yes>, FixedClock(2026-11-01))` plus `GitMarkdownStore.init`, the call the CLI makes and the one the tests use. The
+   output is byte-identical to `examples/reaction-screening` (`diff -r` of `canon/`, `rig/`, `graph/`, `ratifications.jsonl`
+   all empty), so the init record in `ratifications.jsonl` is the same actor and timestamp as that example's. No seat wrote a
+   new ratification.
+2. **Config.** `config/` is init's output (it equals `reaction-screening`'s `bootstrap`, `flags`, `judges`, `packet`, `store`
+   files); only `connectors.yaml` is new, with the five roots of mission 5.1. Mock judges, no prices file.
+3. **`edge:chem:002`** keeps paper provenance but with Dalmau's own blockquote ("a reasonable R2 threshold of 0.7 ...") from
+   `dalmau-descriptors.md`, not the "Using electronic and steric descriptors" quote: that quote sits only in the held-back
+   `dalmau-descriptor-limits.md`, and a gold file that cites a held-back source cannot publish at the Golden 8 seed.
+4. **Threshold key names.** The SPEC's example `soluble_yield_floor_percent` became `intervention_soluble_yield_percent`: the paper
+   reports one observed run, not a floor (slice 03's note), so the Context key says so. `supported_elements` (a list) and
+   `out_of_domain_boundary_element` (`"Kr"`) live in the same `thresholds` mapping so one test covers every named key. The Gee
+   rule "Z > 36" is policy and carries no number; the Context node says "beyond Kr" as the paper does.
+5. **Seed fit.** The seed's 9 public SOP nodes became 12 Context-only nodes plus 5 `kinetic_sop` (the seed's 9 SOPs merged:
+   TS generation + agentic cycle governance into the transition-state sign-off SOP; AIMNet2-NSE + QTAIM into the
+   level-of-theory escalation SOP; Chen + Pennel into the campaign review SOP; Dahl + Monreal OFAT into the validation SOP; the
+   Dalmau SOP kept). Dropped as the SPEC says: the clash factor 0.75, the `> 125 Ha` LUMO MAE, the Dalmau `R-squared 0.05-0.37`,
+   the AQME/xTB/MORFEUS versions, the peroxide `7.91 kcal/mol`. The seed's `energetic-span-doe-policy` HOTL is `HITL` here and
+   `decay_rate: immutable` is `low`. The seed's `markdown_body` was not copied; sections are my own wording of slice 03's facts.
+6. **Source types in provenance.** Every provenance entry says `source_type: doc`: policy and papers are `doc` roots, and the
+   decision records cite the policy `decision-log.md` (the held-back `sources/decisions/` record is not a gold source).
+7. **`GoldSourceError`.** `publish_gold` raises it (a `ValueError`) for a non-`local_fs:` id, an absolute or drive-lettered path,
+   a `..` path, or a path that is not a file under the root. It also leaves the revision at 0 in that case (tested).
+8. **Held-back G4 text.** The decision record and the transcript are worded so the mock NLI's lexical rule (shared content words,
+   one side negated) can contradict `descriptor-reliability-policy.md` (decision record, authority 4 over 2) and
+   `transition-state-signoff-policy.md` (transcript, equal authority 2). Slice 06 owns running them; I did not run G4.
+9. **Ledger.** See the handoff for `ensure-node` and the updater output.
 
 
 ## Lore capture

@@ -1,0 +1,25 @@
+template_id: "tpl:domain_concept:v1"
+name: "Domain Concept & Semantic Entity"
+tier: 0
+required_dimensions: ["context"]
+required_frontmatter_fields:
+  - "id"
+  - "title"
+  - "tier"
+  - "node_family"
+  - "dimensions"
+  - "template_id"
+  - "acl_scopes"
+  - "decay_rate"
+  - "trust_state"
+  - "valid_from"
+  - "context_projection.summary"
+  - "provenance"
+required_markdown_sections:
+  - "Context Projection"
+min_provenance_refs: 1
+promotion_policy:
+  min_consecutive_passes: 15
+  require_unanimous_confident_accept: true
+  demote_on_human_edit: true
+  demote_on_contradiction: true

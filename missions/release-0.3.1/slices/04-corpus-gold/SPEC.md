@@ -10,7 +10,7 @@ intent: "Turn the paper sources into the chem-cat-opt-v1 instance: hakf init rev
 depends_on: [OPR.0.3.1.1, OPR.0.3.1.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: ["examples/chem-cat-opt-v1/**", evals/corpus.py, tests/unit/test_chem_cat_instance.py, tests/unit/test_corpus_gold.py, missions/release-0.3.1/NOTES.md]
@@ -135,14 +135,14 @@ product (not the authoring) stops the slice under R31-07.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: check the R31-25 gate; `hakf init` into scratch; copy the skeleton; write `config/` (req 1).
-- [ ] Task 2: policy, held-back decision and transcript, restricted sources (req 2).
-- [ ] Task 3: Context-only paper nodes, starting from the seed's Context content (req 3, 3a).
-- [ ] Task 4: `kinetic_sop`/`decision_record`/restricted nodes and the edges, from the seed's governance
+- [x] Task 1: check the R31-25 gate; `hakf init` into scratch; copy the skeleton; write `config/` (req 1).
+- [x] Task 2: policy, held-back decision and transcript, restricted sources (req 2).
+- [x] Task 3: Context-only paper nodes, starting from the seed's Context content (req 3, 3a).
+- [x] Task 4: `kinetic_sop`/`decision_record`/restricted nodes and the edges, from the seed's governance
   content and edges 001-003 (req 3, 3a).
-- [ ] Task 5: `evals/corpus.py` (req 4).
-- [ ] Task 6: instance and gold tests; run the slice command (req 5).
-- [ ] Task 7: NOTES; run the oracle.
+- [x] Task 5: `evals/corpus.py` (req 4).
+- [x] Task 6: instance and gold tests; run the slice command (req 5).
+- [x] Task 7: NOTES; run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

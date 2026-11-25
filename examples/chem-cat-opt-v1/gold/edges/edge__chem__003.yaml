@@ -1,0 +1,22 @@
+acl_scopes:
+- restricted:comp-chem-leads
+endpoints:
+- dimension: context
+  node_id: node:chem:restricted-negative-results-ledger
+  role: restricted_prior_source
+- dimension: kinetic
+  node_id: node:chem:campaign-review-sop
+  role: bo_campaign_workflow
+id: edge:chem:003
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: keeps a ledger of failed and low-yielding ligand screens
+  section_path: Restricted note
+  snippet_hash: sha256:9e809eaf83a2df294b6677618b6f351be7aeb278d6fc09c938415fe9a687bf69
+  source_hash: sha256:50ea87e68f8da1c17d8e182bde69963301f926d6daba48a7635f768917367b30
+  source_id: local_fs:sources/restricted/negative-results-note.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: augments_priors_with_negative_outcomes
