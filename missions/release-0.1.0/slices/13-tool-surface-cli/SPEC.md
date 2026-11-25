@@ -10,7 +10,7 @@ intent: "Expose the seven tool functions with launch-bound scopes and a schema v
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.11, OPR.0.1.0.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/mcp_server.py, src/hakf/mcp_stdio.py, src/hakf/cli.py, src/hakf/confirm.py, src/hakf/bench.py, src/hakf/queue/flags.py, pyproject.toml, tests/unit/test_surface.py, tests/unit/test_flags.py, tests/unit/test_cli.py, tests/unit/test_mcp_stdio.py, spec/compiled/architecture.yml]

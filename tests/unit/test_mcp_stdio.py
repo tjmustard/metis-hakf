@@ -14,7 +14,7 @@ def test_without_the_extra_building_the_server_names_it(tmp_path, monkeypatch):
     store = open_store(tmp_path)
     monkeypatch.setitem(sys.modules, "mcp", None)
     monkeypatch.setitem(sys.modules, "mcp.server", None)
-    monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", None)
+    monkeypatch.setitem(sys.modules, "mcp.server.mcpserver", None)
     with pytest.raises(MissingExtra) as raised:
         build_server(store.root, {"public"})
     assert raised.value.extra == "mcp"

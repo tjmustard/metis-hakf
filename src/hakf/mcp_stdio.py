@@ -1,4 +1,4 @@
-"""The ``[mcp]`` stdio adapter: the seven ``Surface`` tools as thin ``FastMCP`` wrappers.
+"""The ``[mcp]`` stdio adapter: the seven ``Surface`` tools as thin ``MCPServer`` wrappers.
 
 ``mcp`` is imported inside ``build_server`` only, so the core and its offline suite never load
 it. Bound scopes are fixed when the server is built; a caller's ``caller_scopes`` can only narrow
@@ -28,18 +28,18 @@ TOOL_NAMES = (
 def build_server(
     root: Path | str, bound_scopes: Collection[str], clock: Clock | None = None
 ) -> Any:
-    """Build the ``FastMCP("hakf")`` server with the seven tools registered.
+    """Build the ``MCPServer("hakf")`` server with the seven tools registered.
 
     Raises:
         MissingExtra: when the ``mcp`` package is not installed.
     """
     try:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
     except ImportError as exc:
         raise MissingExtra("mcp") from exc
 
     surface = Surface(root, bound_scopes, clock)
-    server = FastMCP("hakf")
+    server = MCPServer("hakf")
 
     @server.tool()
     def session_manifest(caller_scopes: list[str] | None = None):
