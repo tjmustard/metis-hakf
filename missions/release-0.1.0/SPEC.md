@@ -231,6 +231,7 @@ Each R-row is one decision. "Accept" means the red team's proposal is adopted as
 | R37 | RT-37 (Low) bound-scope metric | Accept (US-019) |
 | R38 | RT-38 (Low) ruff docstyle | Accept: `select` includes `D`, `convention = "google"` |
 | R39 | Remote changed after the draft | TJ replaced "local only" with a private origin and no push during planning (row `…061443…`). The draft's "DO NOT add a git remote" is replaced by §6's push rule |
+| R40 | Replan OPR.0.1.0.1: the real `uv lock` has operands outside R20 | Lead decision (TJ informed; may overrule): add `MIT-0` (cffi), `CNRI-Python` (regex) and `BSL-1.0` (torch) to `[policy].allowed`. All three are permissive, OSI-approved and non-copyleft, so this widens the permissive list and is not a new exception; `igraph` stays the only one. Also fixed for slice 01: one allowlist entry per locked name+version (exact version, no specifiers); `+cpu` builds are evidenced from the wheel's `METADATA` (`file:<wheel>/METADATA`); a classifier maps to SPDX only through a fixed table of unambiguous classifiers (`pypi:classifier`), and an ambiguous one (`BSD License`, `Other/Proprietary`, bare `GPL`, `Public Domain`, several licence classifiers) needs the LICENSE file. Commit trailer `HACF-Replan-Of: OPR.0.1.0.1` |
 | RM | RT-M01 to RT-M11 | Applied to `HAKF_Living_Master_Plan.md` (its Change Log, 2026-11-25 resolve entry). In v0.1.0: M04 (contract suite, slice 05), M05 (= R36), M07 (frozen protocols = R6), M11 (`schema_version`, slice 13) |
 
 ### 5.1 Architecture and deviations from the seed

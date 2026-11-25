@@ -4,13 +4,13 @@ slice: 01-scaffold-licence
 mission: release-0.1.0
 status: active
 stage: wip
-verified: "2026-11-25 against scaffold (hyper_scope slice create)"
+verified: "2026-11-25 against uv.lock (139 packages), replan R40"
 created: "2026-11-25"
 intent: "Create the uv-managed MIT hakf package skeleton with ruff/pytest gates, an offline socket guard, CPU-only torch and opt-in [hnx] extras, a committed uv.lock and a fail-closed licence allowlist test over the whole lock."
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, README.md, LICENSE, ".gitignore", src/hakf/__init__.py, src/hakf/errors.py, src/hakf/cli.py, tests/conftest.py, tests/unit/test_offline_guard.py, tests/unit/test_licences.py, tests/unit/test_footprint.py, "tests/live/**", "licenses/**", scripts/licence_refresh.py, spec/compiled/architecture.yml]
@@ -36,7 +36,7 @@ Create the uv-managed MIT package skeleton:
 Context the builder needs:
 - **Project:** HAKF (Metis), a standalone MIT knowledge-factory package.
 - **Authority:** mission `missions/release-0.1.0/SPEC.md`: §2 (TJ's decisions Q2, Q5, Q6, Q7), §5.0
-  R20, R24, R29, R38; §5.5; §5.8; US-017.
+  R20, R24, R29, R38, R40 (replan of this slice); §5.5; §5.8; US-017.
 - **Seed (reference only, untracked; never commit it):** `incoming/handoff-v0.1.3/`.
 - **Remote:** `origin` is TJ's private GitHub. **Never push.**
 - **Ledger:** `spec/compiled/architecture.yml` does not exist. Run
@@ -56,6 +56,15 @@ The residual uncertainty is environmental: a transitive package whose PyPI metad
 expression. The procedure for it is fixed (Task 6): read its LICENSE file from the sdist or wheel,
 and record the SPDX by hand with the evidence. **Never** allow-list an unknown package to make the
 test pass. If you cannot classify one, stop and report it to the lead.
+
+**Replan (R40, 2026-11-25):**
+- The first real `uv lock` (139 packages) had three operands outside the policy: cffi `MIT-0`,
+  regex `CNRI-Python` and torch `BSL-1.0`.
+- The lead added all three to `allowed`. They are permissive, so this is not an exception.
+- Mini-requirements 5, 6 and 8 and Task 6 now also fix:
+  - how multi-version packages are listed;
+  - the evidence for torch `+cpu` builds;
+  - the classifier-to-SPDX rule.
 
 ## Mini-requirements
 
@@ -97,25 +106,34 @@ test pass. If you cannot classify one, stop and report it to the lead.
    `tests/unit/test_offline_guard.py` asserts that a connect to `127.0.0.1:9` raises
    `NetworkBlocked`, that an `asyncio` event loop starts and runs a coroutine, and that a
    `socketpair` works.
-5. **R20 / TJ Q5 Q7, `licenses/allowlist.toml`.** One `[[package]]` per package in `uv.lock`, each
-   with:
-   - `name`, `version` (an exact version, or a PEP 440 specifier);
+5. **R20 / R40 / TJ Q5 Q7, `licenses/allowlist.toml`.** One `[[package]]` per `[[package]]` in
+   `uv.lock`, keyed by name **and** version. A name locked at several versions (numpy x3, torch x4,
+   …) gets one entry per version. Each entry has:
+   - `name`, and `version`: the exact locked version string, local segment included (`2.15.0+cpu`).
+     No specifiers or ranges: a version bump must fail the test until a person reviews the new
+     version;
    - `spdx`;
-   - `evidence`: one of `pypi:license_expression`, `pypi:license`, `pypi:classifier` or `file:<path
-     in dist>`;
+   - `evidence`: one of
+     - `pypi:license_expression`;
+     - `pypi:license` (only when that field is a valid SPDX expression);
+     - `pypi:classifier` (only through the table in Mini-requirement 8);
+     - `file:<dist filename>/<path in dist>`, for example `file:torch-2.15.0+cpu-cp312-cp312-manylinux_2_28_x86_64.whl/torch-2.15.0+cpu.dist-info/METADATA`
+       or `file:hypernetx-2.4.3.tar.gz/hypernetx-2.4.3/LICENSE`;
    - `reviewed_by` and `date`;
    - optionally `exception`.
 
    `[policy]` lists:
-   - `allowed`: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, 0BSD, Zlib, PSF-2.0, Python-2.0,
-     CC0-1.0, Unlicense, HPND, MIT-CMU;
+   - `allowed`: MIT, MIT-0, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, 0BSD, Zlib, PSF-2.0,
+     Python-2.0, CNRI-Python, BSL-1.0, CC0-1.0, Unlicense, HPND, MIT-CMU (R40 added MIT-0,
+     CNRI-Python and BSL-1.0);
    - `dependency_only = ["MPL-2.0"]`;
    - `forbidden_names`: the mission §6 list.
 
    Exactly one exception is allowed: `igraph` with `exception = "TJ Q5: GPL, [hnx] extra only"`.
 6. **US-017b, `tests/unit/test_licences.py`:**
-   - It parses `uv.lock` with `tomllib`/`tomli`, and asserts every locked package (except `hakf`
-     itself) has an allowlist entry whose version matches.
+   - It parses `uv.lock` with `tomllib`/`tomli`, and asserts every locked `(name, version)` pair
+     (except `hakf` itself) has an allowlist entry with that name and the identical version string.
+     Names compare after PEP 503 normalisation. It needs no `packaging` import.
    - It evaluates the SPDX expression: `OR` = any operand allowed, `AND` = all allowed,
      parentheses supported, `WITH` exceptions treated as the base licence.
    - Each operand must be in `allowed` or `dependency_only`, or the entry must carry an
@@ -132,8 +150,35 @@ test pass. If you cannot classify one, stop and report it to the lead.
 8. **The refresher `scripts/licence_refresh.py`:**
    - It is network-allowed: run it by hand, or under `HAKF_LIVE=1` by the `live` test
      `tests/live/test_licence_refresh.py`.
-   - For each lock package with no allowlist entry, it reads `https://pypi.org/pypi/<name>/<version>/json`
-     and prints **proposed** TOML entries with `reviewed_by = "proposed"`.
+   - For each locked `(name, version)` with no allowlist entry, it reads
+     `https://pypi.org/pypi/<name>/<public version>/json` and prints **proposed** TOML entries with
+     `reviewed_by = "proposed"`. `<public version>` is the version with the PEP 440 local segment
+     stripped (`2.15.0+cpu` → `2.15.0`), because local versions 404 on PyPI.
+   - The proposal keeps the full locked version. For a version with a local segment, it marks
+     `evidence = "needs-file"`, since the PyPI page describes a different build. Task 6 replaces
+     it with the wheel `METADATA` evidence.
+   - It picks the SPDX in this order:
+     1. `license_expression`;
+     2. `license`, if it parses as SPDX;
+     3. exactly one licence classifier from this fixed table:
+
+        | Classifier | SPDX |
+        |---|---|
+        | `License :: OSI Approved :: MIT License` | MIT |
+        | `License :: OSI Approved :: MIT No Attribution License (MIT-0)` | MIT-0 |
+        | `License :: OSI Approved :: Apache Software License` | Apache-2.0 |
+        | `License :: OSI Approved :: ISC License (ISCL)` | ISC |
+        | `License :: OSI Approved :: Python Software Foundation License` | PSF-2.0 |
+        | `License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)` | MPL-2.0 |
+        | `License :: OSI Approved :: The Unlicense (Unlicense)` | Unlicense |
+        | `License :: OSI Approved :: zlib/libpng License` | Zlib |
+        | `License :: OSI Approved :: Boost Software License 1.0 (BSL-1.0)` | BSL-1.0 |
+        | `License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication` | CC0-1.0 |
+
+     4. Otherwise `spdx = "UNKNOWN"`, `evidence = "needs-file"`.
+   - A classifier that does not name one licence never maps. That covers `BSD License` (BSD-2 or
+     BSD-3?), `Other/Proprietary License`, any bare `GPL`/`LGPL` classifier, `Public Domain`, and
+     more than one licence classifier on one package. These need the LICENSE file.
    - It never writes the allowlist.
 9. **Files:**
    - `LICENSE`: keep the existing MIT file; check its text names "Thomas J. L. Mustard Ph.D.".
@@ -154,11 +199,23 @@ test pass. If you cannot classify one, stop and report it to the lead.
 - [ ] Task 3: the package files, `errors.py`, the `cli.py` stub, `.gitignore`, `README.md`.
 - [ ] Task 4: `tests/conftest.py` and the guard test.
 - [ ] Task 5: `scripts/licence_refresh.py`. Run it (network) to get proposals for every lock package.
-- [ ] Task 6: build `licenses/allowlist.toml` from the proposals. For each entry with no SPDX
-  expression, open the dist's LICENSE text (`uv pip download` is **not** allowed, so read it from
-  the uv cache, or the sdist URL in the PyPI JSON with `curl`). Set `spdx` and
-  `evidence = "file:<name>"`. Set `reviewed_by = "agent:build-execute (pending TJ review)"`. The
-  audit lists these entries for TJ.
+- [ ] Task 6: build `licenses/allowlist.toml` from the proposals. For each `needs-file` entry, open
+  the dist's licence text. `uv pip download` is **not** allowed: read it from the uv cache, or
+  fetch the file the PyPI JSON (or the index) links with `curl`.
+  - Set `spdx` from that text, and `evidence = "file:<dist filename>/<path in dist>"`.
+  - Set `reviewed_by = "agent:build-execute (pending TJ review)"`. The audit lists these entries
+    for TJ.
+  - **torch `+cpu` builds:** read `License-Expression` (else `License`) from the wheel's
+    `*.dist-info/METADATA`. Use the wheel in the uv cache, or the index's PEP 658
+    `<wheel URL>.metadata` file with `curl`, never the whole wheel. One wheel per version is
+    enough: name the wheel you read in the evidence. If neither source is reachable, stop and
+    report it.
+  - **hypernetx:** its classifier is `Other/Proprietary License`, so it maps to nothing. Read its
+    `LICENSE` file from the sdist. Record the SPDX only if the text is a standard SPDX licence text
+    (permissive text with an added disclaimer is still that licence). A custom licence has no SPDX
+    id: stop and report it to the lead. **Do not** add an exception for it.
+  - **igraph:** record its real SPDX (`GPL-2.0-or-later` or as its metadata or file says, never a
+    bare `GPL`) with its `exception`. The exception, not the SPDX, is what lets it pass.
 - [ ] Task 7: the licence and footprint tests.
 - [ ] Task 8: run the oracle, `ledger init`, `ensure-node`.
 
@@ -180,6 +237,8 @@ test pass. If you cannot classify one, stop and report it to the lead.
   (a test file of undocumented public functions under `src/` would fail; checked by hand once, then
   removed).
 - [ ] `test_offline_guard.py`: an INET connect raises, `asyncio` runs, and `socketpair` works.
+- [ ] `allowlist.toml` has one entry per locked `(name, version)`, with no specifiers. The `+cpu`
+  torch entries carry `file:…/METADATA` evidence, and no entry has `UNKNOWN` or `needs-file`.
 - [ ] `test_licences.py` passes. Deleting any allowlist entry makes it fail and name that package
   (shown once, then restored). `igraph` appears only in the `[hnx]` export.
 - [ ] `test_footprint.py` passes: no heavy or optional package in the core export.
