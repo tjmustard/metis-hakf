@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: hakf_live
 parent: null
-hacf_touches: ["src/hakf/live/**", "tests/unit/test_live_*.py", "tests/live/**", tests/conftest.py, tests/integration/conftest.py, tests/integration/world.py, pyproject.toml, ".gitignore", spec/compiled/architecture.yml]
+hacf_touches: ["src/hakf/live/**", "tests/unit/test_live_*.py", "tests/live/**", tests/conftest.py, tests/integration/conftest.py, tests/integration/world.py, pyproject.toml, ".gitignore", src/hakf/gates/judge_dspy.py, src/hakf/cli.py, tests/unit/test_judges.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
 hacf_oracle: [[env, "UV_OFFLINE=1", uv, run, "--frozen", pytest, "-q"], [uv, run, "--frozen", ruff, check, .], [uv, run, "--frozen", ruff, format, "--check", .]]
 lore_refs: []
 hacf_legacy_source: null
@@ -62,6 +62,16 @@ Context the builder needs:
   - slice 7: `build_ensemble(..., prices, meter)`, `get_budget_meter`, `load_prices`, `redact`, the
     detail constants;
   - slice 8: `run_triage_bench`.
+
+**Replan R230/R231 (`HACF-Replan-Of: OPR.0.2.0.7`).** The slice 07 audit (row
+`qitem-20261125145922-cffe8479`, PASS, with findings) raised two points:
+- **F-A:** with the `0.0` placeholder prices and `HAKF_ACCEPT_UNVERIFIED_PRICES=1`, every charge is
+  $0, so the $5 cap never trips. That is live spend with no cap.
+- **F-B:** the meter's charge rows use the key `cost_usd`, not `usd`.
+
+This slice gains requirement 10 (a fail-closed refusal of non-positive prices) and the `cost_usd`
+notes in requirement 6. Slice 07 is audited and unchanged as a spec. This slice edits its code
+(`gates/judge_dspy.py`, node `hakf_gates_judge`) and `cli.py` (`hakf_surface`) for R230 only.
 
 ## 1. The Confidence Mandate
 
@@ -141,6 +151,11 @@ Context the builder needs:
      meter=get_budget_meter())`;
    - the replay writes `route_diff.json`, `verdicts.json` (the shadow records), `cost.json`
      (`meter.report()`) and `run.json`;
+   - **R231, `cost.json`:** the charge rows are as audited in slice 7:
+     `{judge_id, model, input_tokens, output_tokens, cost_usd, estimated, outcome}`. Read
+     `cost_usd`, never `usd`. A parse failure is charged with `outcome: "ok"` (the provider call
+     succeeded), while its `JudgeError.kind` in `verdicts.json` is `parse_failure`. Do not expect a
+     `parse_failure` outcome in `cost.json`; join on judge and call order if needed;
    - **assertions (structure only):**
      - every shadow judge record is a verdict or an error;
      - `spent_usd <= cap + max one-call ceiling`;
@@ -171,6 +186,27 @@ Context the builder needs:
      - no shadow judge record has step 11;
      - the test **records the number of shadow judge calls** (printed and asserted stable). The
        runbook (slice 11) uses it for T4's call and spend estimate (R225).
+10. **R230, a non-positive price is no price (fail closed, before spend):**
+    - **`DspyJudge.evaluate`:** right after the price lookup, a price whose `input <= 0` or
+      `output <= 0` returns `JudgeError(kind="other", detail=DETAIL_UNPRICED_MODEL)`, with no
+      charge and no provider call. This holds **whatever** `HAKF_ACCEPT_UNVERIFIED_PRICES` says.
+      That override now only waives the missing `source`/`as_of` on a price TJ entered; it can no
+      longer admit a placeholder.
+    - **Usage clamp:** provider usage with a negative token count is treated as unavailable, so
+      the ceiling is charged with `estimated=True` (the audit's minor note).
+    - **`hakf validate`:** with `backend: dspy`, a resolved judge model whose price is
+      non-positive → FAIL, naming the model (the same message family as unpriced).
+    - **Live preflight:** `preflight.check_prices(prices, models) -> list[str]` names every
+      resolved judge model that is missing, non-positive, or unverified without the override.
+      `test_golden_live.py` calls it before any model call and fails on a non-empty result.
+    - **Tests** (`tests/unit/test_judges.py`, `tests/unit/test_cli.py`,
+      `tests/unit/test_live_preflight.py`):
+      - `0.0`/`0.0` prices with the override set → refused, the meter untouched, no LM
+        constructed;
+      - a negative output price → refused;
+      - negative usage → ceiling charged;
+      - validate FAILs on the shipped placeholder `config/prices.yaml` under `backend: dspy`;
+      - `check_prices` cases.
 
 ## 3. Implementation Plan (Task List)
 
@@ -181,6 +217,9 @@ Context the builder needs:
 - [ ] Task 4: `tests/live/conftest.py` and the three live tests. Confirm they **skip** under plain
   `pytest` and **fail** (not skip) under `HAKF_LIVE=1` with no inputs. Show this by running with
   `HAKF_LIVE=1` and no inputs, never with real inputs.
+- [ ] Task 4b (R230): the non-positive-price refusal, the usage clamp, the validate FAIL and
+  `check_prices`, with failing-first tests. Then confirm `tests/unit/test_protocols_frozen.py`
+  still passes.
 - [ ] Task 5: register `hakf_live` in the ledger, then run the oracle.
 
 ## 4. The Negative Space (Constraints)
@@ -193,6 +232,10 @@ Context the builder needs:
 - **DO NOT** lift the socket guard for `live_offline` tests.
 - **DO NOT** add a protocol method. `ShadowJudge` implements the existing `Judge`.
 - **DO NOT** write env values, keys or dataset text to any output.
+- **DO NOT** let any env var or flag admit a zero or negative price (R230). Do not change the
+  `0.0` placeholders in `config/prices.yaml`: real prices are TJ's at T0.
+- **DO NOT** change `JudgeError`/`JudgeVerdict` or add a new `detail` value. A non-positive price
+  reuses `unpriced_model`.
 
 ## Proof contract
 
@@ -204,12 +247,17 @@ Context the builder needs:
   printing it.
 - [ ] Under plain `pytest` the three live tests skip. Under `HAKF_LIVE=1` with no inputs they fail
   with named reasons.
+- [ ] R230: a zero or negative price is refused before spend even with
+  `HAKF_ACCEPT_UNVERIFIED_PRICES=1`; validate FAILs on the placeholders; `check_prices` gates the
+  live golden test; negative usage charges the ceiling (tests).
 - [ ] Node `hakf_live` is registered. The oracle exits 0, and the golden assertions are unchanged
   (`git diff` of `test_golden_slice.py` shows no assertion edits).
 
 ## Source material
 
-- `missions/release-0.2.0/SPEC.md` §5.0 R205, R208-R210, R212, R216, R217, R226; §5.4
+- `missions/release-0.2.0/SPEC.md` §5.0 R205, R208-R210, R212, R216, R217, R226, R230, R231; §5.4
+- The slice 07 audit: row `qitem-20261125145922-cffe8479`; `src/hakf/gates/budget.py`
+  (`charge`, `report`), `src/hakf/gates/judge_dspy.py` (`evaluate`)
 - `tests/conftest.py`, `tests/integration/conftest.py`, `tests/integration/test_golden_slice.py`,
   `pyproject.toml:56-58`, `.gitignore`, `src/hakf/curate/curator.py:212`,
   `src/hakf/curate/bootstrap.py:237`

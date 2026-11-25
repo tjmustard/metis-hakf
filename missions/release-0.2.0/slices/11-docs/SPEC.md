@@ -32,7 +32,7 @@ Document v0.2.0 for its two readers:
 
 Context the builder needs:
 - **Authority:** mission `missions/release-0.2.0/SPEC.md` §3 "TJ-run steps", §5.0 R201 (as
-  answered by TJ), R209, R221, R225, R226; §5.4 "Live env" and "Live layout"; §8.
+  answered by TJ), R209, R221, R225, R226, R230; §5.4 "Live env" and "Live layout"; §8.
 - **Ledger:** node `hakf_scaffold` (`README.md`). `CHANGELOG.md` is registered on `hakf_scaffold`
   if the ledger does not already map it.
 - **Facts:**
@@ -65,7 +65,9 @@ runbook to match. A still-pending R201 is a stop-and-report, not a guess.
        benchmark if one exists. Otherwise say "not measured; expect hours for `-large` on CPU".
      - T4: shadow judge calls = the slice 9 recorded count; the worst-case spend = calls × the
        per-call ceiling at TJ's T0 prices, which must sit under the $5 default cap (TJ, Q6 A).
-   - The `HAKF_LIVE_MAX_USD` and `HAKF_ACCEPT_UNVERIFIED_PRICES` semantics.
+   - The `HAKF_LIVE_MAX_USD` and `HAKF_ACCEPT_UNVERIFIED_PRICES` semantics. Per R230, T0 requires
+     real positive prices; the override only waives the missing citation, and `0.0` placeholders
+     are always refused before spend.
    - That candidate outputs are git-ignored and never committed.
    - That the preflight fails before spend on a library mismatch, and what to send back if it does.
    - The T5 divergence triage line format (mission §8).

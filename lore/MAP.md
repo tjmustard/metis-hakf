@@ -48,6 +48,7 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0005](STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md) Replan R44: slice 17 corrects test_curator fixture dates (slice 17)
 - [STORY-0006](STORIES/STORY-0006-replan-r228-an-empty-seed-is-approved-not-discarded-bootstra.md) Replan R228: an empty seed is approved, not discarded; bootstrap refuses only a graph with nodes (slice 03)
 - [STORY-0007](STORIES/STORY-0007-replan-r229-hakf-curate-builds-stage-b-from-config-triage-ya.md) Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)
+- [STORY-0008](STORIES/STORY-0008-replan-r230-r231-a-zero-price-is-refused-before-spend-so-the.md) Replan R230/R231: a zero price is refused before spend, so the cap always bites (slice 09)
 
 ## Where things live
 

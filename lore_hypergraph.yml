@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 13
-  STORY: 7
+  STORY: 8
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -814,3 +814,47 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.8
+- id: STORY-0008
+  type: story
+  title: 'Replan R230/R231: a zero price is refused before spend, so the cap always
+    bites (slice 09)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0008-replan-r230-r231-a-zero-price-is-refused-before-spend-so-the.md
+  content_sha256: 62d85a3a29e5b914a59fbc594ba375e2b6b07e404cdcf019136fc2687eecdcc3
+  anchors:
+    components:
+    - hakf_gates_judge
+    files:
+    - src/hakf/gates/judge_dspy.py
+    - src/hakf/gates/budget.py
+    - config/prices.yaml
+    symbols: []
+  planned:
+    components:
+    - hakf_live
+    files:
+    - src/hakf/live/preflight.py
+  relates_to:
+  - ADR-0010
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T15:01:09+00:00'
+    source: OPR.0.2.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T15:01:09+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.9

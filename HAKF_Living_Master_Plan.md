@@ -190,9 +190,11 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [ ] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
 - **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
   mission `release-0.2.0` §3 and the README runbook:
-  - [ ] **T0:** confirm the three judge prices in `config/prices.yaml` (the build seats write them as
-        `unverified`; no price comes from a model's memory), or run T4 with
-        `HAKF_ACCEPT_UNVERIFIED_PRICES=1`.
+  - [ ] **T0:** enter real, positive prices for the three judge models in `config/prices.yaml`
+        before any live run (the build seats write `0.0` placeholders marked `unverified`; no
+        price comes from a model's memory). `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only waives the
+        missing source citation; a zero or negative price is always refused before spend
+        (mission R230).
   - [ ] **T1:** `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
         locked; ONNX and GPU move to v0.5.0 (TJ, v0.2.0 Q2 A).
   - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
@@ -566,3 +568,7 @@ New (2026-11-25):
   - **Open (TJ, R201):** `uv.lock` has no Anthropic provider for `dspy` (`litellm` and `anthropic`
     are both dspy extras). Option A adds a lock-change slice, B moves T4 to v0.3.0, C has TJ change
     the lock himself.
+- `2026-11-25`: **Replan R230/R231** (spec-resolve, from the slice 07 audit): with `0.0` placeholder
+  prices and the unverified-price override, the $5 cap could never trip. A non-positive price is now
+  refused before spend whatever the override says (slice 09). T0 requires TJ to enter real prices,
+  and the override only waives the citation. R231 aligns the charge-row key to `cost_usd`.
