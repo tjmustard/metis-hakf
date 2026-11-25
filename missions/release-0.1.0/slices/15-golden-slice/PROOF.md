@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/15-qa.md - qa PASS: rev-3 packet serves only SOP@v3, no 5 kcal/mol, v1->v2->v3 valid_to==valid_from; suite 443 passed offline
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

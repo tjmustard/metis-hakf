@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -48,12 +48,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -99,12 +99,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -159,12 +159,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -215,12 +215,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -280,12 +280,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -357,12 +357,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -423,12 +423,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -492,12 +492,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -551,12 +551,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -625,12 +625,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
-    summary: patched description
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
+    summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -702,12 +702,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -762,12 +762,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -844,12 +844,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -888,12 +888,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -901,9 +901,31 @@ nodes:
   - tests/integration/conftest.py
   - tests/integration/test_golden_slice.py
   - tests/integration/test_cli_smoke.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Golden vertical slice C (mission §5.9, US-018/019), offline. examples/reaction-screening/
+    is the checked-in hakf init instance (canon/ and rig/metis/ byte-identical to
+    package data, asserted by tests/unit/test_example_instance.py) plus config/connectors.yaml
+    and six synthetic public-textbook sources (screening SOP, fidelity-tiers concept,
+    adopt-two-tier and tighten-window decision records, an R&D-sync transcript, one
+    restricted:leadership doc). tests/integration/conftest.py copies it to tmp with
+    FixedClock (1-minute steps), an injected confirmer (actor human:test-steward)
+    and helpers to ingest, curate, approve and bind a Surface. test_golden_slice.py
+    runs steps 1-12 in process: seed -> revision 1; gap flag on the SOP; transcript
+    NOVEL_EXTENSION -> SOP@v2 resolving the flag; ratified decision numeric CONTRADICTION
+    -> SOP@v3 superseding v2 with an intra_context supersedes edge; each parent retired
+    with valid_to == child valid_from (R43); ACL keeps the restricted node off a public-bound
+    surface; the revision-3 packet serves only SOP@v3, no '5 kcal/mol', one version
+    per id, all cited; per-template HOTL promotion at the threshold read from the
+    templates (15/20/25), auto_promote with one notification, record_human_edit demotion.
+    test_cli_smoke.py runs hakf init/validate/status via CliRunner and approve without
+    a TTY fails. benchmarks/baseline-v0.1.0.json is the hakf bench packet baseline
+    on the example.
+  inputs:
+  - data_type: example_instance_sources
+    external: examples_reaction_screening
+  outputs:
+  - data_type: packet_benchmark_baseline_json
+    external: benchmarks_baseline
   edges:
     depends_on:
     - hakf_surface
@@ -913,6 +935,6 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.15
   review:
-    reviewed_at: '2026-11-25T10:02:03+00:00'
-    reviewed_by: audit:OPR.0.1.0.17
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T10:05:55+00:00'
+    reviewed_by: audit:OPR.0.1.0.15
+    summary: patched description, inputs, outputs

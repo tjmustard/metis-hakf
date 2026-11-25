@@ -2,7 +2,7 @@
 id: OPR.0.1.0.15
 slice: 15-golden-slice
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Write the synthetic fixtures and example instance and run golden slice 
 depends_on: [OPR.0.1.0.13, OPR.0.1.0.14, OPR.0.1.0.16, OPR.0.1.0.17]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: ["examples/**", tests/integration/conftest.py, tests/integration/test_golden_slice.py, tests/integration/test_cli_smoke.py, tests/unit/test_example_instance.py, "benchmarks/**", spec/compiled/architecture.yml]
