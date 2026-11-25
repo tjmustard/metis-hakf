@@ -2,7 +2,7 @@
 id: OPR.0.3.0.7
 slice: 07-transcript-srt
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Add an in-house SRT chunker beside the VTT one (per cue, speaker merges
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/chunking.py, src/hakf/connectors/config.py, tests/unit/test_srt.py, "tests/fixtures/sources/**", spec/compiled/architecture.yml]

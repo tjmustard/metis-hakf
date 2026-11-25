@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-qa.md - qa PASS: auditor oracle 1050 passed/46 extras, pins reproduced from 9e25824 code, hostile SRT linear (worst 40KB 4.3ms)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
