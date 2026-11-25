@@ -2,7 +2,7 @@
 id: OPR.0.2.0.9
 slice: 09-live-harness
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Build the TJ-run live harness: a shadow-mode golden rerun where mocks d
 depends_on: [OPR.0.2.0.5, OPR.0.2.0.6, OPR.0.2.0.7, OPR.0.2.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_live
 parent: null
 hacf_touches: ["src/hakf/live/**", "tests/unit/test_live_*.py", "tests/live/**", tests/conftest.py, tests/integration/conftest.py, tests/integration/world.py, pyproject.toml, ".gitignore", src/hakf/gates/judge_dspy.py, src/hakf/cli.py, tests/unit/test_judges.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]

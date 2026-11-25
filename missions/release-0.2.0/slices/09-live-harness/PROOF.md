@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/09-qa.md - qa PASS: offline oracle exit 0 (608 passed); R230 refuses non-positive prices before spend; live tests skip by default and fail with named reasons under HAKF_LIVE=1 without inputs
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
