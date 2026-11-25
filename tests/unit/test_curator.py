@@ -1,13 +1,14 @@
 """The curator: synthesis, authority routing, scopes, bundles, approval and HOTL (slice 10)."""
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
 
 from hakf.core.canon import CanonDrift, CanonViolation
 from hakf.core.clock import FixedClock
+from hakf.core.context import ContextCompiler
 from hakf.core.models import GapFlag, Node, SourceEnvelope
 from hakf.core.nodefile import load_node
 from hakf.core.templates import TemplateRegistry
@@ -61,6 +62,7 @@ def seed(store, **over):
     """Publish the reactor node (80 °C) as revision 1 and return it."""
     fact = "The reactor runs at 80 °C."
     over = {
+        "valid_from": T0.isoformat(),  # R44: the parent precedes the fixture clock NOW
         "context_projection": {"summary": fact},
         "sections": {"Context Projection": fact},
         **over,
@@ -585,3 +587,82 @@ def test_record_human_edit_demotes_and_records_distance(world):
     assert entry["human_overrides"] == 1
     with pytest.raises(TrustError):
         record_human_edit(root, "tpl:nope:v1", 0.1, "human:tj", lambda s: True, store=store)
+
+
+# -- an extension retires its parent, with no validity overlap (slice 17, R43) -----------------
+
+
+@pytest.fixture
+def ticking(tmp_path):
+    """A world whose clock steps one minute per read, so a second clock read would show."""
+    clock = FixedClock(NOW, timedelta(minutes=1))
+    init_instance(tmp_path, "human:test", lambda _s: True, clock)
+    return tmp_path, GitMarkdownStore.init(tmp_path, clock), clock
+
+
+def test_extension_retires_its_parent_with_no_overlap(ticking):
+    root, store, clock = ticking
+    seed(store)
+    old = store.current()
+    v1_file = old.path / "nodes" / "node__chem__reactor@v1.md"
+    before = v1_file.read_bytes()
+    report = make_curator(ticking).run([item("The reactor is monitored at 80 °C.")])
+    assert report.routes[0]["outcome"] == "extend"
+    data, nodes = staged(root, report.bundle_id)
+    v2 = nodes["node__chem__reactor@v2.md"]
+    assert v2.supersedes_version is None
+    assert data["patches"] == [
+        {"ref": "node:chem:reactor@v1", "valid_to": v2.valid_from.isoformat()}
+    ]
+    rev = approve(root, report.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    new = store.current()
+    assert new.revision == rev
+    parent = load_node(new.path / "nodes" / "node__chem__reactor@v1.md")
+    assert parent.valid_to == v2.valid_from
+    assert v1_file.read_bytes() == before  # the old snapshot is untouched
+    scopes = frozenset({"team"})
+    view = store.read(scopes, v2.valid_from)
+    assert [(n.id, n.version) for n in view.nodes] == [("node:chem:reactor", 2)]
+    from tests.contract.store_contract import ROOT
+
+    constitution = TemplateRegistry.load(ROOT / "src" / "hakf" / "_data" / "canon").constitution
+    packet = ContextCompiler(constitution).compile(
+        view, "reactor 80 °C", None, 2048, scopes, v2.valid_from
+    )
+    versions = {i.version for i in packet.items if i.node_id == "node:chem:reactor"}
+    assert versions == {2}
+
+
+def test_supersession_patch_takes_the_child_valid_from(ticking):
+    root, store, _ = ticking
+    seed(store)
+    report = make_curator(ticking).run([item(CONTRA_TEXT, "decision_record")])
+    data, nodes = staged(root, report.bundle_id)
+    v2 = nodes["node__chem__reactor@v2.md"]
+    assert v2.supersedes_version == 1 and v2.supersedes_dimension == "context"
+    assert data["patches"] == [
+        {"ref": "node:chem:reactor@v1", "valid_to": v2.valid_from.isoformat()}
+    ]
+
+
+def test_a_new_node_carries_no_patch(ticking):
+    root, store, _ = ticking
+    seed(store)
+    report = make_curator(ticking).run(
+        [item("Catalyst loading is fixed for screening.", section="Screening", chunk="c2")]
+    )
+    data, _ = staged(root, report.bundle_id)
+    assert report.routes[0]["outcome"] == "new" and data["patches"] == []
+
+
+def test_a_clock_regression_escalates_and_is_never_clamped(ticking):
+    root, store, _ = ticking
+    seed(store, valid_from=datetime(2027, 1, 1, tzinfo=timezone.utc).isoformat())
+    report = make_curator(ticking).run([item("The reactor is monitored at 80 °C.")])
+    assert report.nodes == [] and report.events == []
+    assert [e["reason"] for e in report.escalations] == ["validity_regression"]
+    assert (
+        report.bundle_id is None
+        or not (root / "graph" / ".staging" / report.bundle_id).exists()
+        or (staged(root, report.bundle_id)[0]["patches"] == [])
+    )

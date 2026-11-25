@@ -10,7 +10,7 @@ intent: "Make every new version of an existing node retire its parent in the sam
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.12, OPR.0.1.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/curator.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]
@@ -115,16 +115,16 @@ report.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `src/hakf/curate/curator.py`, `Curator._build`: emit the parent patch whenever
+- [x] Task 1: `src/hakf/curate/curator.py`, `Curator._build`: emit the parent patch whenever
   `matched is not None`, with `valid_to = node.valid_from.isoformat()`; add the requirement-3
   regression escalation before the node is staged.
-- [ ] Task 2a (R44, the fixture correction): in `tests/unit/test_curator.py`, make `seed()` set
+- [x] Task 2a (R44, the fixture correction): in `tests/unit/test_curator.py`, make `seed()` set
   `"valid_from": T0.isoformat()` in its defaults, before `**over`, so a caller's explicit
   `valid_from` still wins. `T0` (2026-01-01) is already defined there and precedes `NOW`. This is
   the only edit to pre-existing test code. It corrects a fixture date and weakens no assertion. Do
   not edit `tests/unit/test_provenance.py` or its `node_data` (other test modules import it), and do
   not change `NOW` or the `world` clock.
-- [ ] Task 2: `tests/unit/test_curator.py`, with a `FixedClock` that steps (e.g. 1 minute per
+- [x] Task 2: `tests/unit/test_curator.py`, with a `FixedClock` that steps (e.g. 1 minute per
   `now()` call) so a second clock read would show:
   - **extend, staged:** a neutral claim aligned with `X@v1` → the bundle's patches are exactly
     `[{"ref": "X@v1", "valid_to": <v2.valid_from>}]`;
@@ -139,7 +139,7 @@ report.
   - **new node:** an unaligned claim → no patch;
   - **regression:** a candidate whose `valid_from` precedes its parent's → escalation
     `validity_regression`, no node staged, no patch, no demotion event.
-- [ ] Task 3: the oracle.
+- [x] Task 3: the oracle.
 
 ## 4. The Negative Space (Constraints)
 

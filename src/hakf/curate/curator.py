@@ -358,6 +358,17 @@ class Curator:
         if ref in staged_refs or (matched is None and node.id in ctx.existing_ids):
             ctx.escalate(tid, ref, "duplicate_target", f"{ref} is already staged or exists")
             return
+        if matched is not None and node.valid_from < matched.valid_from:
+            # R43: a clock that moved backwards is a fault: never clamped, not a demotion trigger.
+            ctx.escalate(
+                tid,
+                ref,
+                "validity_regression",
+                f"valid_from {node.valid_from.isoformat()} precedes parent "
+                f"{matched.valid_from.isoformat()}",
+                event=False,
+            )
+            return
         state = ctx.ledger.templates.get(tid)  # R13: the template state at staging time
         node = node.model_copy(update={"trust_state": state.state if state else "HITL"})
         judge_ctx = JudgeContext(
@@ -383,9 +394,8 @@ class Curator:
         staged_nodes.append(node)
         results[ref] = result
         entries.append(DiffEntry(node, matched, result.verdict))
-        if node.supersedes_version is not None and matched is not None:
-            when = max(self.clock.now(), matched.valid_from)
-            patches.append({"ref": target, "valid_to": when.isoformat()})
+        if matched is not None:  # R43: every new version retires its parent, with no overlap
+            patches.append({"ref": target, "valid_to": node.valid_from.isoformat()})
 
     def _stage(
         self,

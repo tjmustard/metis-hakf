@@ -35,6 +35,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.13) mcp 2.3.0 is in uv.lock but not installed offline, so the FastMCP wrapper in mcp_stdio.py was never executed here; only the lazy-import failure path ran. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.14) Spec asks for no claude- literal under _data/rig but rig.yaml requires runtime: claude-code (validated shape); test forbids model ids (claude-<model>, sonnet/opus/haiku/fable) instead. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.15) Golden slice: supersedes edge scope is intra_context (synth files the energy-window step under Context Projection), and an extension (step 5) does not retire SOP@v1, so a v3 packet also serves v1 with 5 kcal/mol. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.17) R44 fixture fix: seed() in test_curator.py defaults valid_from to T0 so parents precede the fixture clock; the strict no-clamp rule (req 3) then holds with no assertion weakened. anchors: none
 
 ## Lore capture
 
