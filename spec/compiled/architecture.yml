@@ -844,3 +844,22 @@ nodes:
     reviewed_at: '2026-11-25T08:44:23+00:00'
     reviewed_by: audit:OPR.0.1.0.13
     summary: patched description, inputs, outputs, files
+- id: hakf_rig_metis
+  dimension: Module
+  status: dirty
+  files:
+  - src/hakf/_data/rig/**
+  - tests/integration/test_rig_metis.py
+  - tests/unit/test_rig_contracts.py
+  description: >-
+    rig/metis OpenRig RigSpec, three AgentSpecs and HAKF seat contracts shipped as
+    package data, copied by hakf init; validated by skippable rig tests.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - hakf_surface
+    implements: []
+    member_of: []
+  spec_refs:
+  - OPR.0.1.0.14

@@ -16,6 +16,8 @@ from hakf.core.canon import (
 from hakf.core.clock import Clock
 from hakf.errors import HakfError
 
+PACKAGED_RIG = Path(__file__).resolve().parent / "_data" / "rig" / "metis"
+
 _JUDGES = ["judge:schema-auditor", "judge:contradiction-critic", "judge:kinetic-reviewer"]
 _PERSONAS = ["SchemaProvenanceAuditor", "ContradictionCritic", "KineticCompletenessReviewer"]
 
@@ -69,6 +71,7 @@ def init_instance(
         (base / sub).mkdir(parents=True, exist_ok=True)
     for name, body in _DEFAULT_CONFIGS.items():
         (base / "config" / name).write_text(yaml.safe_dump(body, sort_keys=False), encoding="utf-8")
+    shutil.copytree(PACKAGED_RIG, base / "rig" / "metis", dirs_exist_ok=True)
     append_ratification(
         base,
         kind="init",

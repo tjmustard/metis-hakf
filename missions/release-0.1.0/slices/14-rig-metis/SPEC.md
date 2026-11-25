@@ -10,7 +10,7 @@ intent: "Convert the seed rig/metis sketches into a real OpenRig RigSpec and Age
 depends_on: [OPR.0.1.0.3, OPR.0.1.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: hakf_rig_metis
 parent: null
 hacf_touches: ["src/hakf/_data/rig/**", src/hakf/instance.py, tests/integration/test_rig_metis.py, tests/unit/test_rig_contracts.py, spec/compiled/architecture.yml]
@@ -85,15 +85,15 @@ risk R-5 and not a defect.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write the RigSpec and AgentSpecs from the confirmed shapes. Validate them locally with
+- [x] Task 1: write the RigSpec and AgentSpecs from the confirmed shapes. Validate them locally with
   `rig` if it is present.
-- [ ] Task 2: write the three `*.hakf.yaml` from the seed seat files (reference only, re-typed).
-- [ ] Task 3: extend `hakf init` to copy `_data/rig/metis/`. Check that `pyproject` package-data
+- [x] Task 2: write the three `*.hakf.yaml` from the seed seat files (reference only, re-typed).
+- [x] Task 3: extend `hakf init` to copy `_data/rig/metis/`. Check that `pyproject` package-data
   includes `_data/**`.
-- [ ] Task 4: `tests/integration/test_rig_metis.py` (validation + skip), and
+- [x] Task 4: `tests/integration/test_rig_metis.py` (validation + skip), and
   `tests/unit/test_rig_contracts.py` (every seed leaf key has a destination; no `claude-` literal in
   `_data/rig`).
-- [ ] Task 5: the oracle, then `ensure-node`.
+- [x] Task 5: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
