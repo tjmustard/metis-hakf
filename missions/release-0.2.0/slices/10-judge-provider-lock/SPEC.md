@@ -2,7 +2,7 @@
 id: OPR.0.2.0.10
 slice: 10-judge-provider-lock
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Record that dspy 3.5.0 already reaches Anthropic natively (no lock chan
 depends_on: [OPR.0.2.0.4, OPR.0.2.0.7, OPR.0.2.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/hakf/live/preflight.py, tests/unit/test_live_preflight.py, spec/compiled/architecture.yml]
