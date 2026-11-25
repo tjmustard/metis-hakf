@@ -1,0 +1,3 @@
+**Decision (R213, mission release-0.2.0; within TJ v0.2.0 Q4 A):** the GPL/LGPL-family runtime libraries bundled in numpy/scipy wheels are recorded **per locked version**, as `bundled_runtime` notes on each allowlist entry. Each note names what that version's manylinux x86_64 wheel licence file names, from the accepted set {libgfortran (GPL-3.0-or-later WITH GCC-exception-3.1), libquadmath (LGPL-2.1-or-later)}. A version not inspectable offline is `bundled_runtime_pending = true` (TJ review, Q5 B). A licence test pins the table exactly.
+
+**Why:** the "exactly libgfortran + libquadmath" premise is false for some locked versions. numpy 2.5.5's wheel names libgfortran only (verified from the uv archive cache at resolve).
