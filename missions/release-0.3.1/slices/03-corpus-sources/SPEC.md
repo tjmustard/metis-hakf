@@ -2,7 +2,7 @@
 id: OPR.0.3.1.3
 slice: 03-corpus-sources
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Under TJ's one-time grant, verify the 10 licences at their DOI landing 
 depends_on: [OPR.0.3.1.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: [licenses/corpus_sources.toml, "examples/chem-cat-opt-v1/sources/papers/**", examples/chem-cat-opt-v1/ATTRIBUTION.md, examples/chem-cat-opt-v1/NOTICE, tests/unit/test_corpus_sources.py, missions/release-0.3.1/NOTES.md]

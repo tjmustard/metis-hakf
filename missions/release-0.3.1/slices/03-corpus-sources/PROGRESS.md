@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T21:41:41+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T21:45:33+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-11-25T21:39:59+00:00 audit_failed
 - 2026-11-25T21:40:53+00:00 executing - round 2: drop hard-coded 10 assert; escape_tracking: v1
 - 2026-11-25T21:41:41+00:00 executed
+- 2026-11-25T21:45:33+00:00 audited

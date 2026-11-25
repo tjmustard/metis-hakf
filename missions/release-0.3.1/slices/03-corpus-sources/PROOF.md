@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: Corpus sources 10/10 DOI sets agree with no hard-coded count; 1 verified + 9 refused licence records; full suite 1371 passed, extras 47; src/uv.lock untouched
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
