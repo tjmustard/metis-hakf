@@ -214,7 +214,10 @@ class ContextCompiler:
             )
             for p in node.provenance
         ]
-        source_type = node.provenance[0].source_type if node.provenance else "unknown"
+        if not citations:
+            # Negative Space: never emit an item without a citation.
+            return []
+        source_type = node.provenance[0].source_type
 
         def item(kind: str, text: str) -> PacketItem:
             return PacketItem(

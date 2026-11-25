@@ -125,6 +125,13 @@ def test_canon_first_and_every_item_cited(compiler, store, constitution):
     assert packet.content_notice == CONTENT_NOTICE
 
 
+def test_node_without_provenance_emits_no_uncited_item(compiler, store):
+    publish(store, [_node("node:chem:cited"), _node("node:chem:bare", provenance=[])])
+    packet = compile_(compiler, store)
+    assert all(i.citations for i in packet.items)
+    assert {i.node_id for i in packet.items} == {"canon:constitution", "node:chem:cited"}
+
+
 def test_kinetic_items_carry_owner_authority_and_each_step(compiler, store):
     publish(store, [_node()])
     texts = [i.text for i in compile_(compiler, store).items if i.kind == "kinetic_step"]
