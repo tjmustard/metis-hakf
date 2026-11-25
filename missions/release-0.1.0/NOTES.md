@@ -39,5 +39,5 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: 5 (3a01b59 R40, ae93903 R41, 21bd31e R42, 520b92f R43, 5e5123b R44)
+- replans: 5
 - stories: STORY-0001, STORY-0002, STORY-0003, STORY-0004, STORY-0005
