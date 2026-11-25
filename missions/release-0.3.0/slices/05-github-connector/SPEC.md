@@ -2,7 +2,7 @@
 id: OPR.0.3.0.5
 slice: 05-github-connector
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Ingest GitHub commits through a locked-down local git subprocess and is
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.3, OPR.0.3.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_connectors
 parent: null
 hacf_touches: [.gitignore, src/hakf/connectors/keyed.py, src/hakf/connectors/base.py, "src/hakf/queue/**", tests/unit/test_stage_a.py, tests/unit/test_keyed.py, src/hakf/connectors/github.py, src/hakf/connectors/config.py, src/hakf/connectors/chunking.py, src/hakf/curate/stage_a.py, tests/unit/test_github.py, tests/unit/test_connectors.py, "tests/fixtures/connectors/github/**", spec/compiled/architecture.yml]

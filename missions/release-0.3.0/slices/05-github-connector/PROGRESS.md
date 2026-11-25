@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T17:52:57+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T17:56:01+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -22,3 +22,4 @@
 - 2026-11-25T17:50:17+00:00 audit_failed
 - 2026-11-25T17:52:18+00:00 executing - escape_tracking: v1 Start 7d8dbcf round 3 partial-clone lazy fetch
 - 2026-11-25T17:52:57+00:00 executed
+- 2026-11-25T17:56:01+00:00 audited

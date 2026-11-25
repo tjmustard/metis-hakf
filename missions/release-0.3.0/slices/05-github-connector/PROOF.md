@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: oracle 933p/50s + extras 43p exit 0; 14 hostile-config probe cases run nothing; partial clones refused
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
