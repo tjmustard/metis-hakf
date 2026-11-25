@@ -10,7 +10,7 @@ intent: "Expose the seven tool functions with launch-bound scopes and a schema v
 depends_on: [OPR.0.1.0.10, OPR.0.1.0.11, OPR.0.1.0.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/mcp_server.py, src/hakf/mcp_stdio.py, src/hakf/cli.py, src/hakf/confirm.py, src/hakf/bench.py, src/hakf/queue/flags.py, pyproject.toml, tests/unit/test_surface.py, tests/unit/test_flags.py, tests/unit/test_cli.py, tests/unit/test_mcp_stdio.py, spec/compiled/architecture.yml]
@@ -106,12 +106,12 @@ import FastMCP`). The core suite never imports it. Its single test is
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: harden `queue/flags.py` (flock, size, validation, token bucket).
-- [ ] Task 2: `mcp_server.py`: `Surface` and the seven tools.
-- [ ] Task 3: `mcp_stdio.py`: the adapter.
-- [ ] Task 4: `cli.py`, the `TTYConfirmer` in `hakf/confirm.py`, and `[project.scripts] hakf = "hakf.cli:app"`.
-- [ ] Task 5: `bench.py`, plus `bench packet`.
-- [ ] Task 6: tests:
+- [x] Task 1: harden `queue/flags.py` (flock, size, validation, token bucket).
+- [x] Task 2: `mcp_server.py`: `Surface` and the seven tools.
+- [x] Task 3: `mcp_stdio.py`: the adapter.
+- [x] Task 4: `cli.py`, the `TTYConfirmer` in `hakf/confirm.py`, and `[project.scripts] hakf = "hakf.cli:app"`.
+- [x] Task 5: `bench.py`, plus `bench packet`.
+- [x] Task 6: tests:
   - `tests/unit/test_surface.py`:
     - scope intersection: bound `{public}` + caller `{public, restricted:x}` → a restricted node
       absent;
@@ -130,7 +130,7 @@ import FastMCP`). The core suite never imports it. Its single test is
     - `status` output;
     - `bench packet` writes the file with the keys.
   - `tests/unit/test_mcp_stdio.py`: `importorskip`.
-- [ ] Task 7: the oracle, then `ensure-node`.
+- [x] Task 7: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -49,14 +49,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -99,14 +99,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -159,14 +159,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -215,14 +215,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -280,14 +280,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -355,14 +355,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -421,14 +421,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -490,14 +490,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -549,14 +549,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -620,14 +620,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -697,14 +697,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -757,9 +757,41 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.12
+    last_slice: OPR.0.1.0.13
   review:
     reviewed_at: '2026-11-25T08:27:53+00:00'
     reviewed_by: audit:OPR.0.1.0.12
     summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
       edges.member_of
+- id: hakf_surface
+  dimension: Module
+  status: dirty
+  files:
+  - src/hakf/mcp_server.py
+  - src/hakf/mcp_stdio.py
+  - src/hakf/confirm.py
+  - src/hakf/bench.py
+  - tests/unit/test_surface.py
+  - tests/unit/test_flags.py
+  - tests/unit/test_cli.py
+  - tests/unit/test_mcp_stdio.py
+  description: ''
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - hakf_bootstrap
+    - hakf_canon
+    - hakf_connectors
+    - hakf_context_compiler
+    - hakf_core_models
+    - hakf_curator
+    - hakf_gates_judge
+    - hakf_gates_trust
+    - hakf_scaffold
+    - hakf_store
+    - hakf_triage
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.13

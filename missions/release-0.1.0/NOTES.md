@@ -31,6 +31,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.16) MockNLIScorer entails lexically by default; tests of neutral routes need an all-neutral scorer (as test_curator.Neutral does). anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.11) Bootstrap fixtures: Stage A chunks on blank lines, so Owner:/Decision authority:/numbered steps must be one paragraph or the passage is not kinetic_sop. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.12) Constitution holds only global_invariants (no per-template rules), so the token-overlap Canon branch has nothing to match; Canon version is a string, so citations use its major as the integer version. ContextPacket has no content_notice field and models.py is outside touches, so CompiledPacket subclasses it in core/context.py. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.13) Flag rate limiting applies only to the agent-facing kinds (gap, patch); Stage A's ratification_missing and the curator's contradiction_rejected are never limited, so a bulk ingest cannot be refused by the tool limiter. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.13) mcp 2.3.0 is in uv.lock but not installed offline, so the FastMCP wrapper in mcp_stdio.py was never executed here; only the lazy-import failure path ran. anchors: none
 
 ## Lore capture
 
