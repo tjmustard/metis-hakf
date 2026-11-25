@@ -2,7 +2,7 @@
 id: OPR.0.1.0.1
 slice: 01-scaffold-licence
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against uv.lock (139 packages), replan R40"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Create the uv-managed MIT hakf package skeleton with ruff/pytest gates,
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, README.md, LICENSE, ".gitignore", src/hakf/__init__.py, src/hakf/errors.py, src/hakf/cli.py, tests/conftest.py, tests/unit/test_offline_guard.py, tests/unit/test_licences.py, tests/unit/test_footprint.py, "tests/live/**", "licenses/**", scripts/licence_refresh.py, spec/compiled/architecture.yml]

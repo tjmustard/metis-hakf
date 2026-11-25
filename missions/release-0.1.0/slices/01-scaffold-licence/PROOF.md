@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: oracle exit 0 (15 passed/1 skipped, also on py3.10); allowlist 138/138 matches lock and PyPI
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

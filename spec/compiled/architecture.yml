@@ -1,0 +1,57 @@
+schema: hacf.ledger/v2
+nodes:
+- id: hakf_scaffold
+  dimension: Module
+  status: clean
+  files:
+  - pyproject.toml
+  - uv.lock
+  - README.md
+  - LICENSE
+  - .gitignore
+  - src/hakf/__init__.py
+  - src/hakf/errors.py
+  - src/hakf/cli.py
+  - tests/__init__.py
+  - tests/unit/__init__.py
+  - tests/conftest.py
+  - tests/unit/test_offline_guard.py
+  - tests/unit/test_licences.py
+  - tests/unit/test_footprint.py
+  - tests/live/**
+  - licenses/**
+  - scripts/licence_refresh.py
+  - spec/compiled/architecture.yml
+  description: >-
+    Package scaffold for hakf 0.1.0: uv-managed hatchling src layout (MIT, Python
+    >=3.10) with core deps and the triage/judge/connectors/mcp/hnx extras (CPU-only
+    torch via the explicit pytorch-cpu index); hakf.__version__, HakfError/MissingExtra,
+    and a typer CLI stub with a version command. Tests run offline: tests/conftest.py
+    blocks AF_INET/AF_INET6 connect, connect_ex and getaddrinfo with NetworkBlocked
+    unless a test is marked live and HAKF_LIVE=1. licenses/allowlist.toml holds one
+    reviewed SPDX entry per locked (name, version); test_licences.py fails closed
+    on any unlisted, forbidden or disallowed package, any nvidia-* package, and igraph
+    outside the [hnx] export; test_footprint.py keeps heavy/optional packages out
+    of the core export. scripts/licence_refresh.py (network) proposes allowlist entries
+    from PyPI JSON and never writes the allowlist.
+  inputs:
+  - data_type: uv_lock
+    external: uv_lockfile
+  - data_type: pypi_json_metadata
+    external: pypi
+  outputs:
+  - data_type: proposed_allowlist_toml
+    external: stdout
+  - data_type: version_string
+    external: cli_stdout
+  edges:
+    depends_on: []
+    implements: []
+    member_of: []
+  provenance:
+    last_slice: OPR.0.1.0.1
+  review:
+    reviewed_at: '2026-11-25T06:56:07+00:00'
+    reviewed_by: audit:OPR.0.1.0.1
+    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
+      edges.member_of
