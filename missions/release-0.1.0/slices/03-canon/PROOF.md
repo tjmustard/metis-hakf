@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: Packaged Canon = seed + only Q4 B/Q8 A (cmp/diff), RATIFICATION sha256s match, oracle exit 0 (113 passed)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

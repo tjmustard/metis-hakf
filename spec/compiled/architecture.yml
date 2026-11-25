@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,14 +51,19 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.3
   review:
-    reviewed_at: '2026-11-25T07:01:20+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
+    reviewed_at: '2026-11-25T07:06:48+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: dirty
+  status: clean
   files:
-  - src/hakf/core/**
+  - src/hakf/core/__init__.py
+  - src/hakf/core/clock.py
+  - src/hakf/core/ids.py
+  - src/hakf/core/models.py
+  - src/hakf/core/nodefile.py
+  - src/hakf/core/paths.py
   - tests/unit/test_ids_paths.py
   - tests/unit/test_models.py
   - tests/unit/test_nodefile.py
@@ -96,23 +101,66 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.3
   review:
-    reviewed_at: '2026-11-25T07:01:20+00:00'
-    reviewed_by: audit:OPR.0.1.0.2
-    summary: patched description, inputs, outputs, edges.depends_on, edges.implements,
-      edges.member_of
+    reviewed_at: '2026-11-25T07:06:48+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
+    summary: patched files
 - id: hakf_canon
   dimension: Module
-  status: dirty
+  status: clean
   files:
+  - src/hakf/_data/canon/**
+  - src/hakf/core/templates.py
+  - src/hakf/core/canon.py
   - src/hakf/instance.py
   - tests/unit/test_canon.py
   - tests/unit/test_canon_data.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    Tier 0 Canon for hakf. src/hakf/_data/canon/ is the one packaged starter Canon
+    (R21): constitution.yaml, templates domain_concept, decision_record and kinetic_sop
+    (seed plus TJ's Q4 B required_dimensions [context, kinetic] and Q8 A context_projection.summary
+    and self_cross_relations; ids stay tpl:*:v1, R33) and RATIFICATION.json (authorising
+    rows, date, per-file sha256). core/templates.py: Pydantic Constitution/Template
+    models; TemplateRegistry.load(canon_dir) and validate(node) -> ValidationResult(ok,
+    missing_fields, missing_sections, enum_errors, dimension_errors) with dotted required
+    fields (None, '' and [] count as missing), closed enums, provenance source_type
+    in the precedence keys, registered template_id, min_provenance_refs, and the R32
+    rule (declared dimensions cover required_dimensions; each declared dimension has
+    a non-empty <dim>_projection and section); validate_edge refuses authored self_cross
+    and supersedes and checks endpoint dimensions per projection_scope. core/canon.py
+    (R12/R34): a policy check plus detection, not a sandbox. canon_sha256 over sorted
+    relpath-TAB-sha256 lines of canon/constitution.yaml and canon/templates/*.yaml;
+    ratifications.jsonl appended under flock, one write per line; write_canon, ratify_source
+    and init need a human:* actor and a confirmer returning True (no bypass); verify_drift
+    raises CanonDrift against the last record (and when none exists); ratify_source
+    verifies drift first; authority() reads the constitution precedence, unknown types
+    raise. instance.py init_instance(root, actor, confirmer) refuses an existing canon/
+    (AlreadyInitialised), stages and renames the packaged Canon without RATIFICATION.json,
+    creates graph/, queue/flags/, queue/state/, config/ with default judges/connectors/store/packet/flags/bootstrap
+    configs, and appends one init record naming RATIFICATION.json's sha256.
+  inputs:
+  - data_type: canon_yaml
+    external: filesystem
+  - data_type: confirmer_decision
+    external: human_confirmer
+  - data_type: node_or_hyperedge
+    external: caller
+  outputs:
+  - data_type: validation_result
+    external: caller
+  - data_type: ratification_record_jsonl
+    external: filesystem
+  - data_type: instance_root_tree
+    external: filesystem
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_core_models
+    - hakf_scaffold
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.3
+  review:
+    reviewed_at: '2026-11-25T07:06:48+00:00'
+    reviewed_by: audit:OPR.0.1.0.3
+    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
+      edges.member_of

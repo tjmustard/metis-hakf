@@ -2,7 +2,7 @@
 id: OPR.0.1.0.3
 slice: 03-canon
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Ship the starter Canon as package data with TJ's Q4 B and Q8 A changes 
 depends_on: [OPR.0.1.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_canon
 parent: null
 hacf_touches: ["src/hakf/_data/canon/**", src/hakf/core/templates.py, src/hakf/core/canon.py, src/hakf/instance.py, tests/unit/test_canon.py, tests/unit/test_canon_data.py, spec/compiled/architecture.yml]
