@@ -10,7 +10,7 @@ intent: "Add the human-only hakf purge node|source: a content-free plan with a s
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, src/hakf/store/git_markdown.py, "src/hakf/queue/**", src/hakf/curate/stage_a.py, src/hakf/connectors/base.py, src/hakf/curate/curator.py, src/hakf/curate/approve.py, src/hakf/curate/discard.py, src/hakf/curate/bootstrap.py, src/hakf/cli.py, src/hakf/mcp_server.py, src/hakf/core/models.py, tests/unit/test_purge.py, tests/unit/test_purge_crash.py, tests/unit/test_git_store.py, tests/unit/test_models.py, spec/compiled/architecture.yml]
@@ -48,6 +48,8 @@ Context the builder needs:
   `flag` tool journal check), `hakf_core_models` (`GapFlag.kind` gains `purge_affected_template`).
 - **Replan R338 (`HACF-Replan-Of: OPR.0.3.0.2`):** purge's identity hashes are keyed with slice 05's
   `keyed_sha256` (requirement 11).
+- **Replan R341 (`HACF-Replan-Of: OPR.0.3.0.9`):** a node purge's chunk scope is narrowed
+  (requirement 12; audit row `qitem-20261125190523-6ff1159f`, deviation 5, probe P2).
 - **Code facts** (at `22c3b71`): snapshots are `graph/.snapshots/<rev>` behind
   `graph/compiled/revision.json` (`git_markdown.py:157-170, 376-383`); `_revisions()` lists digit
   names (`:344`); `_cleanup_leftovers` removes `.tmp-*` (`:347-356`); `_apply_retention` (`:425`);
@@ -110,9 +112,12 @@ committed.
       tmp → `<rev>`; remove the trash. Markers `built|swapped|done` per rev.
    3. **Bundles:** delete staged bundles holding a target; record their ids.
    4. **Logs:** rewrite `flags.jsonl`, `resolutions.jsonl` and `discarded.jsonl` without lines naming a
-      target node, a removed bundle or the source (tmp + fsync + rename, under the held flocks).
-   5. **SQLite transaction (R303):** one `BEGIN IMMEDIATE`: delete the source's `work_items` and
-      `processed_chunks` rows; insert `purged_chunks`, `purged_sources`, `purged_bundles`; commit.
+      target node, a removed bundle or (a source purge only, R341) the source (tmp + fsync + rename,
+      under the held flocks).
+   5. **SQLite transaction (R303):** one `BEGIN IMMEDIATE`: delete the in-scope `work_items` and
+      `processed_chunks` rows (a source purge: all of the source's; a node purge: only the matched
+      chunks of requirement 12); insert `purged_chunks` (the deleted chunks), `purged_sources` (**a
+      source purge only**) and `purged_bundles`; commit.
    6. **SQLite scrub:** outside a transaction, `secure_delete=ON`, `VACUUM`,
       `wal_checkpoint(TRUNCATE)`; postcondition `busy == 0` and a zero-length `-wal`, else fail
       loudly, unmarked.
@@ -150,6 +155,27 @@ committed.
     missing key with `purged_*` rows present makes Stage A and purge refuse (`MissingInstanceKey`). The
     canary test also asserts that no plain sha256 of the canary, of the target id or of the source id
     appears anywhere under the instance root.
+12. **Node-purge chunk scope (R341):** TJ's Q4 A defines a **source** purge (all of the source's
+    chunk rows). A **node** purge removes only the chunks the node was built from:
+    - **Match:** for each provenance entry of every version of the node, the `work_items` rows whose
+      payload `source_id` and `section_path` equal the entry's; if more than one row matches one
+      entry, narrow to those whose payload text contains the entry's `quote_snippet`, and keep the
+      wider set if narrowing leaves none (over-remove within that pair, disclosed). The matched
+      `chunk_hash` values select the `processed_chunks` rows (joined by `chunk_hash`; no schema change:
+      `processed_chunks` has no `section_path`, `work_items` payloads do).
+    - **Removed:** the matched `work_items` (any state) and `processed_chunks` rows; `purged_chunks`
+      gets their keyed hashes. **No `purged_sources` row** (the source was not purged).
+    - **Kept:** every other chunk row of the cited sources, including other nodes' chunks and
+      unrelated pending work items, so unchanged unrelated content is neither deleted nor denylisted.
+      A `processed_chunks` row of a cited source with no `work_items` row holds no text and is kept.
+    - **Plan:** counts `work_items` and `processed_chunks` are the matched rows; a new count
+      `chunk_unrelated` (kept chunk rows of the cited sources) is added for both kinds (always 0 for a
+      source purge), so the human sees what stays.
+    - **Tests (probe P2):** a target node T and an unrelated node U citing the same source, plus a
+      pending unrelated work item: after `purge node T`, U is still served, U's chunks and the pending
+      item remain, `chunk_unrelated` equals the kept rows, re-ingesting the unchanged source enqueues
+      nothing new for kept rows and nothing for T's chunks, and `purged_sources` is empty. A source
+      purge still removes every chunk row and writes `purged_sources`.
 
 ## 3. Implementation Plan (Task List)
 
@@ -173,10 +199,14 @@ committed.
 - **DO NOT** shell out to `git` for anything but `ls-files` (read-only, env allowlist), and never
   rewrite git history.
 - **DO NOT** touch copies outside the instance root.
+- **DO NOT** delete or denylist a chunk row a node purge did not match, or write `purged_sources` for
+  a node purge (R341).
 
 ## Proof contract
 
 - [ ] The plan is content-free with redacted ids and a stable sha (tests).
+- [ ] A node purge removes only its matched chunk rows, writes no `purged_sources`, and reports
+  `chunk_unrelated` (R341, probe P2 test).
 - [ ] Every gate refusal writes nothing (tests).
 - [ ] The canary is gone from the whole instance root; `hakf validate` passes (test).
 - [ ] The crash matrix resumes to the uninterrupted end state; writers refuse during a journal
