@@ -7,11 +7,11 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. The project is in planning: nothing is built yet, and there are no install instructions.</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/release-planning-lightgrey" alt="Release: planning"/>
+    <img src="https://img.shields.io/badge/release-v0.1.0-blue" alt="Release: planning"/>
     <a href="https://github.com/tjmustard/metis-hakf/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/metis-hakf?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/metis-hakf/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence: MIT"/></a>
 </p>
@@ -23,6 +23,7 @@
 - [🤔 What is Metis?](#-what-is-metis)
 - [🧱 Core architecture](#-core-architecture)
 - [🧭 Status & Roadmap](#-status--roadmap)
+- [📦 Install and run](#-install-and-run)
 - [🧪 Running the tests](#-running-the-tests)
 - [📜 Licence & clean-room rules](#-licence--clean-room-rules)
 - [🙏 Acknowledgements](#-acknowledgements)
@@ -61,14 +62,14 @@ Kinetic Projection. That was TJ's decision (Q4 B, with Q8 A).
 
 1. **Stage A:** hash dedup per chunk.
 2. **Stage B:** hybrid retrieval and NLI triage, with a bidirectional veto and a numeric-divergence
-   check. Triage runs with a deterministic mock scorer by default.
+   check. The `hakf` CLI scores with a cross-encoder by default, which needs the `[triage]` extra;
+   `--scorer mock` selects a deterministic scorer for offline runs.
 3. **Synthesis:** a deterministic `NodeSynthesizer` turns the chunk into a node.
 4. **Stage C, judges:** deterministic invariants first, then a pluggable judge ensemble. A judge cannot
    override `template_complete` or `provenance_grounded`. **Parent-vs-Candidate** fails a candidate
    whenever an invariant that holds on the parent no longer holds on the candidate.
-5. **Supersession:** source authority decides. Precedence runs `canon` > `decision_record` > `github` >
-   `transcript` = `doc` > `slack`. Supersession is non-destructive, and equal-authority conflicts go to
-   a human.
+5. **Supersession:** source authority decides. Supersession is non-destructive: the superseded version
+   gets a `valid_to`, and equal-authority conflicts go to a human.
 
 **HITL → HOTL.** Each template earns unattended promotion on its own schedule. Promotion happens at
 its `min_consecutive_passes` (15, 20 or 25) with no unresolved flags, and a human edit, a
@@ -77,14 +78,14 @@ A HOTL bundle is promoted by the curator and leaves a notification.
 
 ## 🧭 Status & Roadmap
 
-**Current state: planning.** The v0.1.0 release is compiled as an undispatched mission,
-[`missions/release-0.1.0/SPEC.md`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0, 15 slices). Its slices
-are specified but not built. The living plan is
-[`HAKF_Living_Master_Plan.md`](HAKF_Living_Master_Plan.md).
+**Current state: v0.1.0 built.** All 17 slices of mission
+[`release-0.1.0`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0) are audited. At the time of writing, the
+offline suite passes (443 passed, 4 skipped). Five mid-mission replans are recorded as PROPOSED stories
+in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Living_Master_Plan.md).
 
 | Release | Goal |
 |---|---|
-| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Mocks throughout. |
+| **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer is a cross-encoder unless `--scorer mock` is given. Built. |
 | **v0.2.0** | Real NLI models and live judges, calibrated. The live run is run by TJ. |
 | **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
@@ -95,7 +96,35 @@ are specified but not built. The living plan is
 | **v1.0.0** | The stated, testable bar. It requires the offline suite and the golden slice to pass, a real HOTL workflow with zero rollback regressions, and the store contract suite to pass. |
 | **v1.1.0+** | PostgreSQL with pgvector and multi-writer concurrency. Deliberately after v1.0.0. |
 
-**Install instructions:** none yet. They arrive with the first buildable release.
+## 📦 Install and run
+
+Requires Python 3.10 or later and [uv](https://docs.astral.sh/uv/). Dependencies come from the lock:
+
+```bash
+uv sync                      # core dependencies, from uv.lock
+uv run hakf --help           # the CLI: init, bootstrap, validate, compile, triage, curate, judge, approve, status, ratify, flag, serve, bench, version
+```
+
+Optional extras:
+
+| Extra | Adds | Needed for |
+|---|---|---|
+| `triage` | `sentence-transformers`, `torch` (CPU wheels) | `hakf triage` and `hakf curate` with the default cross-encoder scorer |
+| `judge` | `dspy` | a DSPy judge backend (`backend: dspy`); the default backend is mock |
+| `connectors` | `watchfiles` | watching the local file connector for changes |
+| `mcp` | `mcp` | `hakf serve`, the seven tools over MCP stdio |
+| `hnx` | `hypernetx` | the optional HyperNetX store (see the GPL notice below for `igraph`) |
+
+The instance is a directory of its own, passed with `--root` or `HAKF_ROOT`. The repository ships a
+synthetic example instance, so the read-only commands run from a checkout:
+
+```bash
+uv run hakf validate --root examples/reaction-screening
+uv run hakf status --root examples/reaction-screening
+```
+
+> **Note:** `hakf triage` and `hakf curate` default to `--scorer cross-encoder`. Add `--scorer mock`
+> to run them offline without the `triage` extra.
 
 ## 🧪 Running the tests
 
@@ -134,6 +163,6 @@ allowlist.
 
 - **[HACF](https://github.com/tjmustard/Hypergraph-Agentic-Coding-Framework)**, the Hypergraph Agentic
   Coding Framework, whose staged, fresh-context design Metis is a sibling of.
-- **OpenRig**, the agent-team runtime that hosts Metis's seat specs in `rig/metis/` (planned for v0.1.0).
+- **OpenRig**, the agent-team runtime that hosts Metis's seat specs. The `rig/metis/` specs ship as package data in `src/hakf/_data/rig/metis/`.
 
 Copyright (c) 2026 Thomas J. L. Mustard Ph.D.

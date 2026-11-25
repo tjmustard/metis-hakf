@@ -30,7 +30,11 @@ full list: `hyper_lore.py list --status REJECTED`
 
 ## Stories
 
-- (none)
+- [STORY-0001](STORIES/STORY-0001-replan-r40-licence-allowlist-admits-mit-0-cnri-python-and-bs.md) Replan R40: licence allowlist admits MIT-0, CNRI-Python and BSL-1.0 (slice 01)
+- [STORY-0002](STORIES/STORY-0002-replan-r41-stage-b-novel-extension-carries-matched-ref-slice.md) Replan R41: Stage B NOVEL_EXTENSION carries matched_ref (slice 16)
+- [STORY-0003](STORIES/STORY-0003-replan-r42-mcp-adapter-uses-mcpserver-not-fastmcp-slice-13.md) Replan R42: MCP adapter uses MCPServer, not FastMCP (slice 13)
+- [STORY-0004](STORIES/STORY-0004-replan-r43-an-extension-retires-its-parent-no-valid-to-overl.md) Replan R43: an extension retires its parent, no valid_to overlap (slice 17)
+- [STORY-0005](STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md) Replan R44: slice 17 corrects test_curator fixture dates (slice 17)
 
 ## Where things live
 

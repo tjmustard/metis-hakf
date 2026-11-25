@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 8
-  STORY: 0
+  STORY: 5
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -329,3 +329,185 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+- id: STORY-0001
+  type: story
+  title: 'Replan R40: licence allowlist admits MIT-0, CNRI-Python and BSL-1.0 (slice
+    01)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0001-replan-r40-licence-allowlist-admits-mit-0-cnri-python-and-bs.md
+  content_sha256: a9093fd0eae58769a1fb37fe00c5db4335263c63c4ce3898c908768a41c9ebf9
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:55+00:00'
+    source: OPR.0.1.0.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.1
+- id: STORY-0002
+  type: story
+  title: 'Replan R41: Stage B NOVEL_EXTENSION carries matched_ref (slice 16)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0002-replan-r41-stage-b-novel-extension-carries-matched-ref-slice.md
+  content_sha256: 74f7850471028a5a77af8f155414249490ac2053541d3ad3db7b4681a69097e4
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:55+00:00'
+    source: OPR.0.1.0.16
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.16
+- id: STORY-0003
+  type: story
+  title: 'Replan R42: MCP adapter uses MCPServer, not FastMCP (slice 13)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0003-replan-r42-mcp-adapter-uses-mcpserver-not-fastmcp-slice-13.md
+  content_sha256: 9eec34c97ec23cfd7a7df5556aff2648472aaf6c5336a727b1ffe5e4cfd7a9b1
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.13
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.13
+- id: STORY-0004
+  type: story
+  title: 'Replan R43: an extension retires its parent, no valid_to overlap (slice
+    17)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0004-replan-r43-an-extension-retires-its-parent-no-valid-to-overl.md
+  content_sha256: 2709e2a30ed21c886ae3620c9758b407971e0c5d25fe088dfe3c20c1ad130ffd
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.17
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.17
+- id: STORY-0005
+  type: story
+  title: 'Replan R44: slice 17 corrects test_curator fixture dates (slice 17)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0005-replan-r44-slice-17-corrects-test-curator-fixture-dates-slic.md
+  content_sha256: 2c5e60d33a1cfe13e11f5e5aeb9ebb08bd59dbd10a30d1d08fbc10964fe66f20
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T10:08:56+00:00'
+    source: OPR.0.1.0.17
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T10:08:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.1.0.17
