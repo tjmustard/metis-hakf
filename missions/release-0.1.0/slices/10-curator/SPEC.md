@@ -10,7 +10,7 @@ intent: "Implement the curator: deterministic node synthesis, source-authority r
 depends_on: [OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.7, OPR.0.1.0.8, OPR.0.1.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/synth.py, src/hakf/curate/curator.py, src/hakf/curate/diff_builder.py, src/hakf/curate/approve.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]
@@ -105,13 +105,13 @@ fixed in mission §5.0 and §5.4. Two consequences are worth knowing before you 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `curate/synth.py`: protocol, `TemplateFillSynthesizer`, `SynthesisIncomplete`.
-- [ ] Task 2: `curate/curator.py`: `route_contradiction`, scope derivation, `Curator.run`,
+- [x] Task 1: `curate/synth.py`: protocol, `TemplateFillSynthesizer`, `SynthesisIncomplete`.
+- [x] Task 2: `curate/curator.py`: `route_contradiction`, scope derivation, `Curator.run`,
   `BundleReport`.
-- [ ] Task 3: `curate/diff_builder.py`: builds the bundle manifest plus a human-readable
+- [x] Task 3: `curate/diff_builder.py`: builds the bundle manifest plus a human-readable
   `bundle.diff.md` (unified diff of each version vs its parent) in the staging dir.
-- [ ] Task 4: `curate/approve.py`: `approve`, `auto_promote`, `record_human_edit`, `NeedsHuman`.
-- [ ] Task 5: `tests/unit/test_curator.py`, covering:
+- [x] Task 4: `curate/approve.py`: `approve`, `auto_promote`, `record_human_edit`, `NeedsHuman`.
+- [x] Task 5: `tests/unit/test_curator.py`, covering:
   - the 3 authority routes;
   - the escalation on differing non-public scopes;
   - narrowing to the flag scopes;
@@ -120,7 +120,7 @@ fixed in mission §5.0 and §5.4. Two consequences are worth knowing before you 
   - HITL bundle → `auto_promote` raises `NeedsHuman`; all-HOTL unanimous bundle → promoted with
     one notification line;
   - an approved bundle writes the resolutions for its `resolves_flags`.
-- [ ] Task 6: the oracle, then `ensure-node`.
+- [x] Task 6: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 

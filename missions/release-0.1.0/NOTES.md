@@ -24,6 +24,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.7) CrossEncoderNLIScorer default nli.label_order (contradiction, entailment, neutral) is the sentence-transformers NLI convention, unverified offline for ModernCE-base-nli; confirm when the triage extra is exercised. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.8) ensemble forces REJECT when a judge-reported true is flipped by the deterministic AND (template_complete/provenance_grounded); other judge-reported invariants are left as the judge said, so Parent-vs-Candidate regression on no_contradiction escalates. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.9) Template ids are tpl:<name>:v1, not bare names; trust ledger keys and unresolved_flags template match use the full id. record_bundle/demote take templates= (and unresolved=) keyword args beyond the spec signature because thresholds must come from loaded templates. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) Stage B never sets matched_ref on NOVEL_EXTENSION (triage.py neutral branch), so a novel claim always becomes a new node; the extension-of-a-matched-node path in TemplateFillSynthesizer is reachable only with a Route that carries matched_ref. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) Connectors put no domain in the work-item payload, so the synthesizer reads chunk_meta domain and defaults to general; Stage A chunks are one paragraph, so Owner: and Decision authority: lines must share a chunk with the claim. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.1.0.10) quantities.py units need the degree sign (80 °C); a bare 80 C is not a quantity, so numeric contradiction never fires on it. anchors: none
 
 ## Lore capture
 
