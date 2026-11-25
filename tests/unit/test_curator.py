@@ -323,6 +323,24 @@ def test_novel_extension_on_a_matched_node_appends(world):
     assert node.sections["Context Projection"].endswith(text) and len(node.provenance) == 2
 
 
+def test_neutral_claim_extends_the_aligned_node_else_builds_a_new_one(world):
+    root, store, _ = world
+    seed(store)
+    report = make_curator(world).run([item("The reactor is monitored at 80 °C.")])
+    (route,) = report.routes
+    assert route["label"] == "NOVEL_EXTENSION" and route["outcome"] == "extend"
+    assert route["matched_ref"] == "node:chem:reactor@v1"
+    assert report.nodes == ["node:chem:reactor@v2"]
+    _, nodes = staged(root, report.bundle_id)
+    assert nodes["node__chem__reactor@v2.md"].version == 2
+    other = make_curator(world).run(
+        [item("Catalyst loading is fixed for screening.", section="Screening", chunk="c2")]
+    )
+    (route,) = other.routes
+    assert route["outcome"] == "new" and route["matched_ref"] is None
+    assert other.nodes and other.nodes[0].endswith("@v1")
+
+
 def test_missing_owner_role_is_incomplete_and_escalates(world):
     root, store, clock = world
     text = "Weigh the reagent carefully before use."

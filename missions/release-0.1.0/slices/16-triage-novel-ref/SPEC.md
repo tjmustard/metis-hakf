@@ -10,7 +10,7 @@ intent: "Make a Stage B NOVEL_EXTENSION route carry the first retrieved node wit
 depends_on: [OPR.0.1.0.7, OPR.0.1.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/triage.py, tests/unit/test_triage.py, tests/unit/test_curator.py, spec/compiled/architecture.yml]
@@ -76,21 +76,21 @@ R41 constrains there.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `src/hakf/curate/triage.py`: carry the aligned ref through a neutral per-node route,
+- [x] Task 1: `src/hakf/curate/triage.py`: carry the aligned ref through a neutral per-node route,
   and pick the first aligned NOVEL candidate in `route` (a NOVEL with a ref must not lose to an
   earlier NOVEL without one; the precedence between labels is unchanged).
-- [ ] Task 2: `tests/unit/test_triage.py`:
+- [x] Task 2: `tests/unit/test_triage.py`:
   - a two-node index where the top-ranked node has no aligned sentence and the second does → the
     neutral route's `matched_ref` is the second node, `section` its sentence's section;
   - a neutral claim aligned with no node but with retrieval hits → `matched_ref is None`,
     `reason == "neutral"`;
   - `no_retrieval` still has `matched_ref is None`;
   - the existing SKIP/CONTRADICTION assertions still hold unchanged.
-- [ ] Task 3: `tests/unit/test_curator.py`: one `Curator.run` over a work item whose claim is
+- [x] Task 3: `tests/unit/test_curator.py`: one `Curator.run` over a work item whose claim is
   neutral to and aligned with an existing node → the report route has outcome `extend` with that
   `matched_ref`, and the staged node is that node's next version; one whose claim aligns with no
   node → outcome `new`.
-- [ ] Task 4: the oracle.
+- [x] Task 4: the oracle.
 
 ## 4. The Negative Space (Constraints)
 

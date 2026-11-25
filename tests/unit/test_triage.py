@@ -160,6 +160,55 @@ def test_engine_deterministic():
     assert [r.label for _, r in runs[0]] == [RouteLabel.SKIP, RouteLabel.CONTRADICTION]
 
 
+class _AllNeutral:
+    def score(self, pairs):
+        return np.tile(NEUTRAL, (len(pairs), 1))
+
+
+def _neutral_engine(nodes):
+    """An engine over ``nodes`` whose scorer calls every pair neutral."""
+    return StageBTriageEngine(HybridNodeIndex(nodes), _AllNeutral())
+
+
+def test_neutral_route_carries_the_first_aligned_candidate():
+    claim = Claim("Catalyst loading is fixed always")
+    a = make_node("a", "SOP", "Catalyst loading is fixed always today.", {"Alpha": "Zzz yyy."})
+    b = make_node("b", "SOP", "Unrelated penguin facts.", {"Beta": "Catalyst loading is fixed."})
+    eng = _neutral_engine([a, b])
+    ranked = [(r, 1.0) for r in ("node:test:b@v1", "node:test:a@v1")]
+    # b ranks first but has an aligned sentence only in a section; a aligns in its summary
+    r = eng.route(claim, ranked)
+    assert r.label is RouteLabel.NOVEL_EXTENSION and r.reason == "neutral"
+    assert r.matched_ref == "node:test:b@v1" and r.section == "Beta"
+    # the top-ranked node has no aligned sentence: the second one is carried
+    c = make_node("c", "SOP", "Totally different words here.")
+    eng = _neutral_engine([c, a])
+    r = eng.route(claim, [("node:test:c@v1", 1.0), ("node:test:a@v1", 0.9)])
+    assert (r.matched_ref, r.section) == ("node:test:a@v1", "Context Projection")
+    assert r.reason == "neutral" and r.probs["neutral"] > 0.9
+
+
+def test_neutral_route_with_no_aligned_node_has_no_ref():
+    claim = Claim("Catalyst loading is fixed always")
+    c = make_node("c", "SOP", "Totally different words here.")
+    r = _neutral_engine([c]).route(claim, [("node:test:c@v1", 1.0)])
+    assert r.label is RouteLabel.NOVEL_EXTENSION and r.reason == "neutral"
+    assert r.matched_ref is None and r.section is None and r.probs["neutral"] > 0.9
+
+
+def test_no_retrieval_keeps_no_ref():
+    a = make_node("a", "SOP", "Catalyst loading is fixed always today.")
+    r = _neutral_engine([a]).route(Claim("Catalyst loading is fixed always"), [])
+    assert (r.reason, r.matched_ref, r.section) == ("no_retrieval", None, None)
+
+
+def test_neutral_route_is_deterministic():
+    a = make_node("a", "SOP", "Catalyst loading is fixed always today.")
+    eng = _neutral_engine([a])
+    claim = Claim("Catalyst loading is fixed always")
+    assert eng.route(claim) == eng.route(claim)
+
+
 def test_precedence_contradiction_over_skip():
     a = make_node("a", "SOP", "Catalyst loading is fixed always.")
     b = make_node("b", "SOP", "Catalyst loading is fixed always today.")

@@ -132,6 +132,13 @@ class StageBTriageEngine:
             route = self._route_node(claim, ref, text, p, probs)
             if best is None or _PRECEDENCE[route.label] > _PRECEDENCE[best.label]:
                 best = route
+            elif (
+                route.label is RouteLabel.NOVEL_EXTENSION
+                and best.label is RouteLabel.NOVEL_EXTENSION
+                and best.matched_ref is None
+                and route.matched_ref is not None
+            ):
+                best = route  # a NOVEL with an aligned ref beats an earlier NOVEL without one
         assert best is not None
         return best
 
@@ -157,7 +164,8 @@ class StageBTriageEngine:
                 if rev[2] >= cfg.veto_threshold:
                     return Route(RouteLabel.CONTRADICTION, ref, "veto", probs, section)
             return Route(RouteLabel.SKIP, ref, "entailed", probs, section)
-        return Route(RouteLabel.NOVEL_EXTENSION, None, "neutral", probs, section)
+        matched = ref if aligned else None
+        return Route(RouteLabel.NOVEL_EXTENSION, matched, "neutral", probs, section)
 
     def triage(self, text: str) -> list[tuple[Claim, Route]]:
         """Decompose ``text`` and route every claim."""

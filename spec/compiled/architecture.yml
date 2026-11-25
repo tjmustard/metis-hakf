@@ -362,7 +362,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -421,14 +421,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.10
+    last_slice: OPR.0.1.0.16
   review:
     reviewed_at: '2026-11-25T08:02:01+00:00'
     reviewed_by: audit:OPR.0.1.0.10
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -490,7 +490,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.10
+    last_slice: OPR.0.1.0.16
   review:
     reviewed_at: '2026-11-25T08:02:01+00:00'
     reviewed_by: audit:OPR.0.1.0.10
@@ -556,7 +556,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -620,7 +620,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.10
+    last_slice: OPR.0.1.0.16
   review:
     reviewed_at: '2026-11-25T08:02:01+00:00'
     reviewed_by: audit:OPR.0.1.0.10
