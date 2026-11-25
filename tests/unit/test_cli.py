@@ -99,7 +99,7 @@ def test_no_environment_variable_bypasses_the_confirmer(monkeypatch):
 
 
 def test_no_human_verb_has_a_bypass_flag():
-    for command in (cli.approve, cli.ratify, cli.init, cli.flag_dismiss):
+    for command in (cli.approve, cli.discard, cli.ratify, cli.init, cli.flag_dismiss):
         import inspect
 
         names = " ".join(inspect.signature(command).parameters)
@@ -389,3 +389,60 @@ def test_serve_requires_scopes(root):
 
 def test_version_still_prints():
     assert hakf("version").exit_code == 0
+
+
+def staged_escalation(tmp_path):
+    """A staged node-free bundle with one escalation and no demotion: a discardable bundle."""
+    inst, store, clock = make_instance(tmp_path)
+    esc = {"template_id": "tpl:x", "ref": "node:a:b@v1", "reason": "judge_escalate", "detail": "d"}
+    manifest = {
+        "base_revision": 0,
+        "actor": "human:test",
+        "route": "t",
+        "verdicts": {"nodes": {}, "escalations": [esc], "events": []},
+    }
+    return inst, store, store.stage_bundle(manifest, [], [], [])
+
+
+def test_discard_without_a_tty_exits_nonzero_and_records_nothing(tmp_path):
+    inst, store, bundle = staged_escalation(tmp_path)
+    result = hakf("discard", bundle, "--reason", "stale", "--root", inst)
+    assert result.exit_code != 0
+    assert "requires an interactive terminal" in result.output
+    assert not (inst / "queue" / "bundles" / "discarded.jsonl").exists()
+
+
+def test_discard_with_a_person_records_it_and_judge_shows_it(tmp_path, monkeypatch):
+    inst, store, bundle = staged_escalation(tmp_path)
+    seen = say_yes(monkeypatch)
+    result = hakf("discard", bundle, "--reason", "stale", "--root", inst)
+    assert result.exit_code == 0, result.output
+    assert bundle in seen[0] and "ESCALATION" in seen[0]
+    assert bundle in store.list_bundles()  # a record, not a deletion
+    judged = hakf("judge", bundle, "--root", inst)
+    assert judged.exit_code == 0 and "DISCARDED" in judged.output
+
+
+def test_discard_of_a_bundle_with_demotions_exits_nonzero_with_the_message(tmp_path, monkeypatch):
+    inst, store, bundle = staged_seed(tmp_path)  # a seed with nodes; add an event to refuse it
+    path = inst / "graph" / ".staging" / bundle / "bundle.json"
+    data = json.loads(path.read_text())
+    data["verdicts"]["events"] = [{"trigger": "reject", "template_id": "t", "ref": "r"}]
+    path.write_text(json.dumps(data))
+    say_yes(monkeypatch)
+    result = hakf("discard", bundle, "--reason", "x", "--root", inst)
+    assert result.exit_code == 1
+    assert "DiscardRefused" in result.output and "demotion cannot be discarded" in result.output
+
+
+def test_a_discarded_bundle_cannot_be_approved_from_the_cli(tmp_path, monkeypatch):
+    inst, store, bundle = staged_escalation(tmp_path)
+    say_yes(monkeypatch)
+    assert hakf("discard", bundle, "--reason", "stale", "--root", inst).exit_code == 0
+    result = hakf("approve", bundle, "--root", inst)
+    assert result.exit_code == 1 and "BundleNotFound" in result.output
+
+
+def test_judge_of_a_live_bundle_has_no_discarded_line(tmp_path):
+    inst, _store, bundle = staged_escalation(tmp_path)
+    assert "DISCARDED" not in hakf("judge", bundle, "--root", inst).output

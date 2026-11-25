@@ -13,7 +13,7 @@ from hakf.connectors.chunking import Chunk
 from hakf.core.clock import FixedClock
 from hakf.core.models import JudgeInvariants, JudgeVerdict
 from hakf.core.nodefile import load_node
-from hakf.curate.approve import approve
+from hakf.curate.approve import EmptySeed, approve
 from hakf.curate.bootstrap import (
     DEFAULT_CAP,
     AlreadySeeded,
@@ -23,6 +23,7 @@ from hakf.curate.bootstrap import (
     load_bootstrap_config,
     tokenize_terms,
 )
+from hakf.curate.discard import DiscardRefused, discard
 from hakf.gates.judge import JudgeEnsemble, MockJudge
 from hakf.instance import init_instance
 from hakf.store.git_markdown import GitMarkdownStore
@@ -231,3 +232,71 @@ def test_when_every_passage_is_rejected_a_node_free_bundle_carries_the_escalatio
     assert report.nodes == [] and report.bundle_id is not None
     assert len(report.escalations) == len(report.events) == len(report.skipped) > 0
     assert store.current().revision == 0
+
+
+def _reject_everything(tmp_path):
+    """Bootstrap an instance whose every passage is rejected: a node-free seed bundle."""
+    _r, _s, everything = run(tmp_path / "a", cap=100)
+    root, store, clock = make_instance(tmp_path / "b")
+    reject = JudgeVerdict(
+        judge_id="judge:a",
+        model="m",
+        verdict="REJECT",
+        invariants=JudgeInvariants(
+            canon_compliant=True,
+            provenance_grounded=True,
+            no_contradiction=True,
+            template_complete=True,
+        ),
+        input_tokens=0,
+        output_tokens=0,
+        cost_usd=0.0,
+        latency_ms=0,
+    )
+    veto = JudgeEnsemble(
+        [
+            MockJudge("judge:a", "m", {ref: reject for ref in everything.nodes}),
+            MockJudge("judge:b", "m"),
+        ]
+    )
+    report = bootstrap(root, 100, store=store, ensemble=veto, clock=clock)
+    assert report.nodes == [] and report.bundle_id is not None
+    return root, store, clock, report
+
+
+def test_an_empty_seed_is_refused_and_the_revision_stays_zero(tmp_path):
+    root, store, _clock, report = _reject_everything(tmp_path)
+    with pytest.raises(EmptySeed) as err:
+        approve(root, report.bundle_id, "human:tj", lambda s: True, store=store)
+    assert f"hakf discard {report.bundle_id} --reason" in str(err.value)
+    assert "hakf bootstrap" in str(err.value)
+    assert store.current().revision == 0 and report.bundle_id in store.list_bundles()
+    with pytest.raises(DiscardRefused):  # FINDING: the seed carries R4 events, so the message's
+        discard(
+            root, report.bundle_id, "human:tj", lambda s: True, "x", store=store
+        )  # advice fails
+
+
+def test_discarding_an_empty_seed_lets_a_fresh_bootstrap_and_approve_work(tmp_path):
+    root, store, clock, report = _reject_everything(tmp_path)
+    # FINDING: bootstrap always pairs an escalation with an R4 event, and a discard refuses any
+    # bundle carrying events, so a real empty seed cannot be discarded. Strip the events here to
+    # test the recovery path the slice describes (escalation-only seed).
+    path = root / "graph" / ".staging" / report.bundle_id / "bundle.json"
+    data = json.loads(path.read_text())
+    data["verdicts"]["events"] = []
+    path.write_text(json.dumps(data))
+    with pytest.raises(EmptySeed):
+        approve(root, report.bundle_id, "human:tj", lambda s: True, store=store)
+    assert discard(root, report.bundle_id, "human:tj", lambda s: True, "empty seed", store=store)
+    store = GitMarkdownStore(root, clock, suffix=lambda: "def456")  # the fixed clock repeats ids
+    again = bootstrap(root, 2, store=store, ensemble=ensemble(), clock=clock)
+    assert again.nodes and again.bundle_id != report.bundle_id
+    assert approve(root, again.bundle_id, "human:tj", lambda s: True, store=store) == 1
+
+
+def test_an_empty_bundle_that_is_not_a_seed_still_approves(tmp_path):
+    root, store, _clock = make_instance(tmp_path)
+    manifest = {"base_revision": 0, "actor": "curator", "route": "human"}
+    bid = store.stage_bundle(manifest, [], [], [])  # right base and route, but not bootstrap's
+    assert approve(root, bid, "human:tj", lambda s: True, store=store) == 1

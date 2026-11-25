@@ -1,8 +1,8 @@
 """The ``hakf`` command line.
 
-Human verbs (``approve``, ``ratify``, ``flag dismiss`` and ``init``'s ratification) go through
-``TTYConfirmer``: they refuse without an interactive terminal and have no bypass (R12). Every
-command takes ``--root`` or ``HAKF_ROOT``.
+Human verbs (``approve``, ``discard``, ``ratify``, ``flag dismiss`` and ``init``'s ratification)
+go through ``TTYConfirmer``: they refuse without an interactive terminal and have no bypass (R12).
+Every command takes ``--root`` or ``HAKF_ROOT``.
 """
 
 import hashlib
@@ -386,6 +386,10 @@ def judge(bundle: Annotated[str, typer.Argument()], root: RootOpt = Path(".")) -
             raise HakfError(f"no staged bundle {bundle}: {exc}") from exc
 
     manifest = _run(go)
+    from hakf.curate.discard import is_discarded
+
+    if is_discarded(root, bundle):
+        typer.echo(f"DISCARDED: bundle {bundle} was discarded and can no longer be approved")
     typer.echo(_bundle_detail(root, bundle))
     for ref, info in sorted(manifest.get("verdicts", {}).get("nodes", {}).items()):
         typer.echo(
@@ -404,6 +408,23 @@ def approve(bundle: Annotated[str, typer.Argument()], root: RootOpt = Path("."))
 
     revision = _run(go)
     typer.echo(f"approved {bundle}: revision {revision}")
+
+
+@app.command()
+def discard(
+    bundle: Annotated[str, typer.Argument()],
+    reason: Annotated[str, typer.Option("--reason", help="Why it is discarded.")],
+    root: RootOpt = Path("."),
+) -> None:
+    """Record a staged bundle as discarded (a human verb; a bundle with demotions is refused)."""
+    from hakf.curate.discard import discard as run_discard
+
+    def go() -> bool:
+        confirmer = TTYConfirmer(_bundle_detail(root, bundle))
+        return run_discard(root, bundle, human_actor(), confirmer, reason)
+
+    recorded = _run(go)
+    typer.echo(f"discarded {bundle}" if recorded else f"{bundle} was already discarded")
 
 
 @app.command()

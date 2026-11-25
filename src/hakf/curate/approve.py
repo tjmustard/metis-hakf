@@ -7,6 +7,7 @@ succeeds: a crash in between leaves flags open (fail safe), never resolved witho
 """
 
 import fcntl
+import hashlib
 import json
 import os
 from collections.abc import Callable, Mapping
@@ -22,6 +23,7 @@ from hakf.core.nodefile import load_node
 from hakf.core.paths import resolve_inside
 from hakf.core.templates import TemplateRegistry
 from hakf.curate.diff_builder import build_manifest
+from hakf.curate.discard import curate_lock, is_discarded
 from hakf.errors import HakfError
 from hakf.gates import trust
 from hakf.queue.flags import flags_path
@@ -31,6 +33,7 @@ from hakf.store.base import BundleNotFound, HypergraphStore, RevisionConflict
 from hakf.store.git_markdown import GitMarkdownStore
 
 CURATOR = "curator"
+SEED_ACTOR = "bootstrap"  # the actor ``bootstrap`` stages the Day-0 seed bundle under
 NOTIFICATIONS_RELPATH = Path("queue") / "notifications.jsonl"
 
 
@@ -40,6 +43,10 @@ class NeedsHuman(HakfError):
 
 class ApprovalRefused(HakfError):
     """Raised by ``approve`` for a bundle with an escalated or rejected node."""
+
+
+class EmptySeed(ApprovalRefused):
+    """Raised by ``approve`` for a Day-0 seed bundle that stages no nodes (US-215)."""
 
 
 @dataclass(frozen=True)
@@ -117,6 +124,30 @@ def _carried_to(root: Path | str, bundle_id: str) -> str | None:
     return marker.read_text(encoding="utf-8").strip() if marker.is_file() else None
 
 
+def _carry_key(bundle: _Bundle) -> str:
+    """Hash the events and escalations a carried bundle holds, so identical ones are reused."""
+
+    def canonical(item: Mapping[str, Any]) -> str:
+        return json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    items = sorted(bundle.events + bundle.escalations, key=canonical)
+    blob = json.dumps(items, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def _reusable_carried(root: Path | str, store: HypergraphStore, key: str) -> str | None:
+    """Return a staged, not-discarded carried-forward bundle with this ``carry_key``."""
+    for other_id in store.list_bundles():
+        manifest = _load(root, store, other_id).manifest
+        if (
+            manifest.get("route") == "carried_forward"
+            and manifest.get("verdicts", {}).get("carry_key") == key
+            and not is_discarded(root, other_id)
+        ):
+            return other_id
+    return None
+
+
 def _carry_forward(
     root: Path | str, store: HypergraphStore, bundle_id: str, bundle: _Bundle, actor: str
 ) -> str | None:
@@ -125,21 +156,30 @@ def _carry_forward(
     The stale nodes stay refused (US-013); the events do not depend on the snapshot, so they are
     re-staged on the current base and the stale bundle is marked so it stops blocking HOTL.
     Idempotent: a second call reuses the bundle it carried to, and returns None once that one has
-    been promoted (the demotions are already counted).
+    been promoted (the demotions are already counted). A second stale bundle holding the same
+    events and escalations reuses the carried bundle too (F2). The caller holds ``curate_lock``.
     """
     if not (bundle.events or bundle.escalations):
         return None
     prior = _carried_to(root, bundle_id)
     if prior is not None:
-        return prior if prior in store.list_bundles() else None
-    manifest = build_manifest(
-        base_revision=store.current().revision,
-        actor=actor,
-        resolves_flags=[],
-        verdicts={"nodes": {}, "escalations": bundle.escalations, "events": bundle.events},
-        route="carried_forward",
-    )
-    carried = store.stage_bundle(manifest, [], [], [])
+        return prior if prior in store.list_bundles() and not is_discarded(root, prior) else None
+    key = _carry_key(bundle)
+    carried = _reusable_carried(root, store, key)
+    if carried is None:
+        manifest = build_manifest(
+            base_revision=store.current().revision,
+            actor=actor,
+            resolves_flags=[],
+            verdicts={
+                "nodes": {},
+                "escalations": bundle.escalations,
+                "events": bundle.events,
+                "carry_key": key,  # BundleManifest forbids extra fields, so it rides in verdicts
+            },
+            route="carried_forward",
+        )
+        carried = store.stage_bundle(manifest, [], [], [])
     base = resolve_inside(Path(root) / "graph" / ".staging", bundle_id)
     tmp = base / (_CARRIED + ".tmp")
     tmp.write_text(carried, encoding="utf-8")
@@ -152,7 +192,7 @@ def _pending_for(
 ) -> str | None:
     """Name a staged bundle, other than ``bundle_id``, with an escalation or demotion for them."""
     for other_id in store.list_bundles():
-        if other_id == bundle_id:
+        if other_id == bundle_id or is_discarded(root, other_id):
             continue
         other = _load(root, store, other_id)
         if _carried_to(root, other_id):  # its events live on in a carried-forward bundle
@@ -161,6 +201,16 @@ def _pending_for(
         if pending & templates:
             return other_id
     return None
+
+
+def _is_seed(bundle: _Bundle) -> bool:
+    """A Day-0 seed is what ``bootstrap`` stages: actor ``bootstrap``, route ``human``, base 0."""
+    m = bundle.manifest
+    return (
+        m.get("actor") == SEED_ACTOR
+        and m.get("route") == "human"
+        and str(m.get("base_revision")) == "0"
+    )
 
 
 def _check_accepted(bundle: _Bundle) -> None:
@@ -285,8 +335,9 @@ def approve(
     Raises:
         CanonViolation: for an ``agent:*`` or non-human actor, a missing or declining confirmer.
         CanonDrift: when the Canon differs from its last ratification.
-        BundleNotFound: when the bundle is not staged.
+        BundleNotFound: when the bundle is not staged, or has been discarded.
         ApprovalRefused: when any node is not a recorded CONFIDENT_ACCEPT.
+        EmptySeed: for a Day-0 seed bundle that stages no nodes (discard it, bootstrap again).
         RevisionConflict: for a node-bearing bundle on a stale base; its events are carried on.
     """
     clock = clock or SystemClock()
@@ -295,12 +346,28 @@ def approve(
         bundle: _Bundle | None = _load(root, store, bundle_id)
     except BundleNotFound:
         bundle = None
+    if bundle is not None and is_discarded(root, bundle_id):
+        bundle = None  # a discarded bundle is, to every reader, not staged
     shown = sorted(bundle.nodes) if bundle else "not staged"
     require_human(actor, confirmer, f"{actor} approves bundle {bundle_id}: {shown}")
     if bundle is None:
         raise BundleNotFound(bundle_id)
     verify_drift(root)
     _check_accepted(bundle)
+    with curate_lock(root):  # held through the promote: a discard cannot land in between
+        if is_discarded(root, bundle_id):
+            raise BundleNotFound(bundle_id)
+        return _approve_locked(root, store, bundle_id, bundle, actor, clock)
+
+
+def _approve_locked(
+    root: Path | str,
+    store: HypergraphStore,
+    bundle_id: str,
+    bundle: _Bundle,
+    actor: str,
+    clock: Clock,
+) -> int:
     if bundle.nodes:
         try:
             return _promote(root, store, bundle_id, bundle, actor, clock)
@@ -312,6 +379,12 @@ def approve(
                 f"{exc}; the stale nodes are refused, their escalations and demotions were "
                 f"carried to bundle {carried}: approve that bundle"
             ) from exc
+    if _is_seed(bundle):
+        raise EmptySeed(
+            f"bundle {bundle_id} is a Day-0 seed that stages no nodes; approving it would leave "
+            f"the graph seeded and empty. Run `hakf discard {bundle_id} --reason ...`, then "
+            f"`hakf bootstrap` again"
+        )
     # A node-free bundle carries only pending escalations and R4 demotions, which do not depend on
     # the snapshot it was staged against: re-base it, so another promote cannot make them vanish.
     for attempt in range(_REBASE_ATTEMPTS):
@@ -340,12 +413,24 @@ def auto_promote(
 
     Raises:
         NeedsHuman: when any condition fails.
+        BundleNotFound: when the bundle is not staged, or has been discarded.
         CanonDrift: when the Canon differs from its last ratification.
     """
     clock = clock or SystemClock()
     store = _open_store(root, clock, store)
     bundle = _load(root, store, bundle_id)
+    if is_discarded(root, bundle_id):
+        raise BundleNotFound(bundle_id)
     verify_drift(root)
+    with curate_lock(root):
+        if is_discarded(root, bundle_id):
+            raise BundleNotFound(bundle_id)
+        return _auto_promote_locked(root, store, bundle_id, bundle, clock)
+
+
+def _auto_promote_locked(
+    root: Path | str, store: HypergraphStore, bundle_id: str, bundle: _Bundle, clock: Clock
+) -> int:
     if not bundle.nodes:
         raise NeedsHuman("the bundle stages no nodes")
     if bundle.escalations:

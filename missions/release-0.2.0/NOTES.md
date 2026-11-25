@@ -14,6 +14,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 - mission scaffolded.
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.1) ensure-node skipped spec/compiled/architecture.yml (owned by hakf_scaffold), so the updater marked hakf_scaffold dirty too; the updater also marked lore ADR-0009..0013 stale. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.2) BLOCKING_KINDS removed; resolutions.blocks() is the single kind-free predicate shared by unresolved_flags and approve._attributed_resolving. min_provenance_refs validator is mode=before and strict (bool/str/float rejected); load now names the template file in CanonLoadError. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) BundleManifest is extra=forbid, so carry_key rides in the carried bundle manifest verdicts dict, not as a top-level field. anchors: none
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.3) FINDING: bootstrap pairs every escalation with an R4 event and discard refuses events, so a real empty seed (all passages rejected) cannot be discarded; the EmptySeed message advice fails. Recovery test strips events by hand. Needs a lead/resolve decision. anchors: none
 
 ## Lore capture
 

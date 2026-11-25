@@ -25,6 +25,7 @@ from hakf.core.clock import Clock, SystemClock
 from hakf.core.ids import version_ref
 from hakf.core.models import Node, SourceEnvelope
 from hakf.core.templates import TemplateRegistry
+from hakf.curate.approve import SEED_ACTOR
 from hakf.curate.claims import Claim, decompose
 from hakf.curate.curator import BundleReport
 from hakf.curate.diff_builder import DiffEntry, build_manifest, render_diff, write_diff
@@ -59,7 +60,7 @@ __all__ = [
 ]
 
 DEFAULT_CAP = 25
-BOOTSTRAP_ACTOR = "bootstrap"
+BOOTSTRAP_ACTOR = SEED_ACTOR
 KINETIC = "tpl:kinetic_sop:v1"
 DECISION = "tpl:decision_record:v1"
 CONCEPT = "tpl:domain_concept:v1"

@@ -10,7 +10,7 @@ intent: "Dedupe carried-forward bundles under a curate-owned sidecar lock, add a
 depends_on: [OPR.0.2.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/discard.py, src/hakf/curate/approve.py, src/hakf/curate/bootstrap.py, src/hakf/cli.py, tests/unit/test_curator.py, tests/unit/test_discard.py, tests/unit/test_bootstrap.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]
@@ -107,16 +107,16 @@ in the report rather than loosening it.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: write the failing tests: the two-process dedupe, the discard refusals, the
+- [x] Task 1: write the failing tests: the two-process dedupe, the discard refusals, the
   discard-then-approve refusal, `_pending_for` skipping, EmptySeed, and the escalation bundle
   regression.
-- [ ] Task 2: `curate/discard.py`: `curate_lock`, `is_discarded`, `discard`, `DiscardRefused`, and
+- [x] Task 2: `curate/discard.py`: `curate_lock`, `is_discarded`, `discard`, `DiscardRefused`, and
   the record writer.
-- [ ] Task 3: `curate/approve.py`: carry-forward under the lock with `carry_key` reuse; `EmptySeed`;
+- [x] Task 3: `curate/approve.py`: carry-forward under the lock with `carry_key` reuse; `EmptySeed`;
   the discard checks in `approve`, `auto_promote` and `_pending_for`.
-- [ ] Task 4: `cli.py`: the `discard` command and the `judge` DISCARDED line, with CLI tests (no TTY →
+- [x] Task 4: `cli.py`: the `discard` command and the `judge` DISCARDED line, with CLI tests (no TTY →
   refused).
-- [ ] Task 5: the oracle.
+- [x] Task 5: the oracle.
 
 ## 4. The Negative Space (Constraints)
 
@@ -131,14 +131,14 @@ in the report rather than loosening it.
 
 ## Proof contract
 
-- [ ] Two processes give one carried bundle and one demotion (the test passes 20 consecutive runs
+- [x] Two processes give one carried bundle and one demotion (the test passes 20 consecutive runs
   locally; the count is recorded in the report).
-- [ ] Each discard refusal (agent actor, no confirmer, events, escalations without a reason) is
+- [x] Each discard refusal (agent actor, no confirmer, events, escalations without a reason) is
   tested, and so is idempotence.
-- [ ] A discarded bundle cannot be approved or auto-promoted and does not block `_pending_for`.
-- [ ] EmptySeed leaves revision 0, and discard followed by re-bootstrap recovers.
-- [ ] `tests/unit/test_protocols_frozen.py` still passes.
-- [ ] The oracle exits 0.
+- [x] A discarded bundle cannot be approved or auto-promoted and does not block `_pending_for`.
+- [x] EmptySeed leaves revision 0, and discard followed by re-bootstrap recovers.
+- [x] `tests/unit/test_protocols_frozen.py` still passes.
+- [x] The oracle exits 0.
 
 ## Source material
 

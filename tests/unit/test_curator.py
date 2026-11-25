@@ -507,6 +507,114 @@ def test_stale_node_bearing_demotion_is_carried_forward_not_lost(world):
     assert carried[0] not in store.list_bundles()
 
 
+def _stale_pair(world):
+    """Stage a node-bearing contradiction (b1), then make its base stale with another promote."""
+    root, store, clock = world
+    seed(store)
+    set_hotl(store, DC, clock)
+    b1 = make_curator(world).run([item(CONTRA_TEXT, "decision_record")])
+    assert b1.nodes and b1.events
+    b2 = make_curator(world).run([item("Catalyst loading is fixed for screening.", chunk="c2")])
+    approve(root, b2.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    return b1
+
+
+def _approve_in_child(root, barrier, bundle_id, out):
+    from hakf.store.base import RevisionConflict
+
+    barrier.wait(30)
+    try:
+        approve(root, bundle_id, "human:tj", lambda s: True, clock=FixedClock(NOW))
+        out.put("approved")
+    except RevisionConflict as exc:
+        out.put(str(exc))
+
+
+def test_two_processes_approving_one_stale_bundle_carry_it_once(world):
+    import multiprocessing
+    import re
+
+    root, store, clock = world
+    b1 = _stale_pair(world)
+    ctx = multiprocessing.get_context("fork")
+    barrier, out = ctx.Barrier(2), ctx.Queue()
+    procs = [
+        ctx.Process(target=_approve_in_child, args=(root, barrier, b1.bundle_id, out))
+        for _ in range(2)
+    ]
+    for p in procs:
+        p.start()
+    messages = [out.get(timeout=60) for _ in procs]
+    for p in procs:
+        p.join(30)
+        assert p.exitcode == 0
+    named = {m: re.search(r"bundle (b-\S+?):", m) for m in messages}
+    assert all(named.values()), messages
+    ids = {m.group(1) for m in named.values()}
+    carried = [b for b in store.list_bundles() if b != b1.bundle_id]
+    assert len(ids) == 1 and carried == list(ids)
+    approve(root, carried[0], "human:tj", lambda s: True, clock=clock, store=store)
+    entry = ledger_of(store)["templates"][DC]
+    assert entry["state"] == "HITL" and entry["contradictions"] == 1  # one demotion, not two
+
+
+def test_two_stale_bundles_with_the_same_events_share_one_carried_bundle(world):
+    from hakf.store.base import RevisionConflict
+
+    root, store, clock = world
+    b1 = _stale_pair(world)
+    data, nodes = staged(root, b1.bundle_id)
+    twin = store.stage_bundle(
+        {
+            "base_revision": data["base_revision"],
+            "actor": data["actor"],
+            "route": data["route"],
+            "verdicts": data["verdicts"],
+        },
+        list(nodes.values()),
+        [],
+        [],
+    )
+    for stale in (b1.bundle_id, twin):
+        with pytest.raises(RevisionConflict, match="carried"):
+            approve(root, stale, "human:tj", lambda s: True, clock=clock, store=store)
+    carried = [b for b in store.list_bundles() if b not in (b1.bundle_id, twin)]
+    assert len(carried) == 1
+    assert staged(root, carried[0])[0]["verdicts"]["carry_key"]
+    assert (root / "graph" / ".staging" / twin / "carried_to").read_text() == carried[0]
+
+
+def test_a_carried_bundle_cannot_be_discarded(world):
+    from hakf.curate.discard import DiscardRefused, discard
+    from hakf.store.base import RevisionConflict
+
+    root, store, clock = world
+    b1 = _stale_pair(world)
+    with pytest.raises(RevisionConflict, match="carried"):
+        approve(root, b1.bundle_id, "human:tj", lambda s: True, clock=clock, store=store)
+    (carried,) = [b for b in store.list_bundles() if b != b1.bundle_id]
+    with pytest.raises(DiscardRefused):  # it carries R4 events: a demotion cannot be discarded
+        discard(root, carried, "human:tj", lambda s: True, "no", clock=clock, store=store)
+
+
+def test_a_node_free_escalation_bundle_still_approves(world):
+    root, store, clock = world
+    seed(store)
+    bid = store.stage_bundle(
+        {
+            "base_revision": store.current().revision,
+            "actor": "curator",
+            "route": "human",
+            "verdicts": {"nodes": {}, "escalations": [], "events": []},
+        },
+        [],
+        [],
+        [],
+    )
+    rev = approve(root, bid, "human:tj", lambda s: True, clock=clock, store=store)
+    assert rev == store.current().revision == 2
+
+
 # -- HOTL auto-promotion ---------------------------------------------------------------------
 
 
