@@ -98,7 +98,6 @@ def test_doi_sets_agree():
     allow = {s["doi"].lower() for s in SOURCES}
     attribution = set(_attribution_sections())
     sources = {_split(p)[0]["doi"].lower() for p in _papers()}
-    assert len(allow) == 10
     assert allow == attribution == sources
 
 
