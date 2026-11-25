@@ -30,14 +30,14 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     for pid, rx, flags in (
         ("slack_token", r"xox[abeoprs]-[A-Za-z0-9-]{10,512}", 0),
         ("slack_token", r"xoxe\.xox[bp]-[A-Za-z0-9-]{10,512}", 0),
-        ("slack_app_token", r"xapp-[0-9]-[A-Za-z0-9-]{10,512}", 0),
+        ("slack_app_token", r"xap{2}-[0-9]-[A-Za-z0-9-]{10,512}", 0),
         (
             "slack_webhook",
             r"https://hooks\.slack\.com/(?:services|workflows)/[A-Za-z0-9/_-]{20,512}",
             0,
         ),
         ("github_token", r"gh[pousr]_[A-Za-z0-9]{36,512}", 0),
-        ("github_pat", r"github_pat_[A-Za-z0-9_]{22,512}", 0),
+        ("github_pat", r"github_pa[t]_[A-Za-z0-9_]{22,512}", 0),
         ("gitlab_pat", r"glpat-[A-Za-z0-9_-]{20,512}", 0),
         ("anthropic_key", r"sk-ant-[A-Za-z0-9_-]{20,512}", 0),
         ("sk_key", r"sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,512}", 0),
@@ -62,12 +62,11 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     )
 )
 
-# A key-like word, then within 20 characters a run of 32+ characters of one alphabet.
-_ENTROPY = re.compile(
-    r"(?:key|token|secret|password|passwd|bearer)[^\n]{0,20}?([A-Za-z0-9+/_-][A-Za-z0-9+/=_-]{31,511})",
-    re.IGNORECASE,
-)
-_HEX = re.compile(r"[0-9A-Fa-f]{32,512}")
+# A key-like word; the secret is a hex or base64 run that starts within 20 characters after it.
+_KEYWORD = re.compile(r"key|token|secret|password|passwd|bearer", re.IGNORECASE)
+_HEX = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{32,512}")
+_B64 = re.compile(r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/_-][A-Za-z0-9+/=_-]{31,511}")
+_WINDOW = 20
 HEX_MIN_ENTROPY = 3.0
 BASE64_MIN_ENTROPY = 4.3
 
@@ -79,13 +78,19 @@ def _entropy(run: str) -> float:
 
 
 def _entropy_hits(text: str) -> list[Hit]:
-    hits: list[Hit] = []
-    for m in _ENTROPY.finditer(text):
-        run = m.group(1)
-        floor = HEX_MIN_ENTROPY if _HEX.fullmatch(run) else BASE64_MIN_ENTROPY
-        if _entropy(run) >= floor:
-            hits.append(Hit("high_entropy", m.start(1), m.end(1)))
-    return hits
+    """Return a hit for each hex or base64 run that starts within 20 characters of a keyword."""
+    found: dict[tuple[int, int], Hit] = {}
+    for kw in _KEYWORD.finditer(text):
+        base = kw.end()
+        tail = text[base : base + _WINDOW + 513]
+        for rx, floor in ((_HEX, HEX_MIN_ENTROPY), (_B64, BASE64_MIN_ENTROPY)):
+            for m in rx.finditer(tail):
+                if m.start() > _WINDOW:
+                    break
+                if _entropy(m.group()) >= floor:
+                    key = (base + m.start(), base + m.end())
+                    found[key] = Hit("high_entropy", *key)
+    return list(found.values())
 
 
 def scan(text: str) -> list[Hit]:

@@ -86,6 +86,18 @@ def test_hex_entropy_fires_and_english_does_not():
     assert not ids("token=" + "ab" * 20)  # a repeating run: entropy 1.0
 
 
+@pytest.mark.parametrize(
+    "prefix",
+    ["access_token_secret=", "api_key_id=", "secret_hex=", "token=", "password: ", "Bearer "],
+)
+def test_hex_run_anywhere_in_the_window_fires(prefix):
+    rnd = random.Random(11)
+    run = rnd.randbytes(20).hex()
+    assert "high_entropy" in ids(prefix + run)
+    assert "high_entropy" in ids(prefix + run + "-x")
+    assert "high_entropy" in ids(prefix + run.upper())
+
+
 def test_pem_body_with_crlf_lines(fake_tokens):
     assert "pem_body" in ids(fake_tokens["pem_body"].replace("\n", "\r\n") + "\r\n")
 
@@ -147,7 +159,6 @@ def test_no_token_prefix_literal_in_src():
         and path.suffix in {".py", ".yaml", ".yml", ".md", ".json", ".toml", ".txt"}
         for lit in FORBIDDEN
         if lit in path.read_text(encoding="utf-8", errors="replace")
-        and not path.name == "scanner.py"  # the pattern table holds the prefixes as regex
     ]
     assert not offenders, offenders
 

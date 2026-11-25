@@ -35,6 +35,11 @@ def _hit_ids(*fields: str) -> list[str]:
     return [h.pattern_id for field in fields for h in scan(field)]
 
 
+def _safe_scopes(scopes: list[str]) -> list[str]:
+    """Return ``scopes`` with any scope the scanner flags replaced by its hash, never its text."""
+    return [f"quarantined:{_sha(s)[:16]}" if scan(s) else s for s in scopes]
+
+
 class StageA:
     """Turns a connector's documents into pending work items."""
 
@@ -90,7 +95,9 @@ class StageA:
                             SCANNER_VERSION,
                         )
                     )
-                    scopes, ids, count = secret_sources.get(source_sha, (env.acl_scopes, set(), 0))
+                    scopes, ids, count = secret_sources.get(
+                        source_sha, (_safe_scopes(env.acl_scopes), set(), 0)
+                    )
                     secret_sources[source_sha] = (scopes, ids | set(hits), count + 1)
                     continue
                 if self.store.has_chunk(chunk.chunk_hash):

@@ -270,7 +270,7 @@ def test_a_secret_in_a_heading_is_quarantined(
     assert_no_leak(inst, token, caplog, capsys)
 
 
-def test_a_secret_in_meta_is_quarantined(tmp_path, fake_tokens):
+def test_a_secret_in_meta_is_quarantined(tmp_path, fake_tokens, caplog, capsys, assert_no_leak):
     token = fake_tokens["hf_token"]
     inst, conn, stage = _secret_setup(tmp_path, token, where="none")
     real = conn.scan
@@ -280,8 +280,12 @@ def test_a_secret_in_meta_is_quarantined(tmp_path, fake_tokens):
             yield env.model_copy(update={"acl_scopes": [token]})
 
     conn.scan = scan_with_meta
-    assert stage.ingest(conn) == []
+    with caplog.at_level(logging.DEBUG):
+        assert stage.ingest(conn) == []
     assert len(_rows(inst, "quarantined_chunks")) >= 1
+    assert_no_leak(inst, token, caplog, capsys)
+    (flag,) = _flags(inst)
+    assert flag["effective_scopes"] and token not in json.dumps(flag)
 
 
 def test_quarantine_and_enqueue_are_one_transaction(tmp_path, fake_tokens):
