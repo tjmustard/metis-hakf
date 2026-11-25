@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-25T14:50:09+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-25T14:52:31+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-11-25T14:48:51+00:00 audit_failed
 - 2026-11-25T14:50:09+00:00 executing - Start 72477a8; round 2 fixes U1 only: escaped [triage] in scorer help
 - 2026-11-25T14:50:09+00:00 executed - Start 72477a8; round 2 fixes U1 only: escaped [triage] in scorer help
+- 2026-11-25T14:52:31+00:00 audited

@@ -2,7 +2,7 @@
 id: OPR.0.2.0.5
 slice: 05-nli-config-adapter
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Move NLI temperature, label order and revision into a per-model config 
 depends_on: [OPR.0.2.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_triage
 parent: null
 hacf_touches: [src/hakf/curate/nli.py, src/hakf/curate/triage.py, src/hakf/defaults.py, config/triage.yaml, src/hakf/cli.py, tests/unit/test_triage.py, tests/unit/test_nli_adapter.py, tests/unit/test_cli.py, spec/compiled/architecture.yml]

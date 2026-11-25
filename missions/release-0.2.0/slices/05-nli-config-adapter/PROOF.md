@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: triage/curate --help render [default: mock] and "the [triage] extra"; oracle 506 passed, ruff clean
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
