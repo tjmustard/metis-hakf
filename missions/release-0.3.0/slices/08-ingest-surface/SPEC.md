@@ -10,7 +10,7 @@ intent: "Expose the connectors through hakf ingest over every configured connect
 depends_on: [OPR.0.3.0.2, OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [src/hakf/cli.py, tests/unit/test_cli.py, tests/unit/test_surface.py, spec/compiled/architecture.yml]
@@ -68,11 +68,11 @@ client. Held back: signal handling under pytest; the tests drive `SlackWatcher`'
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests for `_build_connectors` and `hakf ingest`.
-- [ ] Task 2: implement; keep `triage`/`curate` green.
-- [ ] Task 3: failing tests for `watch slack` (fake client factory injected through an env-free test
+- [x] Task 1: failing tests for `_build_connectors` and `hakf ingest`.
+- [x] Task 2: implement; keep `triage`/`curate` green.
+- [x] Task 3: failing tests for `watch slack` (fake client factory injected through an env-free test
   seam), then implement with the lock and signals.
-- [ ] Task 4: `quarantine list` and `scan-secrets`, tests first. Run the oracle (plain and extras).
+- [x] Task 4: `quarantine list` and `scan-secrets`, tests first. Run the oracle (plain and extras).
 
 ## 4. The Negative Space (Constraints)
 
