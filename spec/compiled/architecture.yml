@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -51,12 +51,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-11-25T07:10:23+00:00'
-    reviewed_by: audit:OPR.0.1.0.4
+    reviewed_at: '2026-11-25T07:17:16+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -101,12 +101,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-11-25T07:10:23+00:00'
-    reviewed_by: audit:OPR.0.1.0.4
+    reviewed_at: '2026-11-25T07:17:16+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -136,7 +136,8 @@ nodes:
     raise. instance.py init_instance(root, actor, confirmer) refuses an existing canon/
     (AlreadyInitialised), stages and renames the packaged Canon without RATIFICATION.json,
     creates graph/, queue/flags/, queue/state/, config/ with default judges/connectors/store/packet/flags/bootstrap
-    configs, and appends one init record naming RATIFICATION.json's sha256.
+    configs (store.yaml: journal_mode WAL, retain_snapshots 3), and appends one init
+    record naming RATIFICATION.json's sha256.
   inputs:
   - data_type: canon_yaml
     external: filesystem
@@ -160,12 +161,12 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-11-25T07:10:23+00:00'
-    reviewed_by: audit:OPR.0.1.0.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T07:17:16+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
+    summary: patched description
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -216,23 +217,72 @@ nodes:
   provenance:
     last_slice: OPR.0.1.0.5
   review:
-    reviewed_at: '2026-11-25T07:10:23+00:00'
-    reviewed_by: audit:OPR.0.1.0.4
-    summary: patched description, inputs, outputs, edges.depends_on
+    reviewed_at: '2026-11-25T07:17:16+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
+    summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
+  - tests/contract/__init__.py
   - tests/contract/store_contract.py
   - tests/unit/test_git_store.py
-  description: ''
-  inputs: []
-  outputs: []
+  description: >-
+    GitMarkdownStore, the v0.1.0 HypergraphStore (R5, R8, R9, R12, RT-M04, D-6). store/base.py:
+    HypergraphStore ABC (current, read, stage_bundle, promote, list_bundles), SnapshotRef(revision,
+    etag, path), SnapshotView (filtered nodes, compiled edges, trust ledger), FAULT_POINTS,
+    store errors (RevisionConflict, IllegalPatch, VersionExists, BundleNotFound, UnsupportedPlatform,
+    InvalidStoreConfig), a batched Embedder Protocol and the VectorIndex(Embedder)
+    interface for slice 07. store/git_markdown.py: init(root) publishes empty revision
+    0; readers resolve graph/.compiled/revision.json once per call and read only .snapshots/<rev>;
+    read serves a node version iff valid_from <= as_of < valid_to and its scopes meet
+    the effective scopes or include public, and an edge iff it is visible and every
+    endpoint is served. stage_bundle writes .staging/b-<ts>-<6hex>/{bundle.json with
+    patches, nodes/, edges/}. promote, under flock(LOCK_EX) on graph/.lock: clears
+    crash debris, checks base_revision (RevisionConflict), copies the snapshot to
+    .tmp-<rev>, overlays new files (VersionExists), applies {ref, valid_to}-only patches
+    by rewriting the valid_to line (IllegalPatch), compiles hypergraph.json, applies
+    ledger_update to a ledger copy, writes manifest.json with canon_sha256 and file
+    hashes, fsyncs, renames, swaps the pointer (tmp + fsync + os.replace + fsync),
+    then applies retention (retain_snapshots, default 3, min 2; current and previous
+    kept). fault(point) fires at after_copy, after_compile, before_rename, before_swap,
+    after_swap. ETag = sha256('<rev>:<canon_sha256>')[:16]. POSIX only; no git shell-out.
+    tests/contract/store_contract.py is the reusable contract suite over store_factory
+    (subprocess crash and two-process concurrency tests); tests/unit/test_git_store.py
+    runs it for GitMarkdownStore.
+  inputs:
+  - data_type: bundle_manifest_nodes_edges_patches
+    external: caller
+  - data_type: node_versions
+    source_id: hakf_core_models
+  - data_type: canon_sha256_and_template_registry
+    source_id: hakf_canon
+  - data_type: compiled_hypergraph_json
+    source_id: hakf_compiler
+  - data_type: store_yaml_config
+    external: filesystem
+  - data_type: trust_ledger_update_callable
+    external: caller
+  outputs:
+  - data_type: snapshot_tree_and_revision_pointer
+    external: filesystem
+  - data_type: snapshot_view
+    external: caller
+  - data_type: snapshot_ref_etag
+    external: caller
   edges:
-    depends_on: []
+    depends_on:
+    - hakf_canon
+    - hakf_compiler
+    - hakf_core_models
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.1.0.5
+  review:
+    reviewed_at: '2026-11-25T07:17:16+00:00'
+    reviewed_by: audit:OPR.0.1.0.5
+    summary: patched description, inputs, outputs, files, edges.depends_on, edges.implements,
+      edges.member_of

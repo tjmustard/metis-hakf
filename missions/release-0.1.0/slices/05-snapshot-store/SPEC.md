@@ -2,7 +2,7 @@
 id: OPR.0.1.0.5
 slice: 05-snapshot-store
 mission: release-0.1.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Implement GitMarkdownStore with staging bundles, immutable snapshots be
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_store
 parent: null
 hacf_touches: ["src/hakf/store/**", src/hakf/instance.py, "tests/contract/**", tests/unit/test_git_store.py, spec/compiled/architecture.yml]

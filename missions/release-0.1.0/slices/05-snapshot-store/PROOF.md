@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: auditor oracle exit 0: 149 passed; contract suite 28/28 incl. 5 crash points and 2-process promote race
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

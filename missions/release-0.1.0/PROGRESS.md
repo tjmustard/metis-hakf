@@ -17,7 +17,7 @@
 | OPR.0.1.0.2 | 02-core-models | audited | OPR.0.1.0.1 | 2026-11-25T07:01:37+00:00 audited |
 | OPR.0.1.0.3 | 03-canon | audited | OPR.0.1.0.2 | 2026-11-25T07:07:02+00:00 audited |
 | OPR.0.1.0.4 | 04-hypergraph-compiler | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:10:46+00:00 audited |
-| OPR.0.1.0.5 | 05-snapshot-store | executed | OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4 | 2026-11-25T07:14:27+00:00 executed |
+| OPR.0.1.0.5 | 05-snapshot-store | audited | OPR.0.1.0.2, OPR.0.1.0.3, OPR.0.1.0.4 | 2026-11-25T07:17:33+00:00 audited |
 | OPR.0.1.0.6 | 06-connectors-stage-a | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.7 | 07-triage-stage-b | compiled | OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.8 | 08-gates-judges | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
