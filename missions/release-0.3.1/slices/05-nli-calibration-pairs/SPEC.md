@@ -32,6 +32,8 @@ Context the builder needs:
 - **Authority:** TJ, TE Q3 (corpus from the 10 CC BY papers only; attribution); mission `SPEC.md`
   §5.0 R31-13, R31-14; US-314 (fixture NOTICE), US-315. v0.3.3 consumes these pairs; v0.3.1 only
   validates them.
+- **Seed corpus (R31-27, replan):** TJ's starting draft `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` (read-only, outside the repo, never
+  committed). It is draft input, not spec; this SPEC wins on any conflict.
 - **Ledger:** planned node `hakf_evals`.
 - **Offline test command:** `UV_OFFLINE=1 uv run --frozen pytest -q tests/unit/test_nli_calibration_pairs.py
   tests/unit/test_corpus_guard.py`.
@@ -55,16 +57,25 @@ and nothing here enforces a metric.
    `examples/chem-cat-opt-v1/ATTRIBUTION.md`, states the third-party portions are under their CC BY
    licences (not MIT), no endorsement is implied, and that **hypotheses are written by the HAKF authors
    and are not claims of the cited authors**.
-4. **Tests** (`tests/unit/test_nli_calibration_pairs.py`): reqs 1-3 (counts, schema, grounding, NOTICE
+4. **Seed pairs (R31-33).** The 10 seed pairs are a starting draft. Label mapping, recorded in the
+   fixture NOTICE and in NOTES: `SKIP` → `entailment`, `CONTRADICTION` → `contradiction`,
+   `NOVEL_EXTENSION` → `neutral`. A seed pair counts only after it passes req 2: nli-007, nli-009 and
+   nli-010's policy claim are re-premised on the matching Context node or dropped; nli-010's
+   hypothesis ("high-LOT required for Z > 36") is instance policy, so `neutral`; nli-003 is rewritten
+   on a number that is in the paper (the 0.75 clash factor is dropped); nli-005 is kept if its premise
+   sentence holds the 5,600-reaction test set. NOTES list each seed pair's fate (kept / re-premised /
+   rewritten / dropped). `NLIEvalSample` is unchanged.
+5. **Tests** (`tests/unit/test_nli_calibration_pairs.py`): reqs 1-4 (counts, schema, grounding, NOTICE
    statements); hypotheses ≤ 40 words; no `mol−1`/`mol-1`; the corpus guard passes on `evals/`.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Task 1: list gold Context-only nodes and their sentences on a `tmp_path` load (no publish on
   the repo copy).
-- [ ] Task 2: author entailment, neutral and contradiction rows (≥ 15 numeric) (req 1, 2).
-- [ ] Task 3: NOTICE (req 3).
-- [ ] Task 4: tests; run the slice command and the oracle (req 4).
+- [ ] Task 2: map and re-ground the seed pairs; record each one's fate (req 4).
+- [ ] Task 3: author the remaining entailment, neutral and contradiction rows (≥ 15 numeric) (req 1, 2).
+- [ ] Task 4: NOTICE with the label mapping (req 3, 4).
+- [ ] Task 5: tests; run the slice command and the oracle (req 5).
 
 ## 4. The Negative Space (Constraints)
 
@@ -78,7 +89,8 @@ and nothing here enforces a metric.
 - [ ] The jsonl has ≥ 90 valid rows, ≥ 30 per label, ≥ 15 numeric contradictions, all `synthetic`
   (tests).
 - [ ] Every row is grounded in a gold node sentence and an allowlisted DOI (tests).
-- [ ] The fixture NOTICE carries all four statements (test).
+- [ ] The fixture NOTICE carries all four statements and the label mapping (test); NOTES record each
+  seed pair's fate.
 - [ ] `git diff 2178438 -- src uv.lock` is empty.
 - [ ] The oracle exits 0.
 
@@ -86,6 +98,7 @@ and nothing here enforces a metric.
 
 - `missions/release-0.3.1/SPEC.md` §5.0 R31-13, R31-14; US-315
 - `evals/schemas.py` (slice 01), `examples/chem-cat-opt-v1/gold/` (slice 04)
+- The seed corpus `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` (its 10 NLI pairs); amendment A9, A10; mission §5.0 R31-33
 
 ## Intent visual
 

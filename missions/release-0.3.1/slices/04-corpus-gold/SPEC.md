@@ -37,6 +37,8 @@ Context the builder needs:
   R31-19, R31-24, R31-25; §5.1 (layout, sizing, the three corrected couplings); US-310..US-313.
 - **Gate:** start only if `licenses/corpus_sources.toml` has no `pending-source-check` entry (R31-25).
   Papers with `mismatch` have no sources and get no nodes.
+- **Seed corpus (R31-27, replan):** TJ's starting draft `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` (read-only, outside the repo, never
+  committed). It is draft input, not spec; this SPEC wins on any conflict.
 - **Ledger:** planned node `hakf_evals` (`evals/corpus.py`); `hakf_golden_slice` (example content).
   `tests/contract/store_contract.py` is the pattern for staging and promoting through
   `GitMarkdownStore`.
@@ -77,6 +79,25 @@ product (not the authoring) stops the slice under R31-07.
    `local_fs:<root-relative path>`; every `quote_snippet` is a verbatim substring of its source, ≤ 40
    words; `source_hash` is that file's sha256. Gold Context nodes carry the G3b(a) values
    (1.17 kcal/mol; 20 %) in product unit spelling.
+3a. **From the seed (R31-29..R31-32).** Start from the seed's nodes and edges, then:
+   - split each public seed node into a Context-only `domain_concept` (its `context_projection`, paper
+     provenance from slice 03's sources) and a `kinetic_sop` (owner, authority, triggers, steps; policy
+     provenance), joined by `inter`; merge seed SOPs to stay within 4-6 `kinetic_sop`;
+   - Context thresholds are keys of an extra `thresholds` mapping on the Context projection, with **no
+     digit in a key name**; Kinetic text names the key ("at or below the Context threshold
+     `soluble_yield_floor_percent`") and never repeats the number;
+   - schema fit: node-file sections and anchors as existing node files do; `snippet_hash` on every
+     provenance entry; `local_fs:<root-relative>` ids; `node_family` kept; `tier: 1`; seed `immutable`
+     decay → `low`;
+   - **every gold node `trust_state: HITL`** (the seed's HOTL is not kept);
+   - restricted node `node:chem:restricted-negative-results-ledger` ("Restricted negative-results ledger
+     (synthetic)", `example-org`, `s3://example-restricted/campaigns/negative-results-ledger-v1/`,
+     synthetic restricted provenance); the JACS negative-results fact is a separate public Context node;
+     `edge:chem:003` keeps its `inter` shape and `restricted:comp-chem-leads` ACL (restricted Context →
+     public BO SOP); `edge:chem:001` takes policy provenance; `edge:chem:002` may keep paper provenance
+     with the corrected quote;
+   - Gee's "Z > 36 / charged → high-LOT" and the instance sign-off gate for Sims & Harvey are policy;
+     the papers' facts stay Context.
 4. **`evals/corpus.py` (US-311, R31-02).** `LATER_SOURCES` (the three held-back paths, relative);
    `publish_gold(root, *, store=None, clock=None) -> int` loads the gold files, rewrites each
    `local_fs:<rel>` to `local_fs:{(root/rel).resolve()}`, stages and promotes through
@@ -103,7 +124,11 @@ product (not the authoring) stops the slice under R31-07.
      node file contains the restricted node id or `sources/restricted/`;
    - **R31-04:** no `mol−1`/`mol-1` in gold nodes; `extract_quantities` finds the G3b(a) values with a
      dimension;
-   - quote budget on gold `quote_snippet`s (≤ 40 words).
+   - quote budget on gold `quote_snippet`s (≤ 40 words);
+   - **seed fit (R31-29..R31-31):** every gold node is `HITL`; none is `decay_rate: immutable`; every
+     provenance entry's `snippet_hash` equals `"sha256:" + sha256(quote_snippet)`; no `thresholds` key
+     contains a digit; every threshold key a `kinetic_sop` names exists on a Context node joined to it by
+     an `inter` edge; the restricted node's id, title, organisation and URI are the synthetic ones.
    `tests/unit/test_scanner.py`, `test_corpus_guard.py` and `test_corpus_sources.py` pass (R31-24).
 6. **NOTES.** One line per coupling, "paper says / policy says" (R31-11); the node/edge counts; any
    node the templates rejected and why.
@@ -112,8 +137,9 @@ product (not the authoring) stops the slice under R31-07.
 
 - [ ] Task 1: check the R31-25 gate; `hakf init` into scratch; copy the skeleton; write `config/` (req 1).
 - [ ] Task 2: policy, held-back decision and transcript, restricted sources (req 2).
-- [ ] Task 3: Context-only paper nodes (req 3).
-- [ ] Task 4: `kinetic_sop`/`decision_record`/restricted nodes and the edges (req 3).
+- [ ] Task 3: Context-only paper nodes, starting from the seed's Context content (req 3, 3a).
+- [ ] Task 4: `kinetic_sop`/`decision_record`/restricted nodes and the edges, from the seed's governance
+  content and edges 001-003 (req 3, 3a).
 - [ ] Task 5: `evals/corpus.py` (req 4).
 - [ ] Task 6: instance and gold tests; run the slice command (req 5).
 - [ ] Task 7: NOTES; run the oracle.
@@ -135,7 +161,8 @@ product (not the authoring) stops the slice under R31-07.
 - [ ] The instance validates on a copy (`valid`, exit 0) and tracks only revision 0 (tests).
 - [ ] `publish_gold` promotes revision 1 on a copy; every node validates; provenance `ok` with zero
   skipped ids (tests).
-- [ ] The four node-level split checks and the coupling structure checks pass (tests).
+- [ ] The four node-level split checks, the coupling structure checks and the seed-fit checks pass
+  (tests).
 - [ ] No absolute path in `gold/`; no restricted leak in public node files (tests).
 - [ ] Scanner, corpus guard and corpus sources tests pass.
 - [ ] NOTES hold the coupling lines and counts.
@@ -144,7 +171,8 @@ product (not the authoring) stops the slice under R31-07.
 
 ## Source material
 
-- `missions/release-0.3.1/SPEC.md` §5.0, §5.1; US-310..US-313
+- `missions/release-0.3.1/SPEC.md` §5.0 (incl. R31-27, R31-29..R31-32), §5.1; US-310..US-313
+- The seed corpus `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` and the amendment copy `~/.hacf/metis-hakf-hacf/drafts/release-0.3.1/Seed_Corpus_Amendment.md` (A3-A8)
 - `src/hakf/cli.py` (`init`, `validate`, `_verify_manifests`), `src/hakf/connectors/local_fs.py:168-180`,
   `src/hakf/gates/provenance.py:55-66`, `src/hakf/core/templates.py` (`validate_edge`),
   `src/hakf/_data/canon/templates/*.yaml`, `tests/contract/store_contract.py`,

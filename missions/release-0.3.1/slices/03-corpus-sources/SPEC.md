@@ -40,6 +40,8 @@ Context the builder needs:
 - **Papers (local, outside the repo, never committed):**
   `~/Documents/Project-Planning/HAKF/Integration-E2E-Test-Papers/`. Read with `pdftotext` into the
   scratchpad. Never open `chemrxiv.15010937*`, `chemrxiv-2025-kdg6n*` or `chemrxiv.15006440*`.
+- **Seed corpus (R31-27, replan):** TJ's starting draft `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` (read-only, outside the repo, never
+  committed). It is draft input, not spec; this SPEC wins on any conflict.
 - **Ledger:** `hakf_golden_slice` (example instance content). No code outside tests.
 - **Offline test command:** `UV_OFFLINE=1 uv run --frozen pytest -q tests/unit/test_corpus_guard.py
   tests/unit/test_corpus_sources.py tests/unit/test_scanner.py`.
@@ -93,7 +95,17 @@ and TJ's T1 review cover.
    budget: each `> ` quote ≤ 40 words, ≤ 5 per DOI; (e) frontmatter fields present; (f) no `mol−1` /
    `mol-1` outside blockquotes; (g) both NOTICE statements present. `tests/unit/test_corpus_guard.py`
    and `tests/unit/test_scanner.py` pass on the new files (R31-24).
-6. **Spot-check aid for audit (R31-13):** NOTES list, per paper, one fact with page/section the
+6. **Seed quotes and numbers (R31-27, R31-28).** Every seed `quote_snippet` used is located verbatim in
+   the paper's main-text pdftotext first; the four flagged quotes (Xu "followed by frequency
+   analysis…", Sims & Harvey "triaging the returns…", Alegre-Requena "Using electronic and steric
+   descriptors…", Monreal-Corona's two fragments) are replaced by exact text or one contiguous span;
+   AIMNet2-NSE quotes cite the published ANIE only. Every seed number is checked in the main text and
+   NOTES carry the table *seed field / paper location / found or not found*; not found or SI-only →
+   dropped (UniTS-Gen's 0.75 clash factor and Gee's "> 125 Ha" are dropped already). Still to check:
+   Xu 3.9 / 68.7 / 41.9 %, Sims & Harvey 8.0 and 8.2, Dalmau et al.'s 100-entry RFECV floor. Seed
+   context summaries are restated in the HAKF authors' words (R31-13 applies); seed governance text
+   (owners, gates, steps) is **not** put in paper sources (slice 04 turns it into policy).
+7. **Spot-check aid for audit (R31-13):** NOTES list, per paper, one fact with page/section the
    auditor can check against the **same** local PDF, and one line per §5.1 coupling: "paper says / policy
    will say" (the policy text itself is slice 04's).
 
@@ -103,10 +115,12 @@ and TJ's T1 review cover.
 - [ ] Task 2: run the §5.7 fetch for the 10 DOIs; classify; write the TOML fields and the NOTES log;
   delete the cookie jar; network ends here (req 1).
 - [ ] Task 3: if any `mismatch`: record it, skip that paper, tell the lead in the hand-back.
-- [ ] Task 4: author the paper sources and the held-back gap source, locating each number (req 2, 3).
-- [ ] Task 5: write ATTRIBUTION.md and NOTICE (req 4).
-- [ ] Task 6: `tests/unit/test_corpus_sources.py` (req 5); run the slice command and the oracle.
-- [ ] Task 7: NOTES spot-check list and coupling lines (req 6); delete scratch paper text.
+- [ ] Task 4: check the seed's quotes and numbers against the main text; write the NOTES table (req 6).
+- [ ] Task 5: author the paper sources (starting from the seed's Context content) and the held-back gap
+  source, locating each number (req 2, 3).
+- [ ] Task 6: write ATTRIBUTION.md and NOTICE (req 4).
+- [ ] Task 7: `tests/unit/test_corpus_sources.py` (req 5); run the slice command and the oracle.
+- [ ] Task 8: NOTES spot-check list and coupling lines (req 7); delete scratch paper text.
 
 ## 4. The Negative Space (Constraints)
 
@@ -132,7 +146,8 @@ and TJ's T1 review cover.
 - [ ] ATTRIBUTION.md and NOTICE carry every CC BY field and statement (tests).
 - [ ] DOI sets agree across allowlist, ATTRIBUTION and sources (test); the corpus guard and scanner
   tests pass.
-- [ ] NOTES give per-paper locations for every number and a spot-check fact per paper.
+- [ ] NOTES give per-paper locations for every number, the seed quote/number check table, and a
+  spot-check fact per paper.
 - [ ] `git diff 2178438 -- src uv.lock` is empty; no `*.pdf` or HTML is tracked.
 - [ ] The oracle exits 0.
 
@@ -140,6 +155,7 @@ and TJ's T1 review cover.
 
 - `missions/release-0.3.1/SPEC.md` §5.0, §5.6, §5.7; US-306, US-308, US-309, US-314
 - `licenses/corpus_sources.toml` (slice 02), `~/.hacf/plans/hakf-test-eval/BRIEF.md`
+- The seed corpus `~/Documents/Project-Planning/HAKF/catalyst_optimization_clean_room_seed_corpus_chem_cat_opt_v1.md` and the amendment copy `~/.hacf/metis-hakf-hacf/drafts/release-0.3.1/Seed_Corpus_Amendment.md` (A1, A2); mission §5.0 R31-27, R31-28
 - CC BY 4.0 §3(a)(1)(A); CC BY 3.0 Unported §4(b) (terms summarised in R31-12)
 
 ## Intent visual
