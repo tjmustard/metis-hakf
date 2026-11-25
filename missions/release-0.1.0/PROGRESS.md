@@ -21,7 +21,7 @@
 | OPR.0.1.0.6 | 06-connectors-stage-a | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:24:31+00:00 audited |
 | OPR.0.1.0.7 | 07-triage-stage-b | audited | OPR.0.1.0.2, OPR.0.1.0.5, OPR.0.1.0.6 | 2026-11-25T07:30:02+00:00 audited |
 | OPR.0.1.0.8 | 08-gates-judges | audited | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:38:13+00:00 audited |
-| OPR.0.1.0.9 | 09-trust-gate | compiled | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T06:32:04+00:00 compiled |
+| OPR.0.1.0.9 | 09-trust-gate | executed | OPR.0.1.0.2, OPR.0.1.0.3 | 2026-11-25T07:40:18+00:00 executed |
 | OPR.0.1.0.10 | 10-curator | compiled | OPR.0.1.0.5, OPR.0.1.0.6, OPR.0.1.0.7, OPR.0.1.0.8, OPR.0.1.0.9 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.11 | 11-bootstrap | compiled | OPR.0.1.0.6, OPR.0.1.0.10 | 2026-11-25T06:32:04+00:00 compiled |
 | OPR.0.1.0.12 | 12-context-packets | compiled | OPR.0.1.0.3, OPR.0.1.0.5, OPR.0.1.0.7 | 2026-11-25T06:32:05+00:00 compiled |

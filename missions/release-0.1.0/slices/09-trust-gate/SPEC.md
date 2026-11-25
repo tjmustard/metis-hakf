@@ -10,7 +10,7 @@ intent: "Implement TrustGate's per-template HITL/HOTL ledger with the defined pa
 depends_on: [OPR.0.1.0.2, OPR.0.1.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_gates_trust
 parent: null
 hacf_touches: [src/hakf/gates/trust.py, src/hakf/queue/resolutions.py, tests/unit/test_trust.py, spec/compiled/architecture.yml]
@@ -92,17 +92,17 @@ store is slice 10. This slice is pure logic plus JSON/JSONL IO, so it is fully u
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `gates/trust.py`: models, load/dump, `record_bundle`, promotion check, `demote`, ROI
+- [x] Task 1: `gates/trust.py`: models, load/dump, `record_bundle`, promotion check, `demote`, ROI
   functions.
-- [ ] Task 2: `queue/resolutions.py`, plus `unresolved_flags`.
-- [ ] Task 3: `tests/unit/test_trust.py`:
+- [x] Task 2: `queue/resolutions.py`, plus `unresolved_flags`.
+- [x] Task 3: `tests/unit/test_trust.py`:
   - parametrised over the 3 starter templates loaded from slice 03's package data;
   - exactly `min_consecutive_passes` passes promote, and one fewer does not;
   - a non-unanimous ACCEPT resets the count;
   - an unresolved attributed flag blocks promotion, and its resolution unblocks it;
   - each demotion trigger demotes from HOTL;
   - a policy flag set false suppresses its trigger (a template copy written in a tmp dir).
-- [ ] Task 4: the oracle, then `ensure-node`.
+- [x] Task 4: the oracle, then `ensure-node`.
 
 ## 4. The Negative Space (Constraints)
 
@@ -113,16 +113,16 @@ store is slice 10. This slice is pure logic plus JSON/JSONL IO, so it is fully u
 
 ## Proof contract
 
-- [ ] For each template, exactly `min_consecutive_passes` passes promote (15/20/25 come from the
+- [x] For each template, exactly `min_consecutive_passes` passes promote (15/20/25 come from the
   files), and N−1 does not.
-- [ ] A non-unanimous result resets `consecutive_passes` to 0.
-- [ ] An unresolved attributed flag blocks promotion, and one resolution line unblocks it. A gap
+- [x] A non-unanimous result resets `consecutive_passes` to 0.
+- [x] An unresolved attributed flag blocks promotion, and one resolution line unblocks it. A gap
   flag with no `node_refs` blocks nothing.
-- [ ] Each of the 5 demotion triggers demotes HOTL→HITL when its policy allows. A disabled policy
+- [x] Each of the 5 demotion triggers demotes HOTL→HITL when its policy allows. A disabled policy
   flag suppresses it.
-- [ ] Concurrent `append_resolution` from 2 processes (200 lines each) → 400 intact JSON lines.
-- [ ] A grep test: no numeric literal 15, 20 or 25 in `src/hakf/gates/trust.py`.
-- [ ] The oracle exits 0.
+- [x] Concurrent `append_resolution` from 2 processes (200 lines each) → 400 intact JSON lines.
+- [x] A grep test: no numeric literal 15, 20 or 25 in `src/hakf/gates/trust.py`.
+- [x] The oracle exits 0.
 
 ## Source material
 
