@@ -126,3 +126,34 @@ def test_ratified_decision_record_keeps_type(tmp_path):
     items = stage.ingest(conn)
     assert {i.payload["source_type"] for i in items} == {"decision_record"}
     assert _flags(inst / "i") == []
+
+
+def _synth_id(item, inst):
+    from hakf.core.models import SourceEnvelope
+    from hakf.curate.synth import TemplateFillSynthesizer
+
+    src = SourceEnvelope(
+        source_id=item.payload["source_id"],
+        source_type="doc",
+        acl_scopes=["instance"],
+        path=item.payload["path"],
+        text=item.payload["text"],
+        sha256=item.payload["source_sha256"],
+        fetched_at=_clock().now(),
+    )
+    return TemplateFillSynthesizer._identity(None, src, item.payload)[0]
+
+
+def test_domain_reaches_the_meta_and_the_node_id(tmp_path):
+    inst, src, _conn, stage = _setup(tmp_path)
+    cfg = ConnectorsConfig(roots=[RootConfig(path=str(src), source_type="doc", domain="chem")])
+    items = stage.ingest(LocalFsConnector(inst, cfg, _clock()))
+    assert items and all(i.payload["domain"] == "chem" for i in items)
+    assert _synth_id(items[0], inst).startswith("node:chem:")
+
+
+def test_unset_domain_adds_no_meta_key_and_keeps_general(tmp_path):
+    inst, _src, conn, stage = _setup(tmp_path)
+    items = stage.ingest(conn)
+    assert all("domain" not in i.payload for i in items)
+    assert _synth_id(items[0], inst).startswith("node:general:")

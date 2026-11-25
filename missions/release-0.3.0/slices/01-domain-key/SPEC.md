@@ -10,7 +10,7 @@ intent: "Add an optional, validated domain to every connector source and carry i
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_connectors
 parent: null
 hacf_touches: [src/hakf/connectors/config.py, src/hakf/connectors/local_fs.py, src/hakf/curate/stage_a.py, src/hakf/core/models.py, tests/unit/test_connectors.py, tests/unit/test_stage_a.py, spec/compiled/architecture.yml]
@@ -58,11 +58,11 @@ committed hash or baseline changes, and a `domain: null` key must not appear in 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: failing tests for requirements 1-4 in `tests/unit/test_connectors.py` and
+- [x] Task 1: failing tests for requirements 1-4 in `tests/unit/test_connectors.py` and
   `tests/unit/test_stage_a.py`.
-- [ ] Task 2: `DOMAIN_RE`, `validate_domain`, `RootConfig.domain`.
-- [ ] Task 3: `SourceEnvelope.domain`; `LocalFsConnector` sets it.
-- [ ] Task 4: Stage A meta (only when set). Run the oracle.
+- [x] Task 2: `DOMAIN_RE`, `validate_domain`, `RootConfig.domain`.
+- [x] Task 3: `SourceEnvelope.domain`; `LocalFsConnector` sets it.
+- [x] Task 4: Stage A meta (only when set). Run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

@@ -191,6 +191,7 @@ class SourceEnvelope(_Strict):
     text: str
     sha256: str
     fetched_at: AwareDatetime
+    domain: str | None = None
 
 
 class GapFlag(_Strict):

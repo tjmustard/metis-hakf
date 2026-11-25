@@ -49,6 +49,8 @@ class StageA:
                 "path": env.path,
                 "source_sha256": env.sha256,
             }
+            if env.domain is not None:  # an unset domain leaves the meta, and every hash, as is
+                meta["domain"] = env.domain
             for chunk in chunk_source(env.source_id, env.path, env.text):
                 if self.store.has_chunk(chunk.chunk_hash):
                     continue

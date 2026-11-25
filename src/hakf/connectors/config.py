@@ -1,5 +1,6 @@
 """``config/connectors.yaml``: roots, validated by Pydantic (R15)."""
 
+import re
 from pathlib import Path
 
 import yaml
@@ -7,6 +8,15 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 DEFAULT_INCLUDE = ["**/*.md", "**/*.txt", "**/*.vtt"]
 DEFAULT_SCOPES = ["instance"]
+#: A domain becomes the ``node:<domain>:<slug>`` segment, so it is a lowercase slug.
+DOMAIN_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def validate_domain(value: str | None) -> str | None:
+    """Return ``value`` if it is ``None`` or a valid domain slug; else raise ``ValueError``."""
+    if value is not None and DOMAIN_RE.fullmatch(value) is None:
+        raise ValueError(f"domain must match {DOMAIN_RE.pattern}")
+    return value
 
 
 class RootConfig(BaseModel):
@@ -18,6 +28,12 @@ class RootConfig(BaseModel):
     source_type: str
     acl_scopes: list[str] = Field(default_factory=lambda: list(DEFAULT_SCOPES))
     include: list[str] = Field(default_factory=lambda: list(DEFAULT_INCLUDE))
+    domain: str | None = None
+
+    @field_validator("domain")
+    @classmethod
+    def _domain_slug(cls, value: str | None) -> str | None:
+        return validate_domain(value)
 
     @field_validator("acl_scopes")
     @classmethod

@@ -280,3 +280,45 @@ def test_watch_yields_changed_file(tmp_path):
         stop.set()
     assert Path(env.path).name == "new.md"
     assert os.path.exists(env.path)
+
+
+# -- domain key (OPR.0.3.0.1) ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("bad", ["Chem", "-x", "a b", "a:b", ""])
+def test_invalid_domain_fails_config_load(inst, bad):
+    (inst / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump({"roots": [{"path": "docs", "source_type": "doc", "domain": bad}]})
+    )
+    with pytest.raises(ValidationError, match="domain"):
+        load_connectors_config(inst)
+
+
+def test_valid_domain_loads_and_defaults_to_none(inst):
+    from hakf.connectors.config import DOMAIN_RE, validate_domain
+
+    assert DOMAIN_RE.pattern == r"^[a-z0-9][a-z0-9-]*$"
+    assert validate_domain(None) is None and validate_domain("chem-2") == "chem-2"
+    (inst / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "roots": [
+                    {"path": "a", "source_type": "doc", "domain": "chem"},
+                    {"path": "b", "source_type": "doc"},
+                ]
+            }
+        )
+    )
+    a, b = load_connectors_config(inst).roots
+    assert (a.domain, b.domain) == ("chem", None)
+
+
+def test_local_fs_envelope_carries_the_root_domain(tmp_path):
+    root = tmp_path / "src"
+    root.mkdir()
+    (root / "a.md").write_text("x\n")
+    cfg = ConnectorsConfig(roots=[RootConfig(path=str(root), source_type="doc", domain="chem")])
+    (env,) = LocalFsConnector(tmp_path, cfg, CLOCK).scan()
+    assert env.domain == "chem"
+    (plain,) = _connector(tmp_path, root).scan()
+    assert plain.domain is None

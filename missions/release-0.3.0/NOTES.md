@@ -12,6 +12,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-25 - mission scaffolded.
+- 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.1) ensure-node skipped core/models.py (owned by hakf_core_models) and architecture.yml (hakf_scaffold); hakf_connectors gained config.py and local_fs.py as exact files. anchors: none
 
 ## Lore capture
 
