@@ -28,4 +28,7 @@ composition:
     - ref: slices/06-cassette-record-and-runbook/slice.yaml
       order: 60
       active: true
+    - ref: slices/07-kinetic-body-and-watch-stop/slice.yaml
+      order: 70
+      active: true
 # Optional team and SDLC sections are added here.

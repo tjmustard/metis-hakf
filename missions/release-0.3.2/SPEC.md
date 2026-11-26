@@ -10,7 +10,7 @@ hacf_schema: 1
 hacf_type: SuperPRD
 hacf_status: compiled
 node_id: null
-lore_refs: [ADR-0009, ADR-0010, ADR-0012, ADR-0016, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0025, ADR-0026, ADR-0027]
+lore_refs: [ADR-0009, ADR-0010, ADR-0012, ADR-0016, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0025, ADR-0026, ADR-0027, ADR-0028]
 hacf_source: {draft: spec/active/Draft_PRD.md}
 ---
 
@@ -19,7 +19,8 @@ hacf_source: {draft: spec/active/Draft_PRD.md}
 ## Intent
 
 v0.3.2 is the second test/eval point release (TJ, TE Q1). It ships **no new product behaviour** and **no
-`src/` change** (R31-07). It adds a seeded, deterministic adversarial mutator with six operators whose labels
+`src/` change** (R31-07), except TJ's one-time scoped exception: slice 07 fixes D32-0401 and D32-0402
+in `src/hakf/curate/synth.py` and `src/hakf/cli.py` only (R32-30, R32-31). It adds a seeded, deterministic adversarial mutator with six operators whose labels
 are computed in code from what HAKF actually does, offline routing tests for the operators that need no model,
 a `CassetteJudge` record/replay wrapper at the frozen `Judge` protocol that replays by default and fails closed
 on a miss or a tampered file, and the first enforced offline-time gate. Recording real judge calls is TJ's
@@ -83,7 +84,16 @@ Held back one point: per-operator case counts and the gate's headroom are only k
   CI default; H6 (`tests/unit/test_protocols_frozen.py` passes unchanged); **R31-07** (v0.3.1 resolve, the
   lead's binding rule: no slice in a test/eval point release changes `src/`; a failing new test stops the
   slice with `xfail(strict=True, reason="<defect id>")`, NOTES and the lead). ADR-0023 records R31-07 and is
-  PROPOSED; R31-07 is the source (RT-3219).
+  CANON (TJ approved it, 2026-11-26); R31-07 is the source (RT-3219).
+- **Scoped exception to ADR-0023 / R31-07** (`qitem-20261126195134-c24c136be114e911`, after slice 04 found D32-0401 and slice 01 found
+  D32-0402):
+  - D32-0401: "Scoped exception in v0.3.2 (Recommended)": one replanned slice changes only
+    `src/hakf/curate/synth.py` `_kinetic` (keep the section body, append or update the Owner/Authority lines)
+    plus its unit tests; the 2 strict xfails become regression tests; fixed before the v0.3.2 tag.
+  - D32-0402: "Yes, include it (Recommended)": the one-line `watch_slack` signal-handler fix
+    (`src/hakf/cli.py:652`, a flag the poll loop sees) in the same slice, with its own test.
+  - "The exception covers only those two src/ changes. ADR-0023 stays CANON otherwise." The curator
+    provenance gap (R32-14) stays in v0.3.4. Slice 07 holds it (R32-30..R32-32).
 
 ### 2.2 Settled by the architect and kept
 - No new pytest markers; recording is `live`, everything else is Tier A.
@@ -101,7 +111,7 @@ fails. While the manifest matches the inputs, a miss or a changed file always fa
 
 ### In scope: overnight slices (execution order; one at a time)
 
-| # | Slice | Node | Touches (no `src/`) |
+| # | Slice | Node | Touches (no `src/`, except 07: R32-30) |
 |---|---|---|---|
 | 01 | `test-hygiene` | `hakf_surface` (+ `hakf_context_compiler`, `hakf_connectors` test files) | `tests/unit/test_surface.py`, `tests/unit/test_context_packets.py`, `tests/unit/test_scanner.py` (CPU-time bound) |
 | 02 | `gates-enforce` | `hakf_evals` | `evals/thresholds.py`, `evals/time_offline.py`, `evals/time_gate.py`, `config/evals.yaml`, `tests/unit/test_tier_map.py`, `tests/unit/test_time_gate.py`, `tests/unit/test_evals_skeleton.py`, README "Test tiers" |
@@ -109,6 +119,7 @@ fails. While the manifest matches the inputs, a miss or a changed file always fa
 | 04 | `mutation-routing` | `hakf_evals` | `tests/integration/test_mutation_routing.py` |
 | 05 | `cassette-judge` | `hakf_evals` | `evals/cassette.py`, `tests/conftest.py` (env unset only), `tests/unit/test_cassette.py`, `tests/integration/test_cassette_golden_offline.py` |
 | 06 | `cassette-record-and-runbook` | `hakf_live` | `tests/live/test_record_cassettes.py`, `tests/live/conftest.py`, `tests/integration/test_cassette_replay.py`, `tests/fixtures/cassettes/README.md`, README "Judge cassettes" |
+| 07 | `kinetic-body-and-watch-stop` | `hakf_curator` (+ `hakf_surface`) | `src/hakf/curate/synth.py` (`_kinetic` only), `src/hakf/cli.py` (`watch_slack` and `_WatchStop` only), `tests/unit/test_curator.py`, `tests/unit/test_surface.py`, `tests/integration/test_mutation_routing.py` (remove the xfail marker and the dead guard; add the 7-node check), `missions/release-0.3.2/NOTES.md` |
 
 Offline test command per slice (every one: no network, no keys, niced): stated in each slice's Intent; the
 oracle of every slice is `nice -n 10 env UV_OFFLINE=1 uv run --frozen pytest -q`, `ruff check`,
@@ -134,10 +145,13 @@ oracle of every slice is `nice -n 10 env UV_OFFLINE=1 uv run --frozen pytest -q`
 ### What gates the v0.3.2 tag (TJ, Q4 A)
 - Tags in order: v0.2.0, v0.3.0 and v0.3.1 first. Chain: v0.2.0 tag → R0 merge-forward → R1 → R2 →
   seat-run replay → v0.3.2 tag.
-- **Mission close:** slices 01-06 audited PASS; `uv run python -m evals.mutator --verify-self-test` exit 0;
+- **Mission close:** slices 01-07 audited PASS; `uv run python -m evals.mutator --verify-self-test` exit 0;
   the routing tests pass; cassette miss, tamper, host-path, secret and determinism tests pass;
   `uv run python -m evals.time_gate` exit **0** (unknown, exit 11, never satisfies close); `test_protocols_frozen.py`
-  unchanged and passing; licence test 0 forbidden; `git diff <base> -- src/ uv.lock` empty.
+  unchanged and passing; licence test 0 forbidden; `git diff <base> -- uv.lock` empty and `git diff <base> --stat -- src/` lists only
+  `src/hakf/curate/synth.py` and `src/hakf/cli.py`, inside `_kinetic`, `watch_slack` and `_WatchStop` (slice 07
+  scope check, R32-30..R32-32); `test_mutation_routing.py` has no xfail; `FULL_CALLS_DIGEST` and
+  `FULL_IDS_DIGEST` unchanged.
 - **Tag:** R1 and R2 done; `HAKF_CASSETTE_STRICT=1 uv run --frozen pytest tests/integration/test_cassette_replay.py`
   **passes, not skips**, over the promoted cassettes with the socket guard on: zero misses, zero invalid; and
   `evals.time_gate` exit 0.
@@ -215,6 +229,9 @@ Slices cite R-ids.
 | R32-27 | RT-3227 (Med) avoid a tautology | Accept as written (US-322) |
 | R32-28 | RT-3228 (Low) live conftest | Accept: `CANDIDATES` (v0.2.0) stays the default for T3/T4; the record test gets its own `v0.3.2` fixture; chain in §3 |
 | R32-29 | Resolve finding (not in the red team): `evals/time_offline.py` is pinned stdlib-only by `tests/unit/test_tier_map.py` (an `ast.walk` over **every** import, R31-17), but `--enforce` must read `config/evals.yaml` through `evals.thresholds` (pydantic, PyYAML) | The enforcing entry point is a new `evals/time_gate.py` (`uv run python -m evals.time_gate [--fast-only] [--runs N]`), which imports `evals.thresholds` and calls `evals.time_offline`'s measurement functions. `time_offline.py` stays stdlib-only and gains only a structured per-run result with start/end `load1`. The Draft's "`evals.time_offline --enforce`" reads `evals.time_gate` everywhere; TJ's Q3 A is unchanged in substance |
+| R32-30 | Replan (TJ, `qitem-20261126195134-c24c136be114e911`): D32-0401, found by slice 04: `synth.py` `_kinetic` overwrites the Kinetic Projection with the Owner/Authority lines, dropping the procedure body and the superseding claim (2 strict xfails; 5 more nodes' section rewritten) | **TJ's one-time scoped exception to ADR-0023 / R31-07**, quoted: "Scoped exception in v0.3.2 (Recommended)"; "The exception covers only those two src/ changes. ADR-0023 stays CANON otherwise." New slice 07 (`OPR.0.3.2.7`), which depends on `OPR.0.3.2.6`, not `.4`: the build loop is serial and slice 06 was in flight. It shares no files with 06, so the order costs nothing. `_kinetic` keeps the body: an empty or whitespace-only body gets the two lines; the first existing labelled line is updated in place; a labelled line that `_replace` removed is restored; a line is appended only when the source states a new value. The 2 xfails become plain regression tests; the 7 nodes' v2 sections are asserted. hacf_touches: `src/hakf/curate/synth.py`, `src/hakf/cli.py`, `tests/unit/test_curator.py`, `tests/unit/test_surface.py`, `tests/integration/test_mutation_routing.py` (marker and dead guard removed, assertions kept; the slice 04 spec is not changed), `missions/release-0.3.2/NOTES.md`. The release notes (scribe, mission close) quote the exception. Lore: a PROPOSED decision node records the exception against ADR-0023, which is not edited |
+| R32-31 | Replan (TJ, same row): D32-0402, found by slice 01 (`qitem-20261126133333-ccd13c19`, confirmed by its audit `qitem-20261126133757-acb52894`): the `watch_slack` SIGINT/SIGTERM handler calls `threading.Event.set`, which can block on the Event's lock held by the same thread in `stop.wait()` (`slack.py:798`) | TJ, quoted: "Yes, include it (Recommended)". In slice 07: The handler sets a plain `requested` attribute on `_WatchStop`, a `cli.py`-private `threading.Event` subclass whose `wait` and `is_set` also read it. The stop lands within one `WATCH_POLL_S`. It is a small class rather than TJ's "one line" because `slack.py` is outside the exception and its loop reads only the stop object; NOTES and the release notes say so. The test records the stop instance and patches its `set` to raise, so it fails for the right reason on the old code and has no race window. The delivered-signal tests stay |
+| R32-32 | Slice 07 light red team (RT-0701..RT-0709; copy at `~/.hacf/metis-hakf-hacf/drafts/release-0.3.2/slice07/RedTeam_Report.md`) | All nine are **accepted** and written into slice 07. **RT-0701 (High):** if the matched v1 body had an Owner or Authority line that `_replace` removed, it is restored with the current value; req 4(e) pins this with no labelled line in the source. **RT-0702 (High), decided:** the digests must **not** move. Resolve prototyped the req 2 rule in a scratch clone at `c783842` and reverted it; the repo was not touched. `test_cassette_golden_offline.py` passed (6 passed, 1 skipped) with `FULL_CALLS_DIGEST` and `FULL_IDS_DIGEST` unchanged. The 2 xfails XPASSed, and Golden 8, the golden slice, the curator and the packet tests passed. So no move is planned. A builder who sees either digest move stops and hands back; it never edits them. The lead tells TJ before R1. Both cassette test files are in the slice command. **RT-0703:** `<base>` is the slice's `executing - Start <sha>`. Proof adds a hunk check: every `src/` change lies inside `_kinetic`, `watch_slack` or `_WatchStop` by `ast` line range. No new synth helper is allowed. **RT-0704:** test 9(a) records the stop instance via a `cli.SlackWatcher` wrapper and shadows its `set`, with `WATCH_POLL_S` small. **RT-0705:** the two supersede nodes' expected bodies are test literals, not computed with synth helpers. **RT-0706:** a single `\n` separator, the first matching line only, and empty means missing or whitespace-only. **RT-0707:** the subclass is explained in NOTES and the release notes, and §2.1 now says ADR-0023 is CANON. **RT-0708:** there is one marker covering 2 cases, and the dead `CLAIM_LOST` guard is dropped as a strengthening. **RT-0709:** NOTES.md is added to the §3 row |
 | RMP | MP-01..MP-06 | Accept all six; applied with the Draft's deferred edits 1-8 after the lead's go (the plan is not edited before v0.3.1 closes) |
 
 ### 5.1 Architecture and trade-offs (the Draft's D-1..D-5, amended)
@@ -284,7 +301,8 @@ No new dependency; `uv.lock` unchanged. dspy only in the TJ-run record test unde
 slice 05 fake-dspy test needs no install). Network: none in any build slice. R0 precedes R1.
 
 ## 6. Negative Constraints
-- **DO NOT** change any file under `src/` (R31-07), `tests/unit/protocols_v0.1.0.json`, or
+- **DO NOT** change any file under `src/` (R31-07) other than slice 07's `src/hakf/curate/synth.py` `_kinetic` and
+  `src/hakf/cli.py` `watch_slack` / `_WatchStop` (TJ's scoped exception, R32-30, R32-31), `tests/unit/protocols_v0.1.0.json`, or
   `Judge`/`JudgeError`/`JudgeVerdict`.
 - **DO NOT** import dspy, or construct a `DspyJudge`, on the offline path; replay never builds the inner.
 - **DO NOT** run `record` mode, set `HAKF_LIVE=1`, read `ANTHROPIC_API_KEY` or any key, or open a socket in any
@@ -329,7 +347,8 @@ slice 05 fake-dspy test needs no install). Network: none in any build slice. R0 
   manifest mismatch, rename) refused; host path refused; zero scanner hits on the offline golden record;
   two-root determinism; offline golden record-then-replay with zero misses and zero inner calls, socket guard on.
 - `uv run python -m evals.time_gate` exit 0 at mission close with Tier A-fast ≤ 15 s and Tier A ≤ 120 s enforced.
-- `test_protocols_frozen.py` passes unchanged; `git diff <base> -- src/ uv.lock` empty; licence test 0 forbidden.
+- `test_protocols_frozen.py` passes unchanged; `git diff <base> -- uv.lock` empty; the `src/` diff is slice 07's
+  two files inside its named functions only (R32-30..R32-32); licence test 0 forbidden.
 - Tag (Q4 A): `HAKF_CASSETTE_STRICT=1` replay over TJ-promoted cassettes passes, zero misses, zero invalid.
 
 ## Slices
@@ -342,7 +361,8 @@ slice 05 fake-dspy test needs no install). Network: none in any build slice. R0 
 | OPR.0.3.2.3 | slices/03-mutator | Add a seeded, platform-independent AdversarialMutator over chem-cat-opt-v1 with six operators whose labels are computed in code from the gold graph, the Canon, the template registry or a named operator rule, a MutationSample schema, a loud --verify-self-test, and CC BY changes-made marking. |
 | OPR.0.3.2.4 | slices/04-mutation-routing | Route every generated MUT-NUM, MUT-TEMP, MUT-ACL and MUT-CANON case and the deterministic layer of MUT-PROV through the real pipeline with mocks, asserting each reaches its computed label and stopping for the lead on any product failure. |
 | OPR.0.3.2.5 | slices/05-cassette-judge | Add CassetteJudge at the frozen Judge protocol that replays by default, fails closed on a miss or a tampered file, refuses secret or host-path writes, keys on what DspyJudge sends with paths normalised, and proves an offline golden record-then-replay with zero misses, inner calls and scanner hits. |
-| OPR.0.3.2.6 | slices/06-cassette-record-and-runbook | Give TJ a preflighted, spend-bounded recording test with prior-run reuse, a replay test over TJ-promoted cassettes whose stale-manifest behaviour follows TJ's RT-3209 answer, and the README runbook for R0-R2, with no seat ever recording, promoting or reading a key. |
+| OPR.0.3.2.6 | slices/06-cassette-record-and-runbook | Give TJ a preflighted, spend-bounded recording test with prior-run reuse, a replay test over TJ-promoted cassettes whose stale-manifest behaviour follows TJ's RT-3209 C (skip when stale, fail under `HAKF_CASSETTE_STRICT=1`), and the README runbook for R0-R2, with no seat ever recording, promoting or reading a key. |
+| OPR.0.3.2.7 | slices/07-kinetic-body-and-watch-stop | Under TJ's one-time scoped exception to ADR-0023, keep the matched node's Kinetic Projection body (and any superseding claim) on a new version by updating, restoring or appending only the Owner/Decision authority lines in synth.py _kinetic, and stop hakf watch slack from a signal by a plain flag instead of Event.set in cli.py, turning the two D32-0401 strict xfails into regression tests. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
