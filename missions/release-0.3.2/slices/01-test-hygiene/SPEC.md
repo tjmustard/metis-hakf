@@ -2,7 +2,7 @@
 id: OPR.0.3.2.1
 slice: 01-test-hygiene
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Root-cause and bound the test_surface SIGTERM flake, bound the scanner 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_surface
 parent: null
 hacf_touches: [tests/unit/test_surface.py, tests/unit/test_context_packets.py, tests/unit/test_scanner.py, missions/release-0.3.2/NOTES.md]

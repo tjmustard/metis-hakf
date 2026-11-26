@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: full offline pytest exit 0 (1437 passed) on 1ceb3b3..c75f84c; src/lock diff empty
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
