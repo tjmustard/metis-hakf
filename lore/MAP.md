@@ -87,7 +87,7 @@ full list: `hyper_lore.py list --status REJECTED`
 
 ## Stories
 
-- (none)
+- [STORY-0017](STORIES/STORY-0017-replan-53a4294-slice-07-for-d32-0401-and-d32-0402-under-tj-s.md) Replan 53a4294: slice 07 for D32-0401 and D32-0402 under TJ's scoped exception to ADR-0023
 
 ## Where things live
 

@@ -104,7 +104,9 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.3.1 built, unreleased** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags.
+**Current state: v0.3.2 built, unreleased** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. The v0.3.2 tag waits on TJ's cassette record and promotion, a strict replay pass, a quiet-host time gate and the earlier tags.
+
+**v0.3.1 built, unreleased** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags.
 
 **v0.3.0 built, unreleased** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). The v0.3.0 tag waits on the v0.2.0 tag and on L0-L4.
 
@@ -736,8 +738,8 @@ HAKF_LIVE=1 HAKF_CASSETTE_MODE=record uv run --extra judge pytest tests/live/tes
   can pass it by about one call. No dollar estimate is given; not measured.
 - **Before the first call** the test prints the `run_id`, the planned calls, the hits from a prior run,
   the per-run ceiling and `chain_usd` (spend of the earlier runs in this chain).
-- **Preflight, before any call or file:** the mode is `record`, `ANTHROPIC_API_KEY` is set (its value
-  is not read by HAKF), no `HAKF_JUDGE_MODEL__*` override is set, `check_dspy`, `check_prices` and the
+- **Preflight, before any call or file:** the mode is `record`, `ANTHROPIC_API_KEY` is set (its value is
+  never printed or stored), no `HAKF_JUDGE_MODEL__*` override is set, `check_dspy`, `check_prices` and the
   cap. Add `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only if T0 left `unverified: true`.
 - **Outputs:** `tests/candidate_outputs/v0.3.2/<run_id>/` (git-ignored) holds `cassettes/`,
   `run.json` (with the `git_sha` that R2 needs), `cost.json` (`run_usd`, `chain_usd`, every charge)

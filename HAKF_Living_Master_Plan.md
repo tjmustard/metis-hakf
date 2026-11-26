@@ -446,7 +446,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - the licence test reports 0 forbidden packages and `uv.lock` is unchanged;
   - `tests/unit/test_protocols_frozen.py` passes unchanged.
 
-#### v0.3.2 — The adversarial mutator and judge record/replay
+#### v0.3.2 — The adversarial mutator and judge record/replay — BUILT, awaiting TJ R0-R2, ADR-0028 approval, the quiet time_gate and the earlier tags
+
+> Built on `feature/hakf-v0.3.2`: 7 slices audited (last 860c735), 1 replan (53a4294, slice 07 for D32-0401 and D32-0402, under TJ's one-time exception to ADR-0023, recorded as ADR-0028, PROPOSED). Offline suite 1771 passed, 59 skipped. Tier A timing is at risk (113.76 s and 117.29 s against 120 s); `evals.time_gate` has not run on a quiet host.
 - [ ] **`evals/mutator.py`** (`AdversarialMutator`) has six operators, each with a ground-truth label:
   - `MUT-NUM`: thresholds moved ±15-40 %, expecting Stage B `CONTRADICTION`;
   - `MUT-TEMP`: higher-authority and equal-authority conflicting pairs, expecting supersede or
@@ -1133,4 +1135,5 @@ New (2026-11-25):
   `qitem-20261126035055-f11439f0c8f21b2d`). Mission `release-0.3.2` (OPR.0.3.2), 6 slices, base d8ae0d6. v0.3.2
   section refined per the Draft's edits 1-8 and red-team MP-01..06: `MUT-CANON` tier 0 is a human route; cassette
   manifest digests and host-path refusal; derived prompt id; `evals.time_gate` exit codes and breach-only load guard;
-  R0 precondition and per-run cap. Lore ADR-0025..0027 PROPOSED.
+  R0 precondition and per-run cap. Lore ADR-0025..0027 CANON (TJ, 0fc9ac8).
+- `2026-11-26`: **v0.3.2 built; awaiting TJ R0-R2, ADR-0028 approval, the quiet-host `evals.time_gate` and the earlier tags** (desk-scribe, mission close `release-0.3.2`). All 7 slices audited (860c735). 1 replan (53a4294: slice 07, D32-0401 and D32-0402) recorded as STORY-0017, PROPOSED. The one-time exception to ADR-0023 covers only `src/hakf/curate/synth.py` (`_kinetic`) and `src/hakf/cli.py` (`watch_slack`); ADR-0028 is PROPOSED. The v0.3.2 section above is marked built; no other section was edited.

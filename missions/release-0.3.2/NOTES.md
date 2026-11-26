@@ -252,5 +252,5 @@ not in this slice's touches.
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 1
+- stories: STORY-0017
