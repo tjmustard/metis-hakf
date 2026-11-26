@@ -293,8 +293,8 @@ a one-off script kept outside the repo; the jsonl is the artefact.
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 2
+- stories: STORY-0015, STORY-0016
 
 ## Slice 06
 

@@ -79,6 +79,8 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0012](STORIES/STORY-0012-replan-r340-bench-instance-copies-exclude-queue-state.md) Replan R340: bench instance copies exclude queue/state/
 - [STORY-0013](STORIES/STORY-0013-replan-r341-a-node-purge-removes-only-its-own-chunk-rows.md) Replan R341: a node purge removes only its own chunk rows
 - [STORY-0014](STORIES/STORY-0014-replan-r342-r344-purge-scrubs-unattributable-ledger-reasons.md) Replan R342-R344: purge scrubs unattributable ledger reasons; compile takes the store lock
+- [STORY-0015](STORIES/STORY-0015-replan-r31-27-r31-33-tj-s-seed-corpus-as-the-starting-draft.md) Replan R31-27..R31-33: TJ's seed corpus as the starting draft for slices 03-05
+- [STORY-0016](STORIES/STORY-0016-replan-r31-34-progress-based-hang-detection-for-g6-no-wall-c.md) Replan R31-34: progress-based hang detection for G6 (no wall-clock bound)
 
 ## Where things live
 

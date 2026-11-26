@@ -354,7 +354,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
 >   The Gemini plan missed the second one.
 > - The forbidden list stays as it is. RAGAS, DeepEval and the rest are never imported.
 
-#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus
+#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — BUILT, awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags
+
+> Built on `feature/hakf-v0.3.1`: 8 slices audited (01-07 and the G6 replan slice 08, R31-34), 2 replans (R31-27..R31-33, R31-34), PROPOSED as STORY-0015 and STORY-0016. Offline suite 1435 passed, 57 skipped (`58b1454`).
 - [ ] **Re-verify each licence at source before use** (TJ, TE Q3). The source is the publisher's licence
       statement for each of the 10 DOIs. The PDF's own text (the advisor's check) is not enough.
       Record the URL, licence and date checked in the ATTRIBUTION file. This is the first task of the
@@ -1093,3 +1095,4 @@ New (2026-11-25):
   1435 passed, 57 skipped); Tier A-fast median 3.31 s (min 3.28, 266 passed), Golden 8 file excluded. Measured
   in a held-quiet window (load1 10.77 residual at start, 2.54 at end, 20 cores). Nothing enforced (TE Q4);
   detail and an earlier contaminated run in `missions/release-0.3.1/NOTES.md` "Slice 07 timing baseline". For TJ's T3.
+- `2026-11-26`: **v0.3.1 built; awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags** (desk-scribe, mission close `release-0.3.1`). All 8 slices audited (58b1454); 2 replans (R31-27..R31-33, R31-34) recorded as STORY-0015 and STORY-0016, PROPOSED. The entry above is marked built; the v0.3.2 section is untouched.

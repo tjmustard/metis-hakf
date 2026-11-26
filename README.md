@@ -103,7 +103,9 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.3.0 built, unreleased** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). The v0.3.0 tag waits on the v0.2.0 tag and on L0-L4.
+**Current state: v0.3.1 built, unreleased** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags.
+
+**v0.3.0 built, unreleased** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). The v0.3.0 tag waits on the v0.2.0 tag and on L0-L4.
 
 **v0.2.0 built, unreleased.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
