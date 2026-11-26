@@ -18,7 +18,7 @@
 | OPR.0.3.2.3 | 03-mutator | audited | OPR.0.3.2.2 | 2026-11-26T18:57:43+00:00 audited |
 | OPR.0.3.2.4 | 04-mutation-routing | audited | OPR.0.3.2.3 | 2026-11-26T19:26:30+00:00 audited |
 | OPR.0.3.2.5 | 05-cassette-judge | audited | OPR.0.3.2.4 | 2026-11-26T19:48:00+00:00 audited |
-| OPR.0.3.2.6 | 06-cassette-record-and-runbook | executed | OPR.0.3.2.5 | 2026-11-26T19:55:11+00:00 executed |
+| OPR.0.3.2.6 | 06-cassette-record-and-runbook | audited | OPR.0.3.2.5 | 2026-11-26T21:03:08+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
 
 ## Open decisions

@@ -2,7 +2,7 @@
 id: OPR.0.3.2.6
 slice: 06-cassette-record-and-runbook
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Give TJ a preflighted, spend-bounded recording test with prior-run reus
 depends_on: [OPR.0.3.2.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_live
 parent: null
 hacf_touches: [tests/live/test_record_cassettes.py, tests/live/conftest.py, tests/integration/test_cassette_replay.py, tests/unit/test_record_helpers.py, tests/fixtures/cassettes/README.md, README.md, missions/release-0.3.2/NOTES.md]

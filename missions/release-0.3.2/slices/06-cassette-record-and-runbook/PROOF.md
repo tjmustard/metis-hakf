@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: Tier A 1751 passed 114.19s exit 0; strict replay skips without manifest; src/uv.lock diff empty
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
