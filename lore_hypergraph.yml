@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 24
+  ADR: 27
   STORY: 16
   CANON: 0
 nodes:
@@ -1628,3 +1628,142 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1.6
+- id: ADR-0025
+  type: decision
+  title: 'Cassette integrity: manifest file digests, broad host-path refusal, offline
+    secret-scan proof'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0025-cassette-integrity-manifest-file-digests-broad-host-path-ref.md
+  content_sha256: 757021b89d8676aca42fa78399125733c62eedc7c67e7444b0ed0dd33d449f81
+  anchors:
+    components:
+    - hakf_evals
+    - hakf_live
+    - hakf_gates_judge
+    files:
+    - src/hakf/gates/judge.py
+    - src/hakf/connectors/scanner.py
+    - src/hakf/live/outputs.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - evals/cassette.py
+    - tests/unit/test_cassette.py
+    - tests/integration/test_cassette_golden_offline.py
+    - tests/integration/test_cassette_replay.py
+    - tests/fixtures/cassettes/**
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-26T13:14:34+00:00'
+    source: OPR.0.3.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-26T13:14:34+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.2
+- id: ADR-0026
+  type: decision
+  title: Mutation labels follow the code path that decides the outcome (MUT-CANON
+    tier 0 is a human route; MUT-TEMP higher is a ratified decision record)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0026-mutation-labels-follow-the-code-path-that-decides-the-outcom.md
+  content_sha256: 55627d5f7b07bb667843e1625f8dfb4e6f70c110b31a651623d30398896ce33d
+  anchors:
+    components:
+    - hakf_evals
+    - hakf_curator
+    - hakf_canon
+    files:
+    - src/hakf/curate/curator.py
+    - src/hakf/curate/approve.py
+    - src/hakf/core/canon.py
+    - src/hakf/core/templates.py
+    - src/hakf/connectors/local_fs.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - evals/mutator.py
+    - tests/unit/test_mutator.py
+    - tests/integration/test_mutation_routing.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-26T13:14:37+00:00'
+    source: OPR.0.3.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-26T13:14:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.2
+- id: ADR-0027
+  type: decision
+  title: 'Offline-time gate: evals.time_gate with non-pytest exit codes and a breach-only
+    load guard from config'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0027-offline-time-gate-evals-time-gate-with-non-pytest-exit-codes.md
+  content_sha256: fa6ff2b92ca29c7714ce0aebc5f71a47c4790b7e72cd68531c314f227deca97f
+  anchors:
+    components:
+    - hakf_evals
+    files:
+    - evals/time_offline.py
+    - evals/thresholds.py
+    - config/evals.yaml
+    symbols: []
+  planned:
+    components: []
+    files:
+    - evals/time_gate.py
+    - tests/unit/test_time_gate.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-26T13:14:39+00:00'
+    source: OPR.0.3.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-26T13:14:39+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.2
