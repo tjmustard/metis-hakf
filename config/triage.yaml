@@ -12,16 +12,33 @@ nli:
   # checks it (US-203). calibrated holds {dev_sha256s, ece, n, model_revision, fitted_at}
   # once a calibration report is applied.
   models:
+    # Calibrated by run 20261126T005437Z-70e602 (T3); applied with TJ's approval (D1-D3 A,
+    # row qitem-20261126025712-dda2d4fe6dd576d2). revision is pinned to the T1 download (D2);
+    # the scorer reported no commit hash, so calibrated.model_revision stays null.
     dleemiller/ModernCE-base-nli:
-      temperature: 1.0
+      temperature: 1.405
       label_order: [contradiction, entailment, neutral]
-      revision: null
-      calibrated: null
+      revision: 0aa042c69d22274d7354f23005fb2da1709434af
+      calibrated:
+        dev_sha256s:
+        - 65f3a993919f6a26f1468145a7ea2a7d8f5da175f1fee93a14315ba4fda0fd0e
+        - d9c1bf9f228d49f869eb038a166ac8d90ab99c84ef24a3a7d2aff1eaed2cd02f
+        ece: 0.005288
+        n: 9776
+        model_revision: null
+        fitted_at: '2026-11-26T02:11:12.451957+00:00'
     dleemiller/ModernCE-large-nli:
-      temperature: 1.0
+      temperature: 1.149
       label_order: [contradiction, entailment, neutral]
-      revision: null
-      calibrated: null
+      revision: 3108638018c4386f9edf92fa31519f16cee7b7a5
+      calibrated:
+        dev_sha256s:
+        - 65f3a993919f6a26f1468145a7ea2a7d8f5da175f1fee93a14315ba4fda0fd0e
+        - d9c1bf9f228d49f869eb038a166ac8d90ab99c84ef24a3a7d2aff1eaed2cd02f
+        ece: 0.003783
+        n: 9776
+        model_revision: null
+        fitted_at: '2026-11-26T02:47:52.555877+00:00'
   entail_threshold: 0.6
   contra_threshold: 0.5
   veto_band_hi: 0.9

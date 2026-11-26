@@ -583,3 +583,14 @@ New (2026-11-25):
   - **No lock change** (the lead's ruling, keeping TJ's intent).
   - Slice 10 now pins the native route in the live preflight and raises the `[judge]` floor to
     `dspy>=3.5.0` if the lock diff is one line.
+- `2026-11-26`: **v0.2.0 live T3 applied (T5 steps 1-3)**, on TJ's approval "All recommended" (D1-D3 A,
+  advisor row `qitem-20261126025712-dda2d4fe6dd576d2`, relayed in `qitem-20261126025741-76485c83`).
+  Calibration run `20261126T005437Z-70e602` (MNLI dev_mismatched + SNLI dev, 9,776 eval pairs;
+  SNLI from the HF `stanfordnlp/snli` fallback, TJ's A, because nlp.stanford.edu refused connections).
+  - `dleemiller/ModernCE-base-nli`: T* 1.405, ECE 0.0381 -> 0.0053, label_order not suspect;
+    revision pinned to `0aa042c69d22274d7354f23005fb2da1709434af` (the T1 download, D2).
+  - `dleemiller/ModernCE-large-nli`: T* 1.149, ECE 0.0114 -> 0.0038, label_order not suspect;
+    revision pinned to `3108638018c4386f9edf92fa31519f16cee7b7a5` (the T1 download, D2).
+  - `calibrated.model_revision` is null for both: the scorer reported no commit hash.
+  - Live cross-encoder triage baseline promoted into `benchmarks/baseline-v0.2.0.json` under
+    `triage` (D3): p50 1,790 ms, p95 36,892 ms per claim, 14 claims x 5 iterations, on a shared host.
