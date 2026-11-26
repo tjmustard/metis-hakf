@@ -10,7 +10,7 @@ intent: "Route every generated MUT-NUM, MUT-TEMP, MUT-ACL and MUT-CANON case and
 depends_on: [OPR.0.3.2.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: [tests/integration/test_mutation_routing.py, missions/release-0.3.2/NOTES.md]
@@ -71,12 +71,12 @@ existing node's source in `JudgeContext.sources` (R32-14); the slice records the
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: harness and one-run measurement (req 1).
-- [ ] Task 2: `MUT-NUM`, `MUT-ACL` (req 2, 4).
-- [ ] Task 3: `MUT-TEMP` (req 3).
-- [ ] Task 4: `MUT-CANON` (req 5).
-- [ ] Task 5: `MUT-PROV` both ways; NOTES (req 6).
-- [ ] Task 6: count assertions (req 7); run the slice command (≤ 20 s) and the oracle.
+- [x] Task 1: harness and one-run measurement (req 1).
+- [x] Task 2: `MUT-NUM`, `MUT-ACL` (req 2, 4).
+- [x] Task 3: `MUT-TEMP` (req 3).
+- [x] Task 4: `MUT-CANON` (req 5).
+- [x] Task 5: `MUT-PROV` both ways; NOTES (req 6).
+- [x] Task 6: count assertions (req 7); run the slice command (≤ 20 s) and the oracle.
 
 ## 4. The Negative Space (Constraints)
 

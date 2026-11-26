@@ -21,6 +21,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.3) Seed-0 counts: NUM 17 (4 paper nodes), TEMP 36 (tl-chembo-transfer-evidence and tmqm-qtaim-evidence yield no negation or numeric mechanism: 4 skips counted as no_contradiction_mechanism), KIN 14, PROV 33, ACL 7, CANON 26 (family per node 20; tier0_node and canon_write one per template, 3 each); total 133. A scratch run of StageBTriageEngine with MockNLIScorer over the gold index routed all 17 NUM and 36 TEMP claims to CONTRADICTION on the target node (not committed; slice 04 owns that test). anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.3) R32-14 names one paper modal quote; the gold has two (aimnet2-nse-peroxide-limit-evidence and kinetic-model-validation-evidence, both may to must); both carry source_doi and modified: true. hyper_ledger ensure-node skipped examples/chem-cat-opt-v1/NOTICE on hakf_evals: owned by hakf_golden_slice. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-audit, slice OPR.0.3.2.3) R32-24 slice 03 audit: evals.time_gate not run (unknown, not a pass): after the 30-min wait (18:24-18:54Z) another pytest was running, load 6.96/7.87/12.78 on 20 CPUs; lead decision B (18:24Z) skips it. Oracle 1547 passed/57 skipped in 96.90 s at nice 19 (correctness run, not a timing). The mission-close gate item stays open. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.4) D32-0401: TemplateFillSynthesizer._kinetic rewrites the Kinetic Projection section to the owner and authority lines on every kinetic-node version, dropping procedure rules and, in two MUT-TEMP higher cases, the superseding claim; needs a src replan. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.4) The curator gives judges only the incoming source, so provenance of an existing node is not text-checked on the curator path (R32-14); a copied instance re-ingests every source because state keys on absolute paths. anchors: none
 
 ## Slice 01 SIGTERM flake
 
@@ -80,6 +82,57 @@ or tag). Audit watcher, 2026-11-26: 14:43-15:42Z invalid (the auditor's eta-UMA 
 seat command lines); 15:43-16:27Z no quiet window (43 of 45 checks a HACF pytest check suite, 2 an eta
 browser run; load average 22.08/14.93/17.72 on 20 CPUs at 16:27Z). Lead decision B
 (qitem-20261126162803-a212283c): the slice closes on its tests.
+
+## Slice 04 mutation routing
+
+`tests/integration/test_mutation_routing.py` at seed 0: NUM 17, TEMP 36, ACL 7, CANON 26 (family 20,
+tier0_node 3, canon_write 3), PROV 33: 119 cases, plus the count check; `MUT-KIN` (14) is v0.3.4.
+Every case routes to its label. Result alone: 120 passed, 2 xfailed (D32-0401 below).
+
+**One-run measurement (R32-24, req 1), 2026-11-26, niced, load1 8.5 on 20 CPUs:** instance copy plus
+gold publish 0.09 s; one `MUT-TEMP` higher run (copy, publish, ratify, ingest, curate, approve)
+0.18 s. It was taken after the loops were first written, not before.
+
+**File wall time alone** (`nice -n 10 env UV_OFFLINE=1 uv run --frozen pytest -q <file>`, budget
+20 s): 12.51 s, 12.36 s, 12.42 s at load1 5.4, 5.1, 4.2. A first version that drove the template to
+HOTL twice per `tier0_node` case took 23.91 s at load1 8-9; it now drives once per case and copies
+that instance for the tier-1 control and the tier-0 case.
+
+**D32-0401 (product, open, `src/` untouched, R31-07): synthesis drops the Kinetic Projection
+section body.** `TemplateFillSynthesizer._kinetic` (`src/hakf/curate/synth.py`) ends with
+`sections[KINETIC_SECTION] = "Owner: ...\nDecision authority: ..."` for every node with a kinetic
+dimension, after `_replace` / `_append` already edited the sections. Effects seen on a ratified
+`MUT-TEMP` higher delta, approved to version 2:
+
+- `descriptor-reliability-sop` and `transition-state-signoff-sop`: Stage B aligns the claim with a
+  Kinetic Projection sentence, `_replace` puts it there, `_kinetic` overwrites it. Version 2 holds the
+  claim only as a provenance quote; the section's three procedure rules are gone and
+  `supersedes_dimension` says `kinetic`. These are the two `xfail(strict=True)` cases of
+  `test_mut_temp_superseding_claim_is_in_the_new_version`; their route assertions (supersede,
+  `valid_to`, version 2) pass in the main test.
+- `campaign-review-sop`, `cheap-first-screening-decision`, `human-signoff-retained-decision`,
+  `level-of-theory-escalation-sop`, `validation-standards-sop`: the claim lands in Context
+  Projection and is kept, but the Kinetic Projection section changes in version 2 as well (same
+  line).
+
+The release-0.1.0 synthesizer field map (`missions/release-0.1.0/SPEC.md` §5.4) says the Markdown
+sections come from the claims and names no rewrite of this section; the context packet builds its
+`kinetic_step` items from it (release-0.1.0 slice 12).
+
+Repro: in a published copy, write the case's delta under `sources/decisions/`, ratify it, ingest,
+curate, approve, then compare `sections["Kinetic Projection"]` of versions 1 and 2.
+
+**Curator sources for an existing node (req 6, R32-14): it does not supply them. Finding for the
+lead.** `Curator._build` passes `JudgeContext(sources={source.source_id: source})`, the incoming
+source only. A run observed for `agent-assisted-search-evidence` had two provenance entries and one
+context source (the delta). `provenance.check` skips the text and `source_hash` checks for an absent
+source, so a modal swap (with its `snippet_hash` recomputed) or a forged `source_hash` on a prior
+entry is grounded on that path; the test asserts that gap on the judge directly.
+
+**Test notes.** `MUT-ACL` also treats the added edge's id as a leak string, as G8b does. With both
+scopes bound, `resolve_workflow` names one edge per related node, so for `campaign-review-sop` the
+earlier `edge:chem:003` stands in for the added edge; the control asserts the added edge is in the
+compiled graph and the restricted node is reached.
 
 ## Lore capture
 
