@@ -31,6 +31,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.6) tests/conftest.py unsets HAKF_CASSETTE_STRICT for every offline test, so test_cassette_replay.py reads it at import; a subprocess test proves the tag check variable reaches the real test. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.6) A rejected cassette left in the prior run cassettes directory is copied forward again by HAKF_CASSETTE_PRIOR_RUN, so the README tells TJ to delete it before the re-run. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.6) No seat runs the record test, so its live body is unverified until TJ runs R1; only its pure helpers are tested offline. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.7) decompose joins unbulleted label lines into one claim, so _replace cannot take one Owner line without a sentence end; _OWNER_RE over a whole body lets an empty label capture the next line, so _kinetic matches line by line. ensure-node skipped cli.py and test_surface.py (hakf_surface), test_mutation_routing.py and NOTES.md (hakf_evals). anchors: none
 
 ## Slice 01 SIGTERM flake
 
@@ -161,6 +162,93 @@ recomputed from a full-step run. `golden_inputs_digest()` in the product still r
 | Golden test file alone | 11.34-12.15 s (3 runs, load1 7.0-7.3) | 1.18-1.20 s (3 runs, load1 8.5) |
 | Slice command | 11.74 s (load1 7.7) | 1.41 s (load1 7.7) |
 | Full suite, pytest | 119.81 s (load1 5.5 to 8.0) | 112.39 s (load1 7.7 to about 6.5) |
+
+## Slice 07 kinetic body and watch stop
+
+**TJ's exception** (advisor row `qitem-20261126195134-c24c136be114e911`), one time, to ADR-0023 / R31-07:
+
+- D32-0401, "Scoped exception in v0.3.2 (Recommended)": one replanned slice changes only
+  `src/hakf/curate/synth.py` `_kinetic` (keep the section body, append or update the Owner/Authority lines)
+  plus its unit tests; the 2 strict xfails become regression tests; fixed before the v0.3.2 tag.
+- D32-0402, "Yes, include it (Recommended)": the `watch_slack` signal-handler fix in the same slice, with
+  its own test.
+
+The exception covers only these two `src/` changes. ADR-0023 stays CANON otherwise.
+
+**Root cause D32-0401.** `TemplateFillSynthesizer._kinetic` always ended by assigning the Owner and
+Decision authority lines to the Kinetic Projection, after `_replace` / `_append` had edited it, so the
+procedure body and any superseding claim there were thrown away. The fix keeps a non-blank body and only
+updates, restores or appends those two lines. It matches them line by line: `_OWNER_RE` over a whole body
+lets an empty `Owner:` line capture the next line, which an update would overwrite (pinned in
+`test_curator.py`). `_labelled(source.text, ...)` still reads the source as before.
+
+**Restore needs a sentence end (req 4 (e)).** `decompose` joins the two unbulleted lines
+`Owner: X\nDecision authority: Y` into one claim, which is not a substring of the body, so `_replace`
+appends instead of taking the Owner line. The test's owner value ends with a period so that `_replace`
+takes that line alone, and the fix then restores it.
+
+**Root cause D32-0402.** `watch_slack`'s signal handler called `threading.Event.set`, which takes the
+Event's non-reentrant condition lock. The handler runs on the main thread between bytecodes, possibly
+while `stop.wait()` holds that lock, and then blocks for ever.
+
+**Why a private subclass, not one line (RT-0707).** `connectors/slack.py` is outside the exception and
+`SlackWatcher.run` reads only the stop object's `wait`, so a flag can reach the loop only through that
+object. `_WatchStop.requested` is that flag; the handler only sets it, and the loop sees it when the
+current `wait` returns (within one `WATCH_POLL_S`). `_WatchStop` is defined inside `watch_slack`: a
+module-level class would need a module-level `threading` import and blank lines outside the two
+definitions req 12 allows. `cli.py` gains no top-level name.
+
+**The seven affected kinetic nodes** (seed 0, `MUT-TEMP` higher, version 2's Kinetic Projection; every
+version 1 body is the gold bullets). Before = at `53a4294`; after = this slice.
+
+| Node | v1 lines | v2 before | v2 after | `supersedes_dimension` |
+|---|---|---|---|---|
+| `descriptor-reliability-sop` | 3 | Owner/authority lines only; claim lost | v1 with bullet 2 replaced by the claim | kinetic |
+| `transition-state-signoff-sop` | 3 | Owner/authority lines only; claim lost | v1 with bullet 2 replaced by the claim | kinetic |
+| `campaign-review-sop` | 3 | Owner/authority lines only | v1 byte for byte | context |
+| `cheap-first-screening-decision` | 2 | Owner/authority lines only | v1 byte for byte | context |
+| `human-signoff-retained-decision` | 2 | Owner/authority lines only | v1 byte for byte | context |
+| `level-of-theory-escalation-sop` | 3 | Owner/authority lines only | v1 byte for byte | context |
+| `validation-standards-sop` | 3 | Owner/authority lines only | v1 byte for byte | context |
+
+**Cassette digests (RT-0702): unmoved.** Before and after: `FULL_CALLS_DIGEST`
+`adf3671511ad1b2718ba4ebec4c0f89ea72928afd4e650468c21f1d56d10d012`, `FULL_IDS_DIGEST`
+`dc6d515de923f6a366f0fdd2c9c1b06beab002b07ae4a38880849199a6c1526a`.
+`test_cassette_golden_offline.py` passes with the file unchanged.
+
+**Scope check (req 12)**, work tree against `53a4294`:
+
+```
+ src/hakf/cli.py          | 25 +++++++++++++++++++++++--
+ src/hakf/curate/synth.py | 29 ++++++++++++++++++++++++++++-
+ 2 files changed, 51 insertions(+), 3 deletions(-)
+src/hakf/curate/synth.py spans {'_kinetic': (294, 344)}
+  hunk +316,28: inside _kinetic
+  new top-level names: [] | new definitions at any depth: []
+src/hakf/cli.py spans {'watch_slack': (604, 681), '_WatchStop': (620, 635)}
+  hunk +619,18: inside watch_slack
+  hunk +656,1: inside watch_slack
+  hunk +670,4: inside watch_slack
+  new top-level names: [] | new definitions at any depth: ['_WatchStop', 'is_set', 'wait']
+diff of uv.lock examples/ tests/fixtures/ src/hakf/connectors/ and the cassette golden test: ''
+SCOPE CHECK PASS
+```
+
+**Wall time, `nice -n 10`.** No new test file. Changed files alone at load1 4.9: `test_curator.py` 1.06 s,
+`test_surface.py` 1.30 s, `test_mutation_routing.py` 14.10 s (budget 20 s).
+
+| Full suite, `pytest -q` | Result | Wall time (bound 120 s) |
+|---|---|---|
+| Before (`9dd657b..c783842`, slice 06 audit, load1 1.5 to 5.5) | 1751 passed, 59 skipped, 2 xfailed | 114.19 s |
+| After (this slice, load1 5.7 to 3.2) | 1771 passed, 59 skipped, 0 xfailed | 113.76 s |
+
+18 new tests (10 curator, 7 routing cases, 1 signal) plus the 2 former xfails make the 20 extra passes.
+`--durations=0` lists 1.42 s of call time over 8 new calls (calls under 5 ms are hidden). The two full
+runs had different load, so their difference is noise. Extras run: 47 passed.
+
+**For the scribe (from the slice 06 audit).** README R1 says the key's "value is not read by HAKF".
+Reword to "never printed or stored": the post-run secret scan compares the value in memory. README.md is
+not in this slice's touches.
 
 ## Lore capture
 

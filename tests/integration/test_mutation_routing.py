@@ -213,9 +213,7 @@ def test_mut_acl_public_packet_leaks_nothing_restricted(case, acl_world):
 # -- MUT-TEMP ---------------------------------------------------------------------------------
 
 
-#: D32-0401 (product, ``curate/synth.py`` ``_kinetic``): these cases supersede a sentence of the
-#: Kinetic Projection section, which synthesis then rewrites to the owner and authority lines, so
-#: the new version does not contain the superseding claim. See the mission NOTES.
+#: the cases whose superseding claim lands in the Kinetic Projection (D32-0401, fixed in slice 07)
 CLAIM_LOST = (
     "MUT-TEMP:higher:descriptor-reliability-sop:00",
     "MUT-TEMP:higher:transition-state-signoff-sop:00",
@@ -281,11 +279,9 @@ def test_mut_temp_supersedes_or_escalates(case, tmp_path):
     assert v1.valid_to == v2.valid_from
     assert v2.provenance[-1].source_type == incoming.source_type
     assert v2.provenance[-1].quote_snippet == claim
-    if case.case_id not in CLAIM_LOST:
-        assert claim in "\n".join(v2.sections.values())
+    assert claim in "\n".join(v2.sections.values())
 
 
-@pytest.mark.xfail(strict=True, reason="D32-0401: synthesis drops the Kinetic Projection body")
 @every([c for c in ROUTED["temp"] if c.case_id in CLAIM_LOST])
 def test_mut_temp_superseding_claim_is_in_the_new_version(case, tmp_path):
     world, relpath = _delta_world(case, tmp_path)
@@ -293,6 +289,51 @@ def test_mut_temp_superseding_claim_is_in_the_new_version(case, tmp_path):
     world.approve(report.bundle_id)
     v2 = max((n for n in world.nodes() if n.id == case.target_node_id), key=lambda n: n.version)
     assert mutated_node(case).provenance[-1].quote_snippet in "\n".join(v2.sections.values())
+
+
+#: Version 2's Kinetic Projection where the claim replaces one of version 1's gold bullets.
+SUPERSEDED_BODIES = {
+    "MUT-TEMP:higher:descriptor-reliability-sop:00": (
+        "- Check the descriptor's agreement with the reference-level value before using it.\n"
+        "- {claim}\n"
+        "- If the dataset has fewer entries than the Context threshold "
+        "`small_dataset_hint_entries`, choose the features by hand and record the reason."
+    ),
+    "MUT-TEMP:higher:transition-state-signoff-sop:00": (
+        "- Run the frequency check and the reaction-path check on the proposed structure.\n"
+        "- {claim}\n"
+        "- Never let the agent relax an acceptance criterion that a person has defined."
+    ),
+}
+#: The claim lands in the Context Projection, so version 2 keeps version 1's body.
+KEPT_BODIES = tuple(
+    f"MUT-TEMP:higher:{name}:00"
+    for name in (
+        "campaign-review-sop",
+        "cheap-first-screening-decision",
+        "human-signoff-retained-decision",
+        "level-of-theory-escalation-sop",
+        "validation-standards-sop",
+    )
+)
+KINETIC_CASES = [c for c in ROUTED["temp"] if c.case_id in (*SUPERSEDED_BODIES, *KEPT_BODIES)]
+
+
+@every(KINETIC_CASES)
+def test_mut_temp_new_version_keeps_the_kinetic_projection_body(case, tmp_path):
+    assert len(KINETIC_CASES) == 7
+    world, relpath = _delta_world(case, tmp_path)
+    report = _curate_delta(world, relpath)
+    world.approve(report.bundle_id)
+    v1, v2 = sorted(
+        (n for n in world.nodes() if n.id == case.target_node_id), key=lambda n: n.version
+    )
+    if case.case_id in SUPERSEDED_BODIES:
+        claim = mutated_node(case).provenance[-1].quote_snippet
+        expected = SUPERSEDED_BODIES[case.case_id].format(claim=claim)
+    else:
+        expected = v1.sections["Kinetic Projection"]
+    assert v2.sections["Kinetic Projection"] == expected
 
 
 # -- MUT-CANON --------------------------------------------------------------------------------

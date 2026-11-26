@@ -286,6 +286,7 @@ import yaml  # noqa: E402
 from typer.testing import CliRunner  # noqa: E402
 
 import hakf.cli as cli  # noqa: E402
+from hakf.connectors import slack  # noqa: E402
 from tests.unit import test_slack as slack_fx  # noqa: E402
 from tests.unit.test_slack_socket import FakeClient  # noqa: E402
 
@@ -415,6 +416,42 @@ def test_a_signal_stops_the_watcher_closes_the_client_and_exits_0(tmp_path, monk
     assert len(seen) == 1 and repr(seen[0]) == "***"
     assert len(env.work_items()) == 4  # the connect-time backfill ran
     assert "bot-value" not in out.output and "app-value" not in out.output
+
+
+def test_the_signal_handler_stops_the_watcher_without_calling_event_set(tmp_path, monkeypatch):
+    """D32-0402: ``Event.set`` in a handler can deadlock on the lock ``wait`` holds."""
+    env = watch_env(tmp_path, monkeypatch)
+    client = FakeClient()
+    use_client(monkeypatch, client)
+    stops: list[threading.Event] = []
+    handlers: dict = {}
+    real_watcher, real_signal = slack.SlackWatcher, signal.signal
+
+    def refuse() -> None:
+        raise AssertionError("the signal handler called Event.set")
+
+    def watcher(config, factory, clock, stop, **kw):
+        stops.append(stop)
+        monkeypatch.setattr(stop, "set", refuse)
+        return real_watcher(config, factory, clock, stop, **kw)
+
+    def record(sig, handler):
+        handlers.setdefault(sig, handler)  # the first call installs, the second restores
+        return real_signal(sig, handler)
+
+    def tick() -> None:
+        if client.ticks == 3:
+            handlers[signal.SIGTERM](signal.SIGTERM, None)
+        assert client.ticks < 50, "the handler did not stop the watcher"
+
+    monkeypatch.setattr(slack, "SlackWatcher", watcher)  # watch_slack imports it when it runs
+    monkeypatch.setattr(signal, "signal", record)
+    client.on_tick = tick
+    out = hakf("watch", "slack", "--root", env.root)
+    assert out.exit_code == 0, out.output
+    assert client.closed and client.ticks <= 5
+    (stop,) = stops
+    assert stop.is_set() and stop.wait(0)
 
 
 _CHILD = """

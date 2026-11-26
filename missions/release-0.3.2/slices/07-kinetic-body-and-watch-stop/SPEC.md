@@ -10,7 +10,7 @@ intent: "Under TJ's one-time scoped exception to ADR-0023, keep the matched node
 depends_on: [OPR.0.3.2.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/synth.py, src/hakf/cli.py, tests/unit/test_curator.py, tests/unit/test_surface.py, tests/integration/test_mutation_routing.py, missions/release-0.3.2/NOTES.md]
@@ -183,13 +183,13 @@ never an edit.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: req 4 unit tests (red), then the `_kinetic` fix (req 2); the curator suite green.
-- [ ] Task 2: req 6 (remove the one xfail marker, drop the dead guard) and req 3; `test_mutation_routing.py`
+- [x] Task 1: req 4 unit tests (red), then the `_kinetic` fix (req 2); the curator suite green.
+- [x] Task 2: req 6 (remove the one xfail marker, drop the dead guard) and req 3; `test_mutation_routing.py`
   green with no xfail.
-- [ ] Task 3: req 5 packet test; req 11 cassette tests (digests unchanged, or stop).
-- [ ] Task 4: req 9(a) (red for the right reason), then the cli.py fix (req 8); `test_surface.py` green,
+- [x] Task 3: req 5 packet test; req 11 cassette tests (digests unchanged, or stop).
+- [x] Task 4: req 9(a) (red for the right reason), then the cli.py fix (req 8); `test_surface.py` green,
   including the existing signal tests.
-- [ ] Task 5: req 12 scope check; NOTES (req 10); the slice command, then the oracle.
+- [x] Task 5: req 12 scope check; NOTES (req 10); the slice command, then the oracle.
 
 ## 4. The Negative Space (Constraints)
 

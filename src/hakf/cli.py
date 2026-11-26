@@ -616,6 +616,24 @@ def watch_slack(root: RootOpt = Path(".")) -> None:
     from hakf.connectors.secrets import MissingCredential, read_token
     from hakf.connectors.slack import SlackWatcher
 
+    # Nested so that it needs no module-level ``threading`` import.
+    class _WatchStop(threading.Event):
+        """A stop event that a signal handler can raise by setting a plain flag.
+
+        ``Event.set`` takes the condition lock, which the interrupted ``wait`` may hold on the
+        same thread, so the handler must not call it (D32-0402).
+        """
+
+        requested: bool = False
+
+        def wait(self, timeout: float | None = None) -> bool:
+            if not self.requested:
+                super().wait(timeout)
+            return self.requested or super().is_set()
+
+        def is_set(self) -> bool:
+            return self.requested or super().is_set()
+
     if not _module_installed("slack_sdk"):
         raise _fail(str(MissingExtra("slack")), 2)
     config = _run(lambda: load_connectors_config(root)).slack
@@ -635,7 +653,7 @@ def watch_slack(root: RootOpt = Path(".")) -> None:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise _fail("another watcher holds the watch lock", 1) from None
-        stop = threading.Event()
+        stop = _WatchStop()
         clock = SystemClock()
         state = StateStore(root, clock)
         watcher = SlackWatcher(
@@ -649,7 +667,10 @@ def watch_slack(root: RootOpt = Path(".")) -> None:
             poll_interval=WATCH_POLL_S,
         )
         signals = (signal.SIGINT, signal.SIGTERM)
-        previous = {sig: signal.signal(sig, lambda _n, _f: stop.set()) for sig in signals}
+        previous = {
+            sig: signal.signal(sig, lambda _n, _f: setattr(stop, "requested", True))
+            for sig in signals
+        }
         try:
             _run(watcher.run)
         finally:
