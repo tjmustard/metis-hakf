@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 27
+  ADR: 28
   STORY: 16
   CANON: 0
 nodes:
@@ -2412,3 +2412,44 @@ nodes:
     warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
       built and as I intend them.
     ref: approve nonce d3f236c9cde5b452d4980dc4e603b5f6
+- id: ADR-0028
+  type: decision
+  title: v0.3.2 one-time scoped exception to ADR-0023 for D32-0401 and D32-0402
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0028-v0-3-2-one-time-scoped-exception-to-adr-0023-for-d32-0401-an.md
+  content_sha256: 7c443ca8aef84ec8ce25354ba0734d0005e4261841e68f59c8b0a0ffa9adb67b
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components:
+    - hakf_curator
+    - hakf_surface
+    files:
+    - src/hakf/curate/synth.py
+    - src/hakf/cli.py
+  relates_to:
+  - ADR-0023
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-26T21:04:33+00:00'
+    source: OPR.0.3.2.7
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-26T21:04:33+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.2.7
