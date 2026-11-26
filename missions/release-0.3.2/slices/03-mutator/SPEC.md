@@ -10,7 +10,7 @@ intent: "Add a seeded, platform-independent AdversarialMutator over chem-cat-opt
 depends_on: [OPR.0.3.2.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/mutator.py, evals/schemas.py, examples/chem-cat-opt-v1/NOTICE, evals/fixtures/chem_cat_opt_v1/NOTICE, tests/unit/test_mutator.py, tests/unit/test_evals_skeleton.py, missions/release-0.3.2/NOTES.md]
@@ -87,12 +87,12 @@ prints the counts and requires ≥ 1 per sub-variant.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `MutationSample` and validator tests (req 1).
-- [ ] Task 2: seeding and canonical JSONL (req 2).
-- [ ] Task 3: `MUT-NUM`, `MUT-PROV`, `MUT-CANON` (req 3).
-- [ ] Task 4: `MUT-TEMP`, `MUT-KIN`, `MUT-ACL` (req 3).
-- [ ] Task 5: NOTICE lines (req 4); CLI and self-test (req 5); hermetic test (req 6).
-- [ ] Task 6: pin the digest; run the slice command and the oracle.
+- [x] Task 1: `MutationSample` and validator tests (req 1).
+- [x] Task 2: seeding and canonical JSONL (req 2).
+- [x] Task 3: `MUT-NUM`, `MUT-PROV`, `MUT-CANON` (req 3).
+- [x] Task 4: `MUT-TEMP`, `MUT-KIN`, `MUT-ACL` (req 3).
+- [x] Task 5: NOTICE lines (req 4); CLI and self-test (req 5); hermetic test (req 6).
+- [x] Task 6: pin the digest; run the slice command and the oracle.
 
 ## 4. The Negative Space (Constraints)
 

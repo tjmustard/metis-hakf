@@ -18,6 +18,7 @@ from evals.schemas import (
     EvalSample,
     JudgeEvalReport,
     MutationRecord,
+    MutationSample,
     NLIEvalReport,
     NLIEvalSample,
     UXEvalReport,
@@ -65,8 +66,24 @@ def report(cls):
     )
 
 
+def mutation() -> MutationSample:
+    return MutationSample(
+        operator="MUT-KIN",
+        variant="gate_stripped",
+        case_id="c1",
+        target_node_id="node:1",
+        seed=0,
+        before={"nodes": [], "edges": []},
+        after={"nodes": [], "edges": []},
+        expected="REJECT",
+        label_source="operator-rule",
+        modified=False,
+    )
+
+
 MODELS = [
     sample(),
+    mutation(),
     MutationRecord(sample_id="s1", mutation="negate", detail=None),
     report(NLIEvalReport),
     report(JudgeEvalReport),
@@ -93,6 +110,7 @@ def test_unknown_field_and_wrong_schema_version_are_rejected(obj):
 def test_eval_sample_union_discriminates_on_kind():
     adapter = TypeAdapter(EvalSample)
     assert isinstance(adapter.validate_python(sample().model_dump()), NLIEvalSample)
+    assert isinstance(adapter.validate_python(mutation().model_dump()), MutationSample)
     with pytest.raises(ValidationError):
         adapter.validate_python({**sample().model_dump(), "kind": "other"})
 
