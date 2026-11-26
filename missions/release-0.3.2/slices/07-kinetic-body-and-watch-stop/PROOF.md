@@ -20,6 +20,7 @@ Builder's mapping; the audit judges it. Tests are at 2b3c967.
 ## Artifacts
 
 - proof/07-guard.md - guard CLEAR: scope check PASS at HEAD; full suite 1771 passed 0 xfailed 113.76s exit 0; cassette digests unchanged
+- proof/07-qa.md - qa PASS: oracle exit 0 (1771 passed), 21 new tests red on pre-slice src, src/ scope check pass, cassette digests unmoved
 
 ## Residue / caveats
 

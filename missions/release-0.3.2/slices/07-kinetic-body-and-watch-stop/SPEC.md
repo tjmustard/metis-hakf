@@ -2,7 +2,7 @@
 id: OPR.0.3.2.7
 slice: 07-kinetic-body-and-watch-stop
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Under TJ's one-time scoped exception to ADR-0023, keep the matched node
 depends_on: [OPR.0.3.2.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_curator
 parent: null
 hacf_touches: [src/hakf/curate/synth.py, src/hakf/cli.py, tests/unit/test_curator.py, tests/unit/test_surface.py, tests/integration/test_mutation_routing.py, missions/release-0.3.2/NOTES.md]
