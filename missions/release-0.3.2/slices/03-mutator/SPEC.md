@@ -2,7 +2,7 @@
 id: OPR.0.3.2.3
 slice: 03-mutator
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Add a seeded, platform-independent AdversarialMutator over chem-cat-opt
 depends_on: [OPR.0.3.2.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/mutator.py, evals/schemas.py, examples/chem-cat-opt-v1/NOTICE, evals/fixtures/chem_cat_opt_v1/NOTICE, tests/unit/test_mutator.py, tests/unit/test_evals_skeleton.py, missions/release-0.3.2/NOTES.md]

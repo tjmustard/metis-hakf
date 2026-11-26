@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/03-qa.md - qa PASS: self-test exit 0 (133 cases, all 11 sub-variants); oracle 1547 passed; extras 47 passed; src/ diff empty
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
