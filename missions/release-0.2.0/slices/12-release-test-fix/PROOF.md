@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard PASS: builder: oracle exit 0 (615 passed, 10 skipped), ruff clean; 3b/4/5 fail on a positive-price copy
+- proof/02-qa.md - qa PASS: Offline suite 615 passed/10 skipped at TJ T0+T5 values; placeholder tests fail on a 1.0 copy
 
 ## Residue / caveats
 

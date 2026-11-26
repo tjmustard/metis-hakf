@@ -2,7 +2,7 @@
 id: OPR.0.2.0.12
 slice: 12-release-test-fix
 mission: release-0.2.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Make the offline suite green after the v0.2.0 runbook is followed: plac
 depends_on: [OPR.0.2.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [tests/unit/test_triage.py, tests/unit/test_bench.py, tests/unit/test_budget.py, tests/unit/test_cli.py, tests/unit/test_live_preflight.py, tests/unit/test_live_harness.py, spec/compiled/architecture.yml]
