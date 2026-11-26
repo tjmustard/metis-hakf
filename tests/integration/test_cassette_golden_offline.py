@@ -16,20 +16,33 @@ from hakf.connectors.scanner import scan
 from hakf.curate.nli import MockNLIScorer
 from hakf.curate.triage import load_triage_config
 from hakf.gates.judge import JudgeEnsemble, MockJudge
+from hakf.gates.judge_config import ENV_PREFIX
 from tests.conftest import NetworkBlocked
 from tests.integration import test_golden_slice
 from tests.live.replay import run_shadow_replay
 
 GOLDEN_CALLS = 30  # shadow judge calls in one golden run (R225)
+# Computed from a run with every golden step, steps 11-12 included (OPR.0.3.2.5, lead ruling on
+# the Tier A budget). The runs below skip those two steps and must still produce exactly this. An
+# intended change to the golden slice, a persona prompt or a default judge model moves both values.
+FULL_CALLS_DIGEST = "adf3671511ad1b2718ba4ebec4c0f89ea72928afd4e650468c21f1d56d10d012"  # 30 calls
+FULL_IDS_DIGEST = "dc6d515de923f6a366f0fdd2c9c1b06beab002b07ae4a38880849199a6c1526a"  # 24 ids
+FULL_UNIQUE_IDS = 24
 
 
 @pytest.fixture(autouse=True)
 def _offline_env(monkeypatch, tmp_path):
-    """Drop secret-named variables by name (no value is read) and move the record base."""
+    """Drop secret-named variables and model overrides by name (no value is read), move the
+    record base, and skip golden steps 11-12: they make no shadow judge call (D-206) and are
+    nearly all of a run's time. ``FULL_CALLS_DIGEST`` proves that no call is lost.
+    """
     for name in list(os.environ):
-        if any(part in name.upper() for part in ("KEY", "TOKEN", "SECRET")):
+        if name.startswith(ENV_PREFIX) or any(
+            part in name.upper() for part in ("KEY", "TOKEN", "SECRET")
+        ):
             monkeypatch.delenv(name)
     monkeypatch.setattr(cs, "CANDIDATES_BASE", tmp_path / "candidate_outputs")
+    monkeypatch.setattr(test_golden_slice, "TEMPLATES", ())
 
 
 def replay_golden(workdir: Path, cassettes: Path, inner, mode: str):
@@ -94,6 +107,8 @@ def test_golden_records_identically_in_two_roots_and_replays_offline(monkeypatch
             runs[name] = (records, ids, root)
     assert runs["a"][2] != runs["b"][2]
     assert runs["a"][1] == runs["b"][1]
+    ids = {Path(relpath).stem for relpath in runs["a"][1]}
+    assert len(ids) == FULL_UNIQUE_IDS and cs.digest_of(ids) == FULL_IDS_DIGEST
 
     with socket.socket(socket.AF_INET) as probe, pytest.raises(NetworkBlocked):
         probe.connect(("192.0.2.1", 9))  # the socket guard is on
@@ -121,8 +136,6 @@ def test_golden_records_identically_in_two_roots_and_replays_offline(monkeypatch
         doc = json.loads(path.read_text(encoding="utf-8"))
         fields = {k: doc[k] for k in ("judge_id", "model", "prompt_id")}
         recorded.add(cs._canonical(cs.key_payload(**fields, **doc["inputs"])))
-    # Steps 11-12 make no shadow judge call (D-206) and are nearly all of a run's time, so this
-    # fourth run leaves them out.
-    monkeypatch.setattr(test_golden_slice, "TEMPLATES", ())
     payloads = cs.golden_payloads(tmp_path / "d")
     assert len(payloads) == GOLDEN_CALLS and set(payloads) == recorded
+    assert cs.digest_of(payloads) == FULL_CALLS_DIGEST

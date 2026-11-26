@@ -27,6 +27,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.5) cassette MANIFEST.json problems (a mismatched, missing or extra json file) make every lookup in that directory invalid, not only the affected file (R32-01: replay verifies every file). anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.5) slice 06: the manifest command reads record_git_sha from git_sha in tests/candidate_outputs/v0.3.2/<run_id>/run.json and refuses without it; the record test must write it. golden_panel and golden_inputs_digest give the live panel and digest, and need a source checkout (they import tests/live/replay.py). anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.5) golden replay steps 11-12 are about 90 percent of a run (YAML node loading, about 3.7 s per run) and make no shadow judge call; the offline proof's fourth (digest) run empties TEMPLATES to skip them. ensure-node skipped tests/conftest.py (owned by hakf_scaffold). anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.5) DEVIATION for the auditor (lead ruling B, qitem-20261126193738-afc11aba): req 8's golden runs (record a, record b, replay, digest) now skip steps 11-12 by emptying TEMPLATES; they make no shadow judge call. The test pins the full-step run's 30-call digest (adf36715...) and its 24 unique ids (digest dc6d515d...); both matched the trimmed run before the change. golden test file wall time alone at nice 10: 11.34-12.15 s before, 1.18-1.20 s after (load1 7.0-8.5). Cost: an intended golden-slice, persona-prompt or default-model change now fails this Tier A test until both pins are recomputed from a full-step run. Product golden_inputs_digest() still runs all steps. anchors: none
 
 ## Slice 01 SIGTERM flake
 
@@ -137,6 +138,26 @@ entry is grounded on that path; the test asserts that gap on the judge directly.
 scopes bound, `resolve_workflow` names one edge per related node, so for `campaign-review-sop` the
 earlier `edge:chem:003` stands in for the added edge; the control asserts the added edge is in the
 compiled graph and the restricted node is reached.
+
+## Slice 05 cassette judge
+
+**Deviation for the auditor to rule on (lead ruling B, `qitem-20261126193738-afc11aba`).** Req 8
+records "the golden shadow replay (the ~30 calls of `tests/live/replay.py`'s steps)". The runs in
+`tests/integration/test_cassette_golden_offline.py` (record a, record b, replay, digest) now skip
+steps 11-12 by emptying `test_golden_slice.TEMPLATES`: those steps make no shadow judge call (D-206).
+The lead ruled this within req 8.
+
+The test pins values computed from a run with every step: the digest over the 30 call payloads
+(`adf36715…`) and the digest of the 24 unique cassette ids (`dc6d515d…`; six calls repeat a key). A
+full-step run and a trimmed run gave the same values before the change. An intended change to the
+golden slice, a persona prompt or a default judge model now fails this test until both pins are
+recomputed from a full-step run. `golden_inputs_digest()` in the product still runs every step.
+
+| Wall time, `nice -n 10` | Before (`52cb66e`) | After |
+|---|---|---|
+| Golden test file alone | 11.34-12.15 s (3 runs, load1 7.0-7.3) | 1.18-1.20 s (3 runs, load1 8.5) |
+| Slice command | 11.74 s (load1 7.7) | 1.41 s (load1 7.7) |
+| Full suite, pytest | 119.81 s (load1 5.5 to 8.0) | 112.39 s (load1 7.7 to about 6.5) |
 
 ## Lore capture
 
