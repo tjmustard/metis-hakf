@@ -2,7 +2,7 @@
 id: OPR.0.3.1.7
 slice: 07-tier-map-and-timing
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-25 against scaffold (hyper_scope slice create)"
 created: "2026-11-25"
@@ -10,7 +10,7 @@ intent: "Name Tier A, A-fast, B and C on the existing markers in README and pypr
 depends_on: [OPR.0.3.1.2, OPR.0.3.1.5, OPR.0.3.1.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, pyproject.toml, evals/time_offline.py, tests/unit/test_tier_map.py, missions/release-0.3.1/NOTES.md]
@@ -81,13 +81,13 @@ the measurement; three runs, median and minimum, and the load average are record
 
 ## Proof contract
 
-- [ ] README "Test tiers" and the `pyproject.toml` comments map A, A-fast, B, C and place `extras`
+- [x] README "Test tiers" and the `pyproject.toml` comments map A, A-fast, B, C and place `extras`
   outside them; `test_readme.py` passes.
-- [ ] `time_offline.py` is stdlib-only and runs under `python3 -I` for `--print-paths` (tests).
-- [ ] README and module path lists are equal; every path exists (tests).
-- [ ] NOTES hold both medians and minimums with counts and machine facts.
-- [ ] `git diff 2178438 -- src uv.lock` is empty.
-- [ ] The oracle exits 0.
+- [x] `time_offline.py` is stdlib-only and runs under `python3 -I` for `--print-paths` (tests).
+- [x] README and module path lists are equal; every path exists (tests).
+- [x] NOTES hold both medians and minimums with counts and machine facts.
+- [x] `git diff 2178438 -- src uv.lock` is empty.
+- [x] The oracle exits 0.
 
 ## Source material
 

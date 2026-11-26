@@ -19,5 +19,5 @@
 | OPR.0.3.1.4 | 04-corpus-gold | audited | OPR.0.3.1.1, OPR.0.3.1.3 | 2026-11-25T22:01:19+00:00 audited |
 | OPR.0.3.1.5 | 05-nli-calibration-pairs | audited | OPR.0.3.1.1, OPR.0.3.1.4 | 2026-11-25T22:10:55+00:00 audited |
 | OPR.0.3.1.6 | 06-golden-8 | audited | OPR.0.3.1.4 | 2026-11-25T22:54:53+00:00 audited |
-| OPR.0.3.1.7 | 07-tier-map-and-timing | executed | OPR.0.3.1.2, OPR.0.3.1.5, OPR.0.3.1.6 | 2026-11-26T00:56:29+00:00 executed |
+| OPR.0.3.1.7 | 07-tier-map-and-timing | audited | OPR.0.3.1.2, OPR.0.3.1.5, OPR.0.3.1.6 | 2026-11-26T01:03:37+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
