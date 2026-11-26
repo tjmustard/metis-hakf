@@ -1,4 +1,4 @@
-"""Fixtures for the TJ-run live tests (T3, T4). None of this runs under a plain ``pytest``.
+"""Fixtures for the TJ-run live tests (T3, T4, R1). None of this runs under a plain ``pytest``.
 
 Under ``HAKF_LIVE=1`` a missing input is a **failure with a named reason**, never a skip (US-223),
 and it fails before anything is written or any model is called. Credentials are read only from
@@ -19,6 +19,7 @@ from hakf.live.outputs import inside_repo, scan_for_secrets, write_json
 
 REPO = Path(__file__).resolve().parents[2]
 CANDIDATES = REPO / "tests" / "candidate_outputs" / "v0.2.0"
+CANDIDATES_V032 = REPO / "tests" / "candidate_outputs" / "v0.3.2"  # the cassette record runs
 ENV_DEV = "HAKF_NLI_DEV"
 ENV_KEY = "ANTHROPIC_API_KEY"
 
@@ -26,6 +27,21 @@ ENV_KEY = "ANTHROPIC_API_KEY"
 def model_slug(model_id: str) -> str:
     """A directory-safe slug for a model id."""
     return re.sub(r"[^A-Za-z0-9._-]+", "-", model_id).strip("-")
+
+
+def new_run_id(now: datetime) -> str:
+    """UTC ``YYYYMMDDTHHMMSSZ``, a dash and six hex characters."""
+    return f"{now:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}"
+
+
+@pytest.fixture
+def candidates_v032() -> Path:
+    """``tests/candidate_outputs/v0.3.2/<run_id>/``, not yet created.
+
+    The record test creates it after its preflight. It does not depend on ``live_env``: recording
+    loads no weights.
+    """
+    return CANDIDATES_V032 / new_run_id(datetime.now(timezone.utc))
 
 
 @pytest.fixture(scope="session")
@@ -70,7 +86,7 @@ def run_info(live_env) -> dict:
     """The ``run.json`` content, filled in by the live tests and written at session end."""
     now = datetime.now(timezone.utc)
     return {
-        "run_id": f"{now:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}",
+        "run_id": new_run_id(now),
         "started": now.isoformat(),
         "hakf_version": __version__,
         "models": [],

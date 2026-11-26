@@ -32,6 +32,7 @@
 - [🛡️ Secret scanner and quarantine](#️-secret-scanner-and-quarantine)
 - [🧹 Purge: erase content](#-purge-erase-content-hakf-purge)
 - [🔬 Live run: v0.3.0 (TJ only)](#-live-run-v030-tj-only)
+- [📼 Judge cassettes (v0.3.2)](#-judge-cassettes-v032)
 - [📜 Licence & clean-room rules](#-licence--clean-room-rules)
 - [🙏 Acknowledgements](#-acknowledgements)
 
@@ -675,6 +676,141 @@ Review the outputs yourself:
 4. `under_ingest.ratio_p95 <= 1.10` (`gate_met` is true).
 5. Record the run id and the result in the Change Log of `HAKF_Living_Master_Plan.md`, and promote the
    baseline from the run directory into `benchmarks/` yourself if you want it.
+
+## 📼 Judge cassettes (v0.3.2)
+
+A **cassette** is one recorded judge verdict: the exact inputs sent to a judge and what came back.
+Replaying cassettes tests the golden shadow replay with live-model verdicts, offline and at no cost.
+
+- **Replay is the default and fails closed.** A missing, renamed or edited cassette is a judge error,
+  and no model is called.
+- **Only TJ records and promotes** (R0-R2 below). No seat records, copies, promotes or reads a key.
+- **Committed cassettes** live in [`tests/fixtures/cassettes/`](tests/fixtures/cassettes/README.md),
+  with a `MANIFEST.json`. That file states what may be committed, the threat model and the checks.
+- **The key covers only what `DspyJudge` sends** (candidate, parent, findings), plus the judge id, the
+  model and the prompt id. **v0.3.4 will extend the cassette key** (normalised source ids with their
+  sha256, and triage route labels) before the seat judge records (R32-07).
+- **Re-recording.** A change to the golden slice, a persona prompt, a default judge model or
+  `max_tokens` makes the manifest stale. A **`dspy` upgrade** does not change the digest, so nothing
+  detects it: re-recording after a dspy upgrade or a golden-slice edit is your decision to make.
+
+### The offline replay test
+
+```bash
+UV_OFFLINE=1 uv run --frozen pytest -rs tests/integration/test_cassette_replay.py
+```
+
+| State of `tests/fixtures/cassettes/` | `test_promoted_cassettes_replay_offline` |
+|---|---|
+| No `MANIFEST.json` | Skips: nothing is promoted yet (R1, R2) |
+| Manifest matches the golden inputs | Replays them; fails on any miss, invalid or changed file |
+| Manifest is stale | Skips with `stale manifest: re-record (TJ R1)` |
+| Manifest is stale and `HAKF_CASSETTE_STRICT=1` | Fails with the same text (the mission-close and tag checklists set it) |
+
+### R0: precondition, real prices
+
+R1 needs v0.2.0's T0 prices merged forward onto `feature/hakf-v0.3.2`. That merge happens after the
+v0.2.0 tag (R337) and is the lead's release step. **Why:** until then `config/prices.yaml` holds
+zeros. A zero price is refused before any spend (R230), because a $0 charge would never trip the cost
+cap. So no recording is possible before R0. Check that each of the three models has a non-zero
+`input` and `output`:
+
+```bash
+git branch --show-current
+cat config/prices.yaml
+```
+
+### R1: record (spends money)
+
+On a checkout of `feature/hakf-v0.3.2`, with `ANTHROPIC_API_KEY` already set in your own environment
+(never typed into a file or a note):
+
+```bash
+HAKF_LIVE=1 HAKF_CASSETTE_MODE=record uv run --extra judge pytest tests/live/test_record_cassettes.py
+```
+
+- **Calls:** the golden shadow replay makes 30 judge calls over 24 distinct cassettes (six calls repeat
+  one), so a clean first run calls the provider 24 times.
+- **Spend cap:** `HAKF_LIVE_MAX_USD` (else `budget_usd` in `config/judges.yaml`, else **5**). **The cap
+  is per run**, not per chain of re-runs. It is checked before each call and charged after it, so a run
+  can pass it by about one call. No dollar estimate is given; not measured.
+- **Before the first call** the test prints the `run_id`, the planned calls, the hits from a prior run,
+  the per-run ceiling and `chain_usd` (spend of the earlier runs in this chain).
+- **Preflight, before any call or file:** the mode is `record`, `ANTHROPIC_API_KEY` is set (its value
+  is not read by HAKF), no `HAKF_JUDGE_MODEL__*` override is set, `check_dspy`, `check_prices` and the
+  cap. Add `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only if T0 left `unverified: true`.
+- **Outputs:** `tests/candidate_outputs/v0.3.2/<run_id>/` (git-ignored) holds `cassettes/`,
+  `run.json` (with the `git_sha` that R2 needs), `cost.json` (`run_usd`, `chain_usd`, every charge)
+  and `record_report.json` (errors, refusals, ids).
+- **Pass:** every call was recorded or hit, with no miss, judge error or refused write. A failed run is
+  not promotable as it is; read `record_report.json`.
+- A `refusals` entry means a cassette held a host path or something secret-shaped and was not written.
+  Send the lead the entry (id and reason only) before re-running.
+
+**Re-run** after a cap hit or a provider error, naming the earlier run. Its cassettes that still pass
+every load check are copied forward as hits, and only the rest are paid for:
+
+```bash
+RUN_ID=...   # the run_id of the earlier run
+HAKF_LIVE=1 HAKF_CASSETTE_MODE=record HAKF_CASSETTE_PRIOR_RUN="$RUN_ID" \
+uv run --extra judge pytest tests/live/test_record_cassettes.py
+```
+
+The earlier run needs its `cost.json`; without it its spend is unknown and the preflight refuses. The
+test writes that file even when a run fails or is interrupted, but not if the process is killed. Then
+the only way on is a run without `HAKF_CASSETTE_PRIOR_RUN`, which pays for every call again.
+
+### R2: review and promote
+
+1. Read the cassettes in `tests/candidate_outputs/v0.3.2/<run_id>/cassettes/`: `inputs` is what was
+   sent, `outcome` is the verdict.
+2. **To reject a verdict,** delete that file from the run's `cassettes/`, then do the re-run above. A
+   rejected file left in place is copied forward again. Re-record rejected cassettes before the tag.
+3. Replace the committed set with the accepted run (the `README.md` there stays), write the manifest
+   and check it. Unset any `HAKF_JUDGE_MODEL__*` override first.
+
+```bash
+RUN_ID=...   # the accepted run
+find tests/fixtures/cassettes -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+rm -f tests/fixtures/cassettes/MANIFEST.json
+cp -R "tests/candidate_outputs/v0.3.2/$RUN_ID/cassettes/." tests/fixtures/cassettes/
+UV_OFFLINE=1 uv run --frozen python -m evals.cassette manifest tests/fixtures/cassettes --run-id "$RUN_ID"
+UV_OFFLINE=1 uv run --frozen pytest -q tests/unit/test_cassette.py -k committed
+HAKF_CASSETTE_STRICT=1 UV_OFFLINE=1 uv run --frozen pytest -v -rs tests/integration/test_cassette_replay.py
+```
+
+4. Read the diff of `MANIFEST.json` and the cassettes, then commit them, or tell the lead to:
+
+```bash
+git add tests/fixtures/cassettes
+git commit -m "Promote judge cassettes"
+```
+
+The `manifest` command writes `MANIFEST.json` only.
+
+### Tag check
+
+The v0.3.2 tag waits on the v0.2.0, v0.3.0 and v0.3.1 tags, R1, R2 and this command over the committed
+cassettes:
+
+```bash
+HAKF_CASSETTE_STRICT=1 UV_OFFLINE=1 uv run --frozen pytest -v -rs tests/integration/test_cassette_replay.py
+```
+
+`test_promoted_cassettes_replay_offline` must show **PASSED**, not SKIPPED. The other tests in the file
+pass with or without promoted cassettes, so a green summary line alone proves nothing. The tag also
+needs `uv run python -m evals.time_gate` to exit 0.
+
+### Recomputing the golden pins
+
+`tests/integration/test_cassette_golden_offline.py` pins the digest of the 30 call payloads
+(`FULL_CALLS_DIGEST`) and of the 24 cassette ids (`FULL_IDS_DIGEST`). After an intended change to the
+golden slice, a persona prompt or a default judge model, print both from a full-step run (no
+`HAKF_JUDGE_MODEL__*` override set):
+
+```bash
+UV_OFFLINE=1 uv run --frozen python -c "import hashlib; from evals import cassette as c; p = c.golden_payloads(); i = {hashlib.sha256(x.encode()).hexdigest() for x in p}; print(len(p), c.digest_of(p)); print(len(i), c.digest_of(i))"
+```
 
 ## 📜 Licence & clean-room rules
 

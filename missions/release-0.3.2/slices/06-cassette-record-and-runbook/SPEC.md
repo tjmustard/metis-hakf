@@ -10,7 +10,7 @@ intent: "Give TJ a preflighted, spend-bounded recording test with prior-run reus
 depends_on: [OPR.0.3.2.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_live
 parent: null
 hacf_touches: [tests/live/test_record_cassettes.py, tests/live/conftest.py, tests/integration/test_cassette_replay.py, tests/unit/test_record_helpers.py, tests/fixtures/cassettes/README.md, README.md, missions/release-0.3.2/NOTES.md]
@@ -78,11 +78,11 @@ the record test is never executed by a seat; its logic is proven by unit-testing
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: live conftest fixture (req 1).
-- [ ] Task 2: record test and its pure helpers with unit tests (req 2, 3).
-- [ ] Task 3: replay-over-fixtures test with TJ's chosen stale branch (req 4).
-- [ ] Task 4: fixtures README and README runbook (req 5, 6).
-- [ ] Task 5: run the slice command and the oracle.
+- [x] Task 1: live conftest fixture (req 1).
+- [x] Task 2: record test and its pure helpers with unit tests (req 2, 3).
+- [x] Task 3: replay-over-fixtures test with TJ's chosen stale branch (req 4).
+- [x] Task 4: fixtures README and README runbook (req 5, 6).
+- [x] Task 5: run the slice command and the oracle.
 
 ## 4. The Negative Space (Constraints)
 
