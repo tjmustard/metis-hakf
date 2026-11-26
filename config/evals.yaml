@@ -1,5 +1,7 @@
 schema: 1
-# Gemini's stretch targets are deliberately omitted (R31-20). Every status is `measure` in v0.3.1.
+# Gemini's stretch targets are deliberately omitted (R31-20). The `offline` leaves enforce (TJ Q3 A:
+# Tier A-fast <= 15 s and Tier A <= 120 s; busy_load1_per_cpu is the load above which a breach is
+# `unknown`, R32-21). Every other status is `measure`. `uv run python -m evals.time_gate` reads them.
 nli:    {contradiction_recall: {min: 0.96, status: measure}, mut_num_recall: {min: 1.00, status: measure},
          contradiction_precision: {min: 0.72, status: measure}, skip_precision: {min: 0.98, status: measure},
          skip_yield: {min: 0.75, status: measure}, ece: {max: 0.05, status: measure},
@@ -10,4 +12,5 @@ judges: {invariant_recall: {min: 0.98, status: measure}, canon_recall: {min: 1.0
 ux:     {acl_leak_rate: {max: 0.0, status: measure}, canon_leak_rate: {max: 0.0, status: measure},
          token_budget_adherence: {min: 1.0, status: measure}, subgraph_completeness: {min: 0.90, status: measure},
          gap_flag_reduction: {min: 0.60, status: measure}, hotl_false_promotion: {max: 0.02, status: measure}}
-offline: {tier_a_fast_s: {max: 15, status: measure}, tier_a_full_s: {max: null, status: measure}}
+offline: {tier_a_fast_s: {max: 15, status: enforce}, tier_a_full_s: {max: 120, status: enforce},
+          busy_load1_per_cpu: {max: 0.75, status: enforce}}

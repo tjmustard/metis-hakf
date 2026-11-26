@@ -205,8 +205,8 @@ allowlist.
 
 ## 🚦 Test tiers
 
-The tiers are names over the existing pytest markers and paths. Tier times are measured, and nothing
-enforces them in v0.3.1.
+The tiers are names over the existing pytest markers and paths. The offline gate (below) enforces the
+Tier A and Tier A-fast times; no test asserts a wall time.
 
 | Tier | What runs | How |
 |---|---|---|
@@ -237,6 +237,33 @@ To time Tier A and Tier A-fast (three runs each, with the machine facts):
 ```bash
 uv run python -m evals.time_offline
 ```
+
+That command measures and enforces nothing; its exit code is the worst pytest exit.
+
+To enforce the times:
+
+```bash
+uv run python -m evals.time_gate [--fast-only] [--runs N]
+```
+
+It compares the median wall time of `N` runs of each tier (default and minimum 3) with
+`config/evals.yaml` `offline.*`: Tier A-fast at most 15 s and Tier A at most 120 s, both `enforce`.
+A `measure` leaf is printed and not judged. The first matching row wins:
+
+| Exit | Meaning |
+|---|---|
+| 2 | Usage error, such as `--runs` below 3; nothing runs |
+| 12 | Bad thresholds file, a `null` bound on an `enforce` leaf, or `busy_load1_per_cpu` not enforcing; nothing runs |
+| pytest's own | A run's pytest exit was not 0; printed as `pytest_exit=N`, and timing is not judged |
+| 11 | `unknown (host load)`: a tier is over its bound while the host was busy |
+| 10 | Breach: a tier is over its bound on a quiet host; names the leaf, median and bound |
+| 11 | `unknown (not measured: ...)`: an `enforce` leaf was not run, for example with `--fast-only` |
+| 0 | Pass |
+
+**Load rule.** `load1` is sampled at the start and end of each run. A breach is `unknown`, not a fail,
+when the tier's worst sample divided by the CPU count is above `offline.busy_load1_per_cpu.max`
+(0.75). The load never changes a pass. Unknown is not a pass: it never satisfies mission close or the
+release tag, so run the gate again on a quiet host.
 
 ## 🔬 Live run (TJ only)
 

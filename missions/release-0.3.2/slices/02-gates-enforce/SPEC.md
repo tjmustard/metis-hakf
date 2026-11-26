@@ -10,7 +10,7 @@ intent: "Reject non-finite threshold bounds, set Tier A-fast <= 15 s and Tier A 
 depends_on: [OPR.0.3.2.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/thresholds.py, evals/time_offline.py, evals/time_gate.py, config/evals.yaml, tests/unit/test_time_gate.py, tests/unit/test_tier_map.py, tests/unit/test_evals_skeleton.py, README.md, missions/release-0.3.2/NOTES.md]
@@ -76,11 +76,11 @@ measurement; the gate's own design makes a busy host report 11, never a false 10
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: bounds and tests (req 1).
-- [ ] Task 2: config and leaf (req 2).
-- [ ] Task 3: `time_offline` structured result (req 3).
-- [ ] Task 4: `time_gate` and its tests (req 4, 5).
-- [ ] Task 5: README (req 6); run the slice command.
+- [x] Task 1: bounds and tests (req 1).
+- [x] Task 2: config and leaf (req 2).
+- [x] Task 3: `time_offline` structured result (req 3).
+- [x] Task 4: `time_gate` and its tests (req 4, 5).
+- [x] Task 5: README (req 6); run the slice command.
 - [ ] Task 6: measure and record (req 7); run the oracle.
 
 ## 4. The Negative Space (Constraints)

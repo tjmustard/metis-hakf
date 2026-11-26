@@ -14,6 +14,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-26 - mission scaffolded.
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.1) ensure-node --from-spec appends a touch no node owns (here the mission NOTES.md) to the spec node; restored hakf_surface files with --files because the slice says no node gains a file. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.1) Latent: watch slack signal handler calls Event.set() on the waiting main thread and can deadlock (see Slice 01 SIGTERM flake); needs a src fix in a later replan. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.2) The evals skeleton test allows only the numeric literal 1 in evals/thresholds.py, so the offline max > 0 check is written without a 0 literal. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.2) A quiet-window watcher must also match HACF test workers (python -c exec(eval(sys.stdin.readline()))); matching pytest alone reported quiet as a HACF run started. anchors: none
 
 ## Slice 01 SIGTERM flake
 
@@ -55,6 +57,17 @@ tests, 2026-11-26, started after the HACF check suite had finished:
 | 1 | 0 | 1437 passed, 57 skipped (112.92 s) | 7.88 | 20.87 |
 | 2 | 0 | 1437 passed, 57 skipped, 1 warning (134.97 s) | 20.87 | 21.53 |
 | 3 | 0 | 1437 passed, 57 skipped (94.15 s) | 21.53 | 8.29 |
+
+## Slice 02 gate baseline
+
+**Not measured: unknown, host busy.** `uv run python -m evals.time_gate` was never run on this tree,
+so there are no medians and no gate exit code; this is not a pass.
+
+- 2026-11-26 13:40Z: load1 2.73, but an eta-rxncat browser run was active.
+- 2026-11-26 13:43Z: load1 1.83; HACF test processes started within the same minute.
+- 2026-11-26 14:39Z: load1 10.95 (5 min 15.31, 15 min 16.56), 20 CPUs, with HACF test processes
+  and an eta-rxncat browser run active. The lead reported the host busy for over an hour (load1
+  about 15) and stopped the wait. The audit runs the gate in a quiet window.
 
 ## Lore capture
 

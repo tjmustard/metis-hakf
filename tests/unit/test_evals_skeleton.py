@@ -123,11 +123,17 @@ def dump(tmp_path, data) -> Path:
     return p
 
 
-def test_shipped_file_loads_and_every_leaf_is_measure():
+def test_shipped_file_loads_and_only_the_offline_leaves_enforce():
     t = load_thresholds(CONFIG)
     leaves = [leaf for g in thresholds.GROUPS for leaf in t.group(g).values()]
-    assert len(leaves) == 7 + 6 + 6 + 2
-    assert {leaf.status for leaf in leaves} == {"measure"}
+    assert len(leaves) == 7 + 6 + 6 + 3
+    measured = [leaf for g in thresholds.GROUPS if g != "offline" for leaf in t.group(g).values()]
+    assert {leaf.status for leaf in measured} == {"measure"}
+    assert {name: (leaf.max, leaf.status) for name, leaf in t.offline.items()} == {
+        "tier_a_fast_s": (15, "enforce"),
+        "tier_a_full_s": (120, "enforce"),
+        "busy_load1_per_cpu": (0.75, "enforce"),
+    }
     assert t.nli["cpu_p95_ms_batch16"].max is None
     assert t.nli["contradiction_recall"].min == 0.96
     assert "canon_leak_rate" in t.ux

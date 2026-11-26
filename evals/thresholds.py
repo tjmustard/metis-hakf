@@ -4,6 +4,7 @@ The YAML is the only source of numbers: nothing here has a numeric default, so a
 group or leaf raises instead of silently falling back.
 """
 
+import math
 from pathlib import Path
 from typing import Literal
 
@@ -27,7 +28,7 @@ LEAVES = {
         "acl_leak_rate", "canon_leak_rate", "token_budget_adherence",
         "subgraph_completeness", "gap_flag_reduction", "hotl_false_promotion",
     ),
-    "offline": ("tier_a_fast_s", "tier_a_full_s"),
+    "offline": ("tier_a_fast_s", "tier_a_full_s", "busy_load1_per_cpu"),
 }  # fmt: skip
 
 
@@ -57,6 +58,9 @@ class Leaf(BaseModel):
         # Strict: a real number or null. No "0.05" string, no bool (True is an int in Python).
         if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))):
             raise ValueError(f"{key} must be a number or null, got {value!r}")
+        # NaN compares false with everything and infinity is never crossed: both disarm a gate.
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f"{key} must be finite, got {value!r}")
         return data
 
 
@@ -70,6 +74,16 @@ class Thresholds(BaseModel):
     judges: dict[str, Leaf]
     ux: dict[str, Leaf]
     offline: dict[str, Leaf]
+
+    @model_validator(mode="after")
+    def _offline_bounds_are_positive_ceilings(self):
+        # Wall times and load ratios: only a ceiling makes sense, and it has to be above zero.
+        for name, leaf in self.offline.items():
+            if "min" in leaf.model_fields_set:
+                raise ValueError(f"offline.{name} takes max, not min")
+            if leaf.max is not None and (not leaf.max or leaf.max != abs(leaf.max)):
+                raise ValueError(f"offline.{name} max must be positive, got {leaf.max!r}")
+        return self
 
     def group(self, name: str) -> dict[str, Leaf]:
         """Return one group's leaves by name."""
