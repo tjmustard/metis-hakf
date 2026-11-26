@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: Offline 1491p/57s exit 0; time_gate table 0/10/11/12 pinned; gate baseline UNMEASURED (host busy), open before tag
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

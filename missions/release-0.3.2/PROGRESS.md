@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.3.2.1 | 01-test-hygiene | audited |  | 2026-11-26T13:37:30+00:00 audited |
-| OPR.0.3.2.2 | 02-gates-enforce | executed | OPR.0.3.2.1 | 2026-11-26T14:41:46+00:00 executed |
+| OPR.0.3.2.2 | 02-gates-enforce | audited | OPR.0.3.2.1 | 2026-11-26T18:12:32+00:00 audited |
 | OPR.0.3.2.3 | 03-mutator | compiled | OPR.0.3.2.2 | 2026-11-26T03:48:02+00:00 compiled |
 | OPR.0.3.2.4 | 04-mutation-routing | compiled | OPR.0.3.2.3 | 2026-11-26T03:48:02+00:00 compiled |
 | OPR.0.3.2.5 | 05-cassette-judge | compiled | OPR.0.3.2.4 | 2026-11-26T03:48:02+00:00 compiled |

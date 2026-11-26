@@ -69,6 +69,13 @@ so there are no medians and no gate exit code; this is not a pass.
   and an eta-rxncat browser run active. The lead reported the host busy for over an hour (load1
   about 15) and stopped the wait. The audit runs the gate in a quiet window.
 
+**Open before mission close / tag:** Slice 02 gate baseline unmeasured (host busy). `evals.time_gate`
+must give exit 0 once in a quiet window before the v0.3.2 tag (README: unknown never satisfies close
+or tag). Audit watcher, 2026-11-26: 14:43-15:42Z invalid (the auditor's eta-UMA check false-matched
+seat command lines); 15:43-16:27Z no quiet window (43 of 45 checks a HACF pytest check suite, 2 an eta
+browser run; load average 22.08/14.93/17.72 on 20 CPUs at 16:27Z). Lead decision B
+(qitem-20261126162803-a212283c): the slice closes on its tests.
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>

@@ -2,7 +2,7 @@
 id: OPR.0.3.2.2
 slice: 02-gates-enforce
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Reject non-finite threshold bounds, set Tier A-fast <= 15 s and Tier A 
 depends_on: [OPR.0.3.2.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/thresholds.py, evals/time_offline.py, evals/time_gate.py, config/evals.yaml, tests/unit/test_time_gate.py, tests/unit/test_tier_map.py, tests/unit/test_evals_skeleton.py, README.md, missions/release-0.3.2/NOTES.md]
