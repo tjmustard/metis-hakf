@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: builder: oracle exit 0 (615 passed, 10 skipped), ruff clean; 3b/4/5 fail on a positive-price copy
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

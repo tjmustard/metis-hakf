@@ -2,6 +2,7 @@
 
 import types
 
+from hakf.defaults import JUDGE_DEFAULTS
 from hakf.gates.budget import Price, PriceTable
 from hakf.live.preflight import check_cross_encoder, check_dspy, check_prices
 
@@ -156,12 +157,17 @@ def test_check_prices_unverified_needs_the_override():
     assert check_prices(t, ["a"], OVERRIDE) == []
 
 
-def test_check_prices_fails_the_shipped_placeholders():
-    from pathlib import Path
+def _write_placeholder_prices(root):
+    entry = "{input: 0.0, output: 0.0, source: null, as_of: null, unverified: true}"
+    lines = "".join(f"  {d['model']}: {entry}\n" for d in JUDGE_DEFAULTS)
+    (root / "config").mkdir()
+    (root / "config" / "prices.yaml").write_text("models:\n" + lines)
 
+
+def test_check_prices_fails_placeholder_prices(tmp_path):
     from hakf.gates.budget import load_prices
 
-    root = Path(__file__).resolve().parents[2]
-    table = load_prices(root)
+    _write_placeholder_prices(tmp_path)
+    table = load_prices(tmp_path)
     got = check_prices(table, table.models(), OVERRIDE)
     assert got and all("non-positive" in g for g in got)

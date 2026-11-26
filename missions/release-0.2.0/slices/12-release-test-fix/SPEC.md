@@ -10,7 +10,7 @@ intent: "Make the offline suite green after the v0.2.0 runbook is followed: plac
 depends_on: [OPR.0.2.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [tests/unit/test_triage.py, tests/unit/test_bench.py, tests/unit/test_budget.py, tests/unit/test_cli.py, tests/unit/test_live_preflight.py, tests/unit/test_live_harness.py, spec/compiled/architecture.yml]
@@ -97,14 +97,14 @@ module and no `conftest.py` change.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: run the oracle at `eb18223` and record the 6 failures (the baseline above).
-- [ ] Task 2: grep `tests/` for other repo-root reads of `config/*.yaml` and `benchmarks/*.json`;
+- [x] Task 1: run the oracle at `eb18223` and record the 6 failures (the baseline above).
+- [x] Task 2: grep `tests/` for other repo-root reads of `config/*.yaml` and `benchmarks/*.json`;
   record the hits in the proof.
-- [ ] Task 3: requirements 1-6, one test file at a time, running that file after each.
-- [ ] Task 4: show that each constructed-placeholder test still detects what it pinned. Revert the
+- [x] Task 3: requirements 1-6, one test file at a time, running that file after each.
+- [x] Task 4: show that each constructed-placeholder test still detects what it pinned. Revert the
   placeholder to a positive price in a scratch run and see requirements 3b, 4 and 5 fail; then
   restore. Record the commands and results in the proof.
-- [ ] Task 5: the oracle, fully green in this worktree with TJ's T0 and D1-D3 values in place.
+- [x] Task 5: the oracle, fully green in this worktree with TJ's T0 and D1-D3 values in place.
 
 ## 4. The Negative Space (Constraints)
 

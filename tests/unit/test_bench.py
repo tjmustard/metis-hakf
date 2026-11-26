@@ -97,4 +97,6 @@ def test_the_committed_v020_baseline_has_the_three_sections():
     record = json.loads(path.read_text())
     assert record["baseline_for"] == "v0.2.0"
     assert {"packet_ms", "stage_a_chunk_ms", "triage"} <= set(record)
-    assert record["triage"]["scorer"] == "mock" and record["triage"]["nodes"] > 0
+    scorer = record["triage"]["scorer"]
+    assert isinstance(scorer, str) and scorer
+    assert record["triage"]["nodes"] > 0

@@ -296,13 +296,25 @@ def test_redact_masks_partial_env_substrings():
 # ---- prices.yaml (R221) ----
 
 
-def test_packaged_prices_are_unverified_zero_placeholders():
+def _write_placeholder_prices(root: Path) -> None:
+    entry = {"input": 0.0, "output": 0.0, "source": None, "as_of": None, "unverified": True}
+    models = {d["model"]: dict(entry) for d in JUDGE_DEFAULTS}
+    (root / "config").mkdir(exist_ok=True)
+    (root / "config" / "prices.yaml").write_text(yaml.safe_dump({"models": models}))
+
+
+def test_shipped_prices_load_and_cover_the_default_judge_models():
     table = load_prices(CONFIG.parent)
+    assert table.models() == sorted(d["model"] for d in JUDGE_DEFAULTS)
+
+
+def test_placeholder_prices_load_as_unverified_zeros(tmp_path):
+    _write_placeholder_prices(tmp_path)
+    table = load_prices(tmp_path)
     assert table.models() == sorted(d["model"] for d in JUDGE_DEFAULTS)
     for m in table.models():
         p = table.price(m)
         assert (p.input, p.output, p.source, p.as_of, p.unverified) == (0.0, 0.0, None, None, True)
-    assert (CONFIG / "prices.yaml").read_text().startswith("# T0: TJ confirms")
 
 
 def test_missing_prices_is_an_empty_table(tmp_path):

@@ -27,6 +27,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.9) Running tests/live whole under HAKF_LIVE=1 also runs test_licence_refresh.py, which GETs pypi.org; target the three harness files by path when checking the no-input failure. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.10) dspy 3.5.0 LM("anthropic/x") construction reads no key and imports neither litellm nor anthropic; uv lock --offline rewrites only the [judge] specifier line. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.2.0.11) README claimed the CLI scorer default was cross-encoder; code default is mock since slice 05 (Q3 A). Runbook dollar spend is not stated: slice 09 records 30 shadow judge calls but no per-call prompt size. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.2.0.12) Tests outside slice 12 still read repo-root operator files: test_context_packets.py:103 pins config/packet.yaml to PacketConfig(), and test_cli.py _calibration_instance copies config/triage.yaml; an operator edit there can break the suite. anchors: none
 
 ## Lore capture
 
