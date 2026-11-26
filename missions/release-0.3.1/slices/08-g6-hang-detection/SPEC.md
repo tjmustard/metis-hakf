@@ -10,7 +10,7 @@ intent: "Replace G6's per-thread join(timeout=30) with progress-based stall dete
 depends_on: [OPR.0.3.1.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: [tests/integration/test_e2e_golden_8.py, missions/release-0.3.1/NOTES.md]
@@ -98,10 +98,10 @@ the largest gap they actually saw, so the margin is measured and not assumed.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: Rewrite G6's thread bookkeeping, barrier and join loop (reqs 1-4).
-- [ ] Task 2: Run the slice command, then G6 10× quiet and 10× contended (req 6).
-- [ ] Task 3: Run the deadlock-injection proof, cases (a) and (b) (req 5).
-- [ ] Task 4: Record the results in PROOF and NOTES; run the oracle.
+- [x] Task 1: Rewrite G6's thread bookkeeping, barrier and join loop (reqs 1-4).
+- [x] Task 2: Run the slice command, then G6 10× quiet and 10× contended (req 6).
+- [x] Task 3: Run the deadlock-injection proof, cases (a) and (b) (req 5).
+- [x] Task 4: Record the results in PROOF and NOTES; run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

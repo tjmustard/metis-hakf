@@ -23,6 +23,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) CHECKPOINT (usage limit) Start/base efb6eaf, uncommitted. Done: tasks 1-3 (evals/time_offline.py, README Test tiers + pyproject comments, tests/unit/test_tier_map.py; slice tests 27 passed exit 0, ruff check+format exit 0); progress=executing; SPEC boxes not yet ticked. Next: task 4 measure (golden_8 still in TIER_A_FAST_PATHS and README: lead requires its removal; remove with recorded reason, after or before measuring), NOTES section '## Slice 07 timing baseline', task 5 oracle, ensure-node, updater --from-diff efb6eaf, progress executed, commit, handoff. At 16:27 an eta-rxncat xtb job was running (~7-9 of 20 cores): host not quiet, check before timing. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) The usage-limit CHECKPOINT note above is superseded: slice 07 was finished in the same session. anchors: none
 - 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) ensure-node --from-spec put evals/time_offline.py and tests/unit/test_tier_map.py on hakf_scaffold; moved both to hakf_evals (the mission names it). missions/release-0.3.1/NOTES.md is already owned by hakf_golden_slice, so the updater flags that node dirty. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.8) CHECKPOINT (usage limit) Start/base 90c660f, uncommitted. Done: task 1 (G6 rewritten; ruff check+format exit 0), slice command 8 passed exit 0, G6 10/10 quiet and 10/10 contended pass, 0 busy processes left; progress=executing; no SPEC boxes ticked yet. Logs+harness: ~/.hacf/metis-hakf-hacf/data/g6-slice08/. Quiet batch had other-job load (load1 4-15; runs 3,7 slow). Next: deadlock proof a,b (deadlock.sh needs a fresh scratch copy at ./copy beside it; blocks reader-7 in case b), PROOF, NOTES '## Slice 08 G6 hang detection', oracle, ensure-node, updater --from-diff 90c660f, progress executed, commit, handoff. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.8) The usage-limit CHECKPOINT note above is superseded: slice 08 was built; see PROOF. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.8) A stalled G6 with 32 daemon readers still polling slows pytest's failure report by ~25 s; a stall check must release its pollers before raising. anchors: none
 
 ## Slice 03
 
@@ -384,3 +387,7 @@ eta load), `UV_OFFLINE=1 uv run --frozen pytest -q -p no:cacheprovider tests/int
 noted. The same test passed in all six full-suite timing runs above. For the lead and auditor to rule on.
 
 The `test_sigterm_to_a_real_process_exits_0` flake did not occur in these runs.
+
+## Slice 08 G6 hang detection
+
+G6 (R31-34, stall window 120 s): final code 10/10 quiet (elapsed 52.4-76.7 s, max_gap_s 7.3-13.1) and deadlock injection a/b fail naming the thread (121.3 s / 120.7 s from stall start to exit); 10/10 under the all-core niced loop (elapsed 38.2-83.6 s, max_gap_s 1.8-9.7) on the pre-fix code only. Detail and caveats: slice 08 PROOF.

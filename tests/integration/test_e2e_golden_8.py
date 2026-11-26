@@ -339,9 +339,14 @@ def test_e2e_06_snapshot_isolation_under_32_readers(tmp_path):
 
     Each reader has its own ``Surface`` on its own zero-step clock. It reads once before a barrier
     and must see revision N; the promoter waits on that barrier, promotes N -> N+1 once, then
-    signals. After it sees the signal each reader does exactly 20 more reads. The elapsed time is
-    printed and never asserted.
+    signals. After it sees the signal each reader does exactly 20 more reads.
+
+    The hang bound is "no stage completed for ``STALL_S`` s", not a bound on total run time: a slow
+    host passes, a deadlock fails (R31-34). Reads in the polling loop are not stages, so a stuck
+    promoter is caught while the readers keep reading. The elapsed time and the largest gap between
+    two stage completions are printed and never asserted.
     """
+    STALL_S = 120  # seconds without any completed stage before the threads count as hung
     world = chem_world(tmp_path, gold=True)
     world.add_source(GAP_SOURCE)
     report = world.curate(world.ingest())
@@ -349,14 +354,28 @@ def test_e2e_06_snapshot_isolation_under_32_readers(tmp_path):
     n = world.store.current().revision
     assert n == 1
 
-    barrier = threading.Barrier(READERS + 1, timeout=30)
+    barrier = threading.Barrier(READERS + 1)  # no timeout: the stall check bounds every wait
     promoted = threading.Event()
+    abandoned = threading.Event()  # set on a stall, so the polling readers stop and pytest can exit
     errors: dict[str, BaseException] = {}
     seen: dict[int, list[int]] = {i: [] for i in range(READERS)}
     first: dict[int, int] = {}
     promoted_to: list[int] = []
+    progress_lock = threading.Lock()
+    last_stage: dict[str, str] = {}
+    progress = {"at": 0.0, "max_gap_s": 0.0}  # "at" is the monotonic time of the last completion
+
+    def completed(stage: str) -> None:
+        with progress_lock:
+            now = time.monotonic()
+            if last_stage:  # a gap runs between two completions, not from the start
+                progress["max_gap_s"] = max(progress["max_gap_s"], now - progress["at"])
+            progress["at"] = now
+            last_stage[threading.current_thread().name] = stage
 
     def read_once(surface: Surface, i: int) -> None:
+        if abandoned.is_set():
+            raise RuntimeError("G6 abandoned after a stall")
         packet = surface.assemble_context_packet("descriptor reliability for screening")
         flow = surface.resolve_workflow(DESCRIPTOR_SOP)
         seen[i] += [packet.revision, flow.revision]
@@ -368,37 +387,61 @@ def test_e2e_06_snapshot_isolation_under_32_readers(tmp_path):
             read_once(surface, i)
             first[i] = seen[i][0]
             assert set(seen[i]) == {n}, "a pre-barrier read must see revision N"
+            completed("pre-barrier read")
             barrier.wait()
+            completed("passed the barrier")
             read_once(surface, i)
             while not promoted.wait(timeout=0.002):  # an event wait, not a sleep: wakes on set
                 read_once(surface, i)
-            for _ in range(EXTRA_READS):
+            for k in range(EXTRA_READS):
                 read_once(surface, i)
+                completed(f"post-promote read {k + 1}/{EXTRA_READS}")
+            completed("finished")
         except BaseException as exc:  # noqa: BLE001 - collected per thread and asserted below
+            barrier.abort()  # the others fail fast instead of waiting out the stall window
             errors[f"reader-{i}"] = exc
 
     def promoter() -> None:
         try:
             barrier.wait()
+            completed("passed the barrier")
             promoted_to.append(world.approve(report.bundle_id))
+            completed("world.approve returned")
+            completed("finished")
         except BaseException as exc:  # noqa: BLE001
+            barrier.abort()
             errors["promoter"] = exc
         finally:
             promoted.set()
 
     threads = [
-        threading.Thread(target=reader, args=(i,), name=f"reader-{i}") for i in range(READERS)
+        threading.Thread(target=reader, args=(i,), name=f"reader-{i}", daemon=True)
+        for i in range(READERS)
     ]
-    threads.append(threading.Thread(target=promoter, name="promoter"))
+    threads.append(threading.Thread(target=promoter, name="promoter", daemon=True))
     started = time.perf_counter()
+    progress["at"] = time.monotonic()
     for t in threads:
         t.start()
-    for t in threads:
-        t.join(timeout=30)
+    while alive := [t for t in threads if t.is_alive()]:
+        alive[0].join(timeout=0.5)  # a short poll, so a stall is noticed whichever thread hangs
+        with progress_lock:
+            stalled = time.monotonic() - progress["at"]
+            hung = [
+                f"{t.name} (last stage: {last_stage.get(t.name, 'none')})"
+                for t in threads
+                if t.is_alive()
+            ]
+        if hung and stalled >= STALL_S:
+            abandoned.set()
+            promoted.set()  # wakes the readers' poll; their next read raises
+            raise AssertionError(
+                f"stall: no stage completed for {stalled:.1f} s; live threads: {', '.join(hung)}"
+            )
     elapsed = time.perf_counter() - started
-    hung = [t.name for t in threads if t.is_alive()]
-    print(f"G6 elapsed {elapsed:.2f}s with {READERS} readers")  # reported, never asserted
-    assert not hung, f"threads did not finish within 30 s: {hung}"
+    print(  # reported, never asserted
+        f"G6 elapsed {elapsed:.2f}s with {READERS} readers, max_gap_s {progress['max_gap_s']:.2f}"
+    )
     assert errors == {}, errors
 
     assert promoted_to == [n + 1]

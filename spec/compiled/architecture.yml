@@ -1002,7 +1002,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1052,14 +1052,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.1.7
+    last_slice: OPR.0.3.1.8
   review:
     reviewed_at: '2026-11-26T01:02:54+00:00'
     reviewed_by: audit:OPR.0.3.1.7
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1106,14 +1106,14 @@ nodes:
   spec_refs:
   - OPR.0.2.0.9
   provenance:
-    last_slice: OPR.0.3.1.7
+    last_slice: OPR.0.3.1.8
   review:
     reviewed_at: '2026-11-26T01:02:54+00:00'
     reviewed_by: audit:OPR.0.3.1.7
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - evals/__init__.py
   - evals/schemas.py
@@ -1175,7 +1175,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.1.7
+    last_slice: OPR.0.3.1.8
   review:
     reviewed_at: '2026-11-26T01:02:54+00:00'
     reviewed_by: audit:OPR.0.3.1.7
