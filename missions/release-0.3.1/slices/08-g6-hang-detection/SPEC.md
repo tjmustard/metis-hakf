@@ -2,7 +2,7 @@
 id: OPR.0.3.1.8
 slice: 08-g6-hang-detection
 mission: release-0.3.1
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Replace G6's per-thread join(timeout=30) with progress-based stall dete
 depends_on: [OPR.0.3.1.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_golden_slice
 parent: null
 hacf_touches: [tests/integration/test_e2e_golden_8.py, missions/release-0.3.1/NOTES.md]

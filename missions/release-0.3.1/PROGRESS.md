@@ -20,5 +20,5 @@
 | OPR.0.3.1.5 | 05-nli-calibration-pairs | audited | OPR.0.3.1.1, OPR.0.3.1.4 | 2026-11-25T22:10:55+00:00 audited |
 | OPR.0.3.1.6 | 06-golden-8 | audited | OPR.0.3.1.4 | 2026-11-25T22:54:53+00:00 audited |
 | OPR.0.3.1.7 | 07-tier-map-and-timing | audited | OPR.0.3.1.2, OPR.0.3.1.5, OPR.0.3.1.6 | 2026-11-26T01:03:37+00:00 audited |
-| OPR.0.3.1.8 | 08-g6-hang-detection | executed | OPR.0.3.1.6 | 2026-11-26T12:15:41+00:00 executed |
+| OPR.0.3.1.8 | 08-g6-hang-detection | audited | OPR.0.3.1.6 | 2026-11-26T13:05:53+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

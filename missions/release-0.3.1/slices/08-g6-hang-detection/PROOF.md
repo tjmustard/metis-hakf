@@ -118,6 +118,8 @@ Pre-fix code: (a) exit 1, stall reported at 120.2 s, **145.8 s from block to exi
 
 ## Artifacts
 
+- proof/08-qa.md - qa PASS: G6 10/10 under all-core contention on final f2156f2 (max_gap_s <=6.67 vs STALL_S 120); deadlock a/b fail naming the thread within 135 s
+
 ## Residue / caveats
 
 - **No contended run exists on the final code.** The re-run waited behind an `eta-rxncat` UMA job and HACF test runs,

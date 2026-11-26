@@ -1002,7 +1002,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1037,8 +1037,8 @@ nodes:
     by evals.corpus.publish_gold). 0.3.1.6: test_e2e_golden_8.py, the Golden 8 on
     chem-cat copies: bootstrap cap 8 and packet budget; gap flag resolved; dedup and
     numeric CONTRADICTION (corpus and synthetic); supersede vs equal-authority escalate;
-    regression veto; 32 readers across one promote; HITL->HOTL->demote; CanonGuard
-    and the inter-edge ACL leak check.
+    regression veto; 32 readers across one promote (0.3.1.8: hang = no stage for STALL_S=120
+    s); HITL->HOTL->demote; CanonGuard and the inter-edge ACL leak check.
   inputs:
   - data_type: example_instance_sources
     external: examples_reaction_screening
@@ -1054,12 +1054,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.8
   review:
-    reviewed_at: '2026-11-26T01:02:54+00:00'
-    reviewed_by: audit:OPR.0.3.1.7
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-26T13:05:35+00:00'
+    reviewed_by: audit:OPR.0.3.1.8
+    summary: patched description
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1108,12 +1108,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.8
   review:
-    reviewed_at: '2026-11-26T01:02:54+00:00'
-    reviewed_by: audit:OPR.0.3.1.7
+    reviewed_at: '2026-11-26T13:05:35+00:00'
+    reviewed_by: audit:OPR.0.3.1.8
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - evals/__init__.py
   - evals/schemas.py
@@ -1177,6 +1177,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.1.8
   review:
-    reviewed_at: '2026-11-26T01:02:54+00:00'
-    reviewed_by: audit:OPR.0.3.1.7
-    summary: patched description, outputs
+    reviewed_at: '2026-11-26T13:05:35+00:00'
+    reviewed_by: audit:OPR.0.3.1.8
+    summary: reviewed; nothing patched
