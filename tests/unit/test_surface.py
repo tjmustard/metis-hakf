@@ -279,6 +279,7 @@ import signal  # noqa: E402
 import subprocess  # noqa: E402
 import sys  # noqa: E402
 import textwrap  # noqa: E402
+import threading  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import yaml  # noqa: E402
@@ -442,6 +443,33 @@ cli.app()
 """
 
 
+# Wall budgets for the real child: a hang fails with a message instead of blocking the suite. On an
+# idle host "ready" took at most 0.23 s and the exit after SIGTERM at most 0.07 s (10 runs).
+READY_S = 60
+EXIT_S = 60
+
+
+def _kill_and_stderr(proc: subprocess.Popen) -> str:
+    """Kill the child, then return its stderr (reading it from a live child would block)."""
+    proc.kill()
+    return proc.communicate()[1]
+
+
+def _await_ready(proc: subprocess.Popen) -> None:
+    """Wait at most ``READY_S`` for the child's "ready" line."""
+    assert proc.stdout is not None
+    lines: list[str] = []
+    reader = threading.Thread(target=lambda: lines.append(proc.stdout.readline()), daemon=True)
+    reader.start()
+    reader.join(READY_S)
+    if reader.is_alive():
+        proc.kill()  # closes the pipe's write end, which releases the reader thread
+        reader.join()
+        pytest.fail(f"child not ready within READY_S={READY_S}s:\n{_kill_and_stderr(proc)}")
+    if lines[0].strip() != "ready":
+        pytest.fail(f"child printed {lines[0]!r}, not 'ready':\n{_kill_and_stderr(proc)}")
+
+
 def test_sigterm_to_a_real_process_exits_0(tmp_path):
     root = tmp_path / "inst"
     root.mkdir()
@@ -458,11 +486,14 @@ def test_sigterm_to_a_real_process_exits_0(tmp_path):
         cwd=repo,
     )
     try:
-        assert proc.stdout is not None
         # connect() prints "ready" once the signal handlers are installed
-        assert proc.stdout.readline().strip() == "ready", proc.stderr.read() if proc.stderr else ""
+        _await_ready(proc)
         proc.send_signal(signal.SIGTERM)
-        out, err = proc.communicate(timeout=60)
+        try:
+            _, err = proc.communicate(timeout=EXIT_S)
+        except subprocess.TimeoutExpired:
+            stderr = _kill_and_stderr(proc)
+            pytest.fail(f"child still running EXIT_S={EXIT_S}s after SIGTERM:\n{stderr}")
     finally:
         if proc.poll() is None:
             proc.kill()

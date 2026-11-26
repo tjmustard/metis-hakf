@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.3.2.1 | 01-test-hygiene | compiled |  | 2026-11-26T03:48:01+00:00 compiled |
+| OPR.0.3.2.1 | 01-test-hygiene | executed |  | 2026-11-26T13:33:10+00:00 executed |
 | OPR.0.3.2.2 | 02-gates-enforce | compiled | OPR.0.3.2.1 | 2026-11-26T03:48:01+00:00 compiled |
 | OPR.0.3.2.3 | 03-mutator | compiled | OPR.0.3.2.2 | 2026-11-26T03:48:02+00:00 compiled |
 | OPR.0.3.2.4 | 04-mutation-routing | compiled | OPR.0.3.2.3 | 2026-11-26T03:48:02+00:00 compiled |

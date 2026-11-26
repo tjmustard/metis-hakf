@@ -12,6 +12,49 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-26 - mission scaffolded.
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.1) ensure-node --from-spec appends a touch no node owns (here the mission NOTES.md) to the spec node; restored hakf_surface files with --files because the slice says no node gains a file. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.2.1) Latent: watch slack signal handler calls Event.set() on the waiting main thread and can deadlock (see Slice 01 SIGTERM flake); needs a src fix in a later replan. anchors: none
+
+## Slice 01 SIGTERM flake
+
+- **Mode: not reproduced.** 20 runs of the unchanged `test_sigterm_to_a_real_process_exits_0` (at
+  1ceb3b3), niced, beside a niced full suite on 2026-11-26: 20/20 passed, load1 7.75-9.69 (20 cores),
+  call time 0.18-0.27 s. No readiness hang, no `communicate` timeout, no non-zero exit. The one
+  recorded failure (v0.3.0, 21:11Z, followups) left no output, so its failing step is unknown. The
+  background suite passed (1435 passed, 57 skipped).
+- **Unloaded timing** (10 runs of the same child, load1 3.22): spawn to "ready" 0.17-0.23 s; SIGTERM to
+  exit 0.023-0.069 s. `EXIT_S = 60` and `READY_S = 60` are far above 4x those; `EXIT_S` keeps the old 60 s.
+- **After hardening:** 20/20 niced runs of the changed test passed while the HACF project's check suite
+  (`pytest -n 10`) was running, load1 3.69-7.50. Forced failures (scratch script, stand-in children)
+  fail with the budget name and the child's stderr for a readiness hang and an exit hang; a wrong first
+  line fails with that line and the stderr.
+- **Open, not observed (product, `src/` untouched, R31-07):** `hakf watch slack`
+  (`src/hakf/cli.py`, the `signal.signal(..., stop.set())` line) calls `Event.set()` from a signal
+  handler while the main thread loops in `stop_event.wait()` (`connectors/slack.py`, `run`). On CPython
+  3.12 a signal landing while `wait()` holds the Event's non-reentrant condition lock deadlocks the
+  handler. A scratch script that signals itself while holding `Event._cond` hung until `timeout 5`
+  (exit 124). That shows the mechanism, not that it caused the recorded flake. If it did, the test would
+  now fail on `EXIT_S`.
+
+## Slice 01 scanner timing
+
+- Before: `time.perf_counter()` (wall) around `scan(text)` with a 0.5 s bound. It failed once for
+  `[keywords]` in a full suite at load1 ~17.7 and passed alone: wall time includes waiting for a CPU.
+- After: `time.process_time()` around the same call, same 0.5 s bound for every case. Catastrophic
+  backtracking is CPU work, so it still trips the bound. `process_time` counts all threads of the test
+  process, so a busy leftover thread could still inflate it.
+- Slowest case niced at load1 1.95: `keywords`, CPU 0.079 s (wall 0.079 s); every other case <= 0.002 s.
+
+## Slice 01 loaded full-suite runs
+
+Three consecutive runs of `nice -n 10 env UV_OFFLINE=1 uv run --frozen pytest -q` on the changed
+tests, 2026-11-26, started after the HACF check suite had finished:
+
+| Run | Exit | Result | load1 start | load1 end |
+|---|---|---|---|---|
+| 1 | 0 | 1437 passed, 57 skipped (112.92 s) | 7.88 | 20.87 |
+| 2 | 0 | 1437 passed, 57 skipped, 1 warning (134.97 s) | 20.87 | 21.53 |
+| 3 | 0 | 1437 passed, 57 skipped (94.15 s) | 21.53 | 8.29 |
 
 ## Lore capture
 

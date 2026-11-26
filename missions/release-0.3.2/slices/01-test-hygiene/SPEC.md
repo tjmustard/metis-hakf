@@ -10,7 +10,7 @@ intent: "Root-cause and bound the test_surface SIGTERM flake, bound the scanner 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_surface
 parent: null
 hacf_touches: [tests/unit/test_surface.py, tests/unit/test_context_packets.py, tests/unit/test_scanner.py, missions/release-0.3.2/NOTES.md]
@@ -71,12 +71,12 @@ so task 1 records it before changing anything.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: reproduce and record the failure mode (req 1).
-- [ ] Task 2: bounded readiness and exit budgets (req 2).
-- [ ] Task 3: packet default test (req 3).
-- [ ] Task 4: scanner timing on CPU time (req 4).
-- [ ] Task 5: three loaded full-suite runs; NOTES (req 5).
-- [ ] Task 6: run the oracle.
+- [x] Task 1: reproduce and record the failure mode (req 1).
+- [x] Task 2: bounded readiness and exit budgets (req 2).
+- [x] Task 3: packet default test (req 3).
+- [x] Task 4: scanner timing on CPU time (req 4).
+- [x] Task 5: three loaded full-suite runs; NOTES (req 5).
+- [x] Task 6: run the oracle.
 
 ## 4. The Negative Space (Constraints)
 
