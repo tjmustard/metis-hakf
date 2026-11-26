@@ -26,6 +26,7 @@
 - [🧭 Status & Roadmap](#-status--roadmap)
 - [📦 Install and run](#-install-and-run)
 - [🧪 Running the tests](#-running-the-tests)
+- [🚦 Test tiers](#-test-tiers)
 - [🔬 Live run (TJ only)](#-live-run-tj-only)
 - [🔌 Connectors (v0.3.0)](#-connectors-v030)
 - [🛡️ Secret scanner and quarantine](#️-secret-scanner-and-quarantine)
@@ -199,6 +200,41 @@ UV_OFFLINE=1 uv run --frozen pytest
 Tests marked `live` skip unless `HAKF_LIVE=1`. `python3 scripts/licence_refresh.py` (network
 allowed) proposes allowlist entries for locked packages that have none; it never writes the
 allowlist.
+
+## 🚦 Test tiers
+
+The tiers are names over the existing pytest markers and paths. Tier times are measured, and nothing
+enforces them in v0.3.1.
+
+| Tier | What runs | How |
+|---|---|---|
+| Tier A | The default offline suite | `UV_OFFLINE=1 uv run --frozen pytest` |
+| Tier A-fast | The named paths below, a subset of Tier A | `UV_OFFLINE=1 uv run --frozen pytest` followed by the paths |
+| Tier B | Tests marked `live_offline`: live inputs, no network, socket guard on | By file name with `HAKF_LIVE=1` (see T3) |
+| Tier C | Tests marked `live`: network or credentials | By file name with `HAKF_LIVE=1`; TJ only |
+
+`extras` belongs to no tier: those tests need the `[slack]` and `[github]` extras and run in
+`.venv-extras` with `-m extras`.
+
+Tier A-fast paths:
+
+- `tests/unit/test_corpus_guard.py`
+- `tests/unit/test_git_store.py`
+- `tests/unit/test_canon.py`
+- `tests/unit/test_context_packets.py`
+- `tests/unit/test_surface.py`
+- `tests/unit/test_triage.py`
+- `tests/unit/test_trust.py`
+- `tests/unit/test_stage_a.py`
+
+The Golden 8 file (under `tests/integration/`) is left out of Tier A-fast because it alone takes far
+longer than the 15 s target. It stays in Tier A.
+
+To time Tier A and Tier A-fast (three runs each, with the machine facts):
+
+```bash
+uv run python -m evals.time_offline
+```
 
 ## 🔬 Live run (TJ only)
 

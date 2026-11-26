@@ -10,7 +10,7 @@ intent: "Name Tier A, A-fast, B and C on the existing markers in README and pypr
 depends_on: [OPR.0.3.1.2, OPR.0.3.1.5, OPR.0.3.1.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_scaffold
 parent: null
 hacf_touches: [README.md, pyproject.toml, evals/time_offline.py, tests/unit/test_tier_map.py, missions/release-0.3.1/NOTES.md]
@@ -65,11 +65,11 @@ the measurement; three runs, median and minimum, and the load average are record
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `evals/time_offline.py` (req 2).
-- [ ] Task 2: README section and `pyproject.toml` comments (req 1).
-- [ ] Task 3: `tests/unit/test_tier_map.py` (req 3); run the slice command.
-- [ ] Task 4: measure, trim if needed, record (req 4).
-- [ ] Task 5: run the oracle.
+- [x] Task 1: `evals/time_offline.py` (req 2).
+- [x] Task 2: README section and `pyproject.toml` comments (req 1).
+- [x] Task 3: `tests/unit/test_tier_map.py` (req 3); run the slice command.
+- [x] Task 4: measure, trim if needed, record (req 4).
+- [x] Task 5: run the oracle.
 
 ## 4. The Negative Space (Constraints)
 

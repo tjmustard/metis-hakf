@@ -1089,3 +1089,7 @@ New (2026-11-25):
   - **Plan edits (MP-01..MP-06):** validate rationale and done-when; the Golden 8 sentence; the
     "Z > 36" example replaced by the corrected couplings; `extras` outside the tiers; numeric divergence
     from corpus values plus synthetic literals; "pre-build step" reworded; the R31-07 stop rule.
+- **2026-11-25, v0.3.1 slice 07 (OPR.0.3.1.7), offline timing baseline:** Tier A median 91.26 s (min 89.96,
+  1435 passed, 57 skipped); Tier A-fast median 3.31 s (min 3.28, 266 passed), Golden 8 file excluded. Measured
+  in a held-quiet window (load1 10.77 residual at start, 2.54 at end, 20 cores). Nothing enforced (TE Q4);
+  detail and an earlier contaminated run in `missions/release-0.3.1/NOTES.md` "Slice 07 timing baseline". For TJ's T3.

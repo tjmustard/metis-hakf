@@ -20,6 +20,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.4) A gold quote must sit on ONE line of its source (restated bullets wrap at about 100 columns) and be at most 40 words, so policy sentences are written one per line and short enough to quote whole; the provenance gate silently passes an unknown source id, so the tests compare the id sets instead of trusting ok. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.5) Seed pair nli-005 premise lacks the 5,600-reaction count; the gold Context sentence only says "radical test set", so the count is dropped from the hypothesis. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.1.6) A Surface read is about 45 ms of GIL-bound YAML parsing, so 32 readers x 22 reads make the G6 test about 52 s; readers wait on the promote Event with a short timeout instead of spinning, which changes nothing in elapsed time. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) CHECKPOINT (usage limit) Start/base efb6eaf, uncommitted. Done: tasks 1-3 (evals/time_offline.py, README Test tiers + pyproject comments, tests/unit/test_tier_map.py; slice tests 27 passed exit 0, ruff check+format exit 0); progress=executing; SPEC boxes not yet ticked. Next: task 4 measure (golden_8 still in TIER_A_FAST_PATHS and README: lead requires its removal; remove with recorded reason, after or before measuring), NOTES section '## Slice 07 timing baseline', task 5 oracle, ensure-node, updater --from-diff efb6eaf, progress executed, commit, handoff. At 16:27 an eta-rxncat xtb job was running (~7-9 of 20 cores): host not quiet, check before timing. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) The usage-limit CHECKPOINT note above is superseded: slice 07 was finished in the same session. anchors: none
+- 2026-11-26 [field-note] (agent:hyper-execute, slice OPR.0.3.1.7) ensure-node --from-spec put evals/time_offline.py and tests/unit/test_tier_map.py on hakf_scaffold; moved both to hakf_evals (the mission names it). missions/release-0.3.1/NOTES.md is already owned by hakf_golden_slice, so the updater flags that node dirty. anchors: none
 
 ## Slice 03
 
@@ -317,3 +320,67 @@ scenarios pass, none xfail or skip, `src/`, `uv.lock`, `test_golden_slice.py` an
 3. G3 (b) builds an in-memory synthetic node by copying a gold node with provenance removed; it is never published and
    carries no DOI.
 4. ensure-node: `tests/integration/test_e2e_golden_8.py` was added to `hakf_golden_slice`; no path was skipped.
+
+## Slice 07 timing baseline
+
+**Baseline (run 2): `uv run python -m evals.time_offline`, 3 runs per tier, 2026-11-26 00:49:01Z to 00:53:44Z, in the quiet
+window the lead arranged (eta's heavy runs and the v0.2.0 T3 job held). Exit 0. Nothing is enforced (TE Q4).**
+
+| Tier | median wall s | min wall s | pytest s (median) | passed | skipped |
+|---|---|---|---|---|---|
+| Tier A (full) | 91.26 | 89.96 | 91.06 | 1435 | 57 |
+| Tier A-fast | 3.31 | 3.28 | 3.16 | 266 | 0 |
+
+Full output:
+
+```text
+cpu='Intel(R) Core(TM) Ultra 7 265' nproc=20 python=3.12.16 uv=0.13.8 load1=10.77 mem_available_gib=11.7
+# tier_a_full_s run 1/3: wall=92.17 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 91.96}
+# tier_a_full_s run 2/3: wall=91.26 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 91.06}
+# tier_a_full_s run 3/3: wall=89.96 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 89.76}
+tier_a_full_s_median=91.26 min=89.96 pytest_s=91.06 passed=1435 skipped=57
+# tier_a_fast_s run 1/3: wall=3.32 exit=0 {'passed': 266, 'pytest_s': 3.16}
+# tier_a_fast_s run 2/3: wall=3.31 exit=0 {'passed': 266, 'pytest_s': 3.16}
+# tier_a_fast_s run 3/3: wall=3.28 exit=0 {'passed': 266, 'pytest_s': 3.13}
+tier_a_fast_s_median=3.31 min=3.28 pytest_s=3.16 passed=266 skipped=0
+cpu='Intel(R) Core(TM) Ultra 7 265' nproc=20 python=3.12.16 uv=0.13.8 load1=2.54 mem_available_gib=11.9
+```
+
+Load and concurrent jobs for run 2:
+
+- Start: load1 10.77 (load5 15.31), MemAvailable 11.7 GiB: **residual load average from the run before the window**; no
+  other heavy process was in the top of `ps` at 00:49:01Z. End: load1 2.54, MemAvailable 11.9 GiB (20 cores).
+- A 10 s sampler (processes over 150 % CPU, not matching this repo's own command lines) logged one line, at 00:50:11Z
+  during full run 1: `1013 [python]`. Its command line was not visible, so its owner is unknown.
+- The lead reports eta's scribe ran one small unit-test file (94 tests, a few seconds) at about 00:48Z, before this run
+  started; eta was otherwise held until 01:00Z.
+
+**Run 1 (CONTAMINATED, kept for the record).** Same command, 00:41:32Z to 00:46:34Z, exit 0: Tier A median 90.70 s
+(min 89.29); Tier A-fast median 4.26 s (min 3.99). An `eta-rxncat` pytest run (about 17 of 20 cores; start read as about
+00:42Z from its elapsed time) overlapped it; load1 went from 0.29 to 24.31, MemAvailable 12.7 to 12.2 GiB. T3 was held.
+
+```text
+cpu='Intel(R) Core(TM) Ultra 7 265' nproc=20 python=3.12.16 uv=0.13.8 load1=0.29 mem_available_gib=12.7
+# tier_a_full_s run 1/3: wall=109.49 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 109.29}
+# tier_a_full_s run 2/3: wall=89.29 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 89.07}
+# tier_a_full_s run 3/3: wall=90.70 exit=0 {'passed': 1435, 'skipped': 57, 'pytest_s': 90.4}
+tier_a_full_s_median=90.70 min=89.29 pytest_s=90.40 passed=1435 skipped=57
+# tier_a_fast_s run 1/3: wall=3.99 exit=0 {'passed': 266, 'pytest_s': 3.8}
+# tier_a_fast_s run 2/3: wall=4.90 exit=0 {'passed': 266, 'pytest_s': 4.63}
+# tier_a_fast_s run 3/3: wall=4.26 exit=0 {'passed': 266, 'pytest_s': 4.08}
+tier_a_fast_s_median=4.26 min=3.99 pytest_s=4.08 passed=266 skipped=0
+cpu='Intel(R) Core(TM) Ultra 7 265' nproc=20 python=3.12.16 uv=0.13.8 load1=24.31 mem_available_gib=12.2
+```
+
+**Golden 8 left out of Tier A-fast.** `tests/integration/test_e2e_golden_8.py` was removed from the mission 5.4 path list
+before measuring (lead's dispatch for this slice), so the first measurement is of the eight remaining files; the list
+with Golden 8 was not timed. Evidence for the cost: slice 06 measured G6 alone at 51.4 s to 56.1 s, and the whole file
+took 41.67 s in the run below, both far above the 15 s target. No test was removed from the suite.
+
+**G6 failure under load (not xfailed, no change made).** Right after run 1 (00:46:34Z to 00:47:16Z, same
+eta load), `UV_OFFLINE=1 uv run --frozen pytest -q -p no:cacheprovider tests/integration/test_e2e_golden_8.py` exited 1:
+`test_e2e_06_snapshot_isolation_under_32_readers` failed with `AssertionError: threads did not finish within 30 s:
+['reader-0']` (G6 elapsed 39.13 s); the other 7 passed. This is the per-thread `join(timeout=30)` fragility slice 06
+noted. The same test passed in all six full-suite timing runs above. For the lead and auditor to rule on.
+
+The `test_sigterm_to_a_real_process_exits_0` flake did not occur in these runs.
