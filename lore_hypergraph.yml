@@ -8,7 +8,7 @@ nodes:
   type: decision
   title: HyperNetX out of core; own incidence index; opt-in [hnx] extra with igraph
     as the only GPL exception
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -39,7 +39,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:00:15+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 998a95749ba090d31881bf66da41822f427cbbcdea90886a2a2549598a75a0c1
+    nonce: 0a5a6d84d63db419784c98921cdf1259
   history:
   - at: '2026-11-25T06:32:50+00:00'
     from: null
@@ -47,11 +55,18 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:00:15+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 0a5a6d84d63db419784c98921cdf1259
 - id: ADR-0002
   type: decision
   title: 'Licence policy: permissive allowlist, MPL-2.0 only as an unmodified separate
     dependency, CPU-only torch'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -80,7 +95,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:00:29+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 49866f8cd2dbe6f7004da14f5f11ddb8572482e957df6cfa24bf777ad163d440
+    nonce: 0bbe7a682dc9554465def4e7436ff15a
   history:
   - at: '2026-11-25T06:33:07+00:00'
     from: null
@@ -88,10 +111,17 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:00:29+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 0bbe7a682dc9554465def4e7436ff15a
 - id: ADR-0003
   type: decision
   title: kinetic_sop requires both projections, context_projection.summary and self_cross_relations
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -118,7 +148,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:00:47+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: bb02da00041b020c905f25495930bf2edcf0489d95531dcdee00dc0ed0864a8d
+    nonce: c32cdd63c0132551373e9d35c3efd68a
   history:
   - at: '2026-11-25T06:33:07+00:00'
     from: null
@@ -126,10 +164,17 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:00:47+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce c32cdd63c0132551373e9d35c3efd68a
 - id: ADR-0004
   type: decision
   title: Versioned node files; supersedes is compiled only
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -159,7 +204,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:00:59+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 14bd8fb7272b7ce7b5ce4b450688c0bb8f968a12b5b933ccfff1f63155f163e4
+    nonce: a1b1cfd2fc4197adeb4090eef73df803
   history:
   - at: '2026-11-25T06:33:07+00:00'
     from: null
@@ -167,11 +220,18 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:00:59+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce a1b1cfd2fc4197adeb4090eef73df803
 - id: ADR-0005
   type: decision
   title: Node trust_state is a staging-time stamp; live trust comes from the snapshot
     ledger
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -200,7 +260,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:01:10+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 5afa1ceabf88df30f0dad4ec1bf1c49288f23193155dd781f23ba229a5084d2b
+    nonce: 84caca5cf0b7c26ccd51b3e2d6894333
   history:
   - at: '2026-11-25T06:33:07+00:00'
     from: null
@@ -208,10 +276,17 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:01:10+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 84caca5cf0b7c26ccd51b3e2d6894333
 - id: ADR-0006
   type: decision
   title: Flags resolve through an append-only log; HOTL means curator auto-promotion
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -240,7 +315,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:01:19+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2b6a5b4575448cc4f17ca3dc7b641be970f62c0078d1c79728b4a3fccd6bf0b3
+    nonce: 312b3c84013a841f5d709d42a1af3188
   history:
   - at: '2026-11-25T06:33:07+00:00'
     from: null
@@ -248,10 +331,17 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:01:19+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 312b3c84013a841f5d709d42a1af3188
 - id: ADR-0007
   type: decision
   title: Human verbs need an injected confirmer; Canon drift detected by hash
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -280,7 +370,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:01:30+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: bd3e514bcb0809312cc48c32fbe1fddcfb6fa016c95648f94555382dce3b8969
+    nonce: bd8bbadfe692328fa2efeeb4e80b1c71
   history:
   - at: '2026-11-25T06:33:08+00:00'
     from: null
@@ -288,11 +386,18 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:01:30+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce bd8bbadfe692328fa2efeeb4e80b1c71
 - id: ADR-0008
   type: decision
   title: 'ACL: intersection visibility, edges need all endpoints, scopes bound at
     launch'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -321,7 +426,15 @@ nodes:
     source: missions/release-0.1.0/SPEC.md
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:01:41+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: f8acb88c4f93c88b6bbc726e94bbdea67b9befa713ec37da1852d543b4aacb36
+    nonce: 313895bf691cba0e867225111a1a4df6
   history:
   - at: '2026-11-25T06:33:08+00:00'
     from: null
@@ -329,11 +442,18 @@ nodes:
     by: agent
     warrant: null
     ref: missions/release-0.1.0/SPEC.md
+  - at: '2026-11-26T19:01:41+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 313895bf691cba0e867225111a1a4df6
 - id: STORY-0001
   type: story
   title: 'Replan R40: licence allowlist admits MIT-0, CNRI-Python and BSL-1.0 (slice
     01)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -358,7 +478,15 @@ nodes:
     source: OPR.0.1.0.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:01:50+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: a9093fd0eae58769a1fb37fe00c5db4335263c63c4ce3898c908768a41c9ebf9
+    nonce: 0b815953ead4cb56e5ba0b310a9f8335
   history:
   - at: '2026-11-25T10:08:55+00:00'
     from: null
@@ -366,10 +494,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.1
+  - at: '2026-11-26T19:01:50+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 0b815953ead4cb56e5ba0b310a9f8335
 - id: STORY-0002
   type: story
   title: 'Replan R41: Stage B NOVEL_EXTENSION carries matched_ref (slice 16)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -394,7 +529,15 @@ nodes:
     source: OPR.0.1.0.16
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:00+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 74f7850471028a5a77af8f155414249490ac2053541d3ad3db7b4681a69097e4
+    nonce: 718328be3c7982490928a4e450a5bd71
   history:
   - at: '2026-11-25T10:08:55+00:00'
     from: null
@@ -402,10 +545,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.16
+  - at: '2026-11-26T19:02:00+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 718328be3c7982490928a4e450a5bd71
 - id: STORY-0003
   type: story
   title: 'Replan R42: MCP adapter uses MCPServer, not FastMCP (slice 13)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -430,7 +580,15 @@ nodes:
     source: OPR.0.1.0.13
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:17+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 9eec34c97ec23cfd7a7df5556aff2648472aaf6c5336a727b1ffe5e4cfd7a9b1
+    nonce: ded7e97afefb0a9130e3b167daff3dfe
   history:
   - at: '2026-11-25T10:08:56+00:00'
     from: null
@@ -438,11 +596,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.13
+  - at: '2026-11-26T19:02:17+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce ded7e97afefb0a9130e3b167daff3dfe
 - id: STORY-0004
   type: story
   title: 'Replan R43: an extension retires its parent, no valid_to overlap (slice
     17)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -467,7 +632,15 @@ nodes:
     source: OPR.0.1.0.17
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:25+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2709e2a30ed21c886ae3620c9758b407971e0c5d25fe088dfe3c20c1ad130ffd
+    nonce: e5443b86ab678bb29dffd92a66f6808b
   history:
   - at: '2026-11-25T10:08:56+00:00'
     from: null
@@ -475,10 +648,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.17
+  - at: '2026-11-26T19:02:25+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce e5443b86ab678bb29dffd92a66f6808b
 - id: STORY-0005
   type: story
   title: 'Replan R44: slice 17 corrects test_curator fixture dates (slice 17)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -503,7 +683,15 @@ nodes:
     source: OPR.0.1.0.17
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:38+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2c5e60d33a1cfe13e11f5e5aeb9ebb08bd59dbd10a30d1d08fbc10964fe66f20
+    nonce: e68b80bfab4c50ec6b4e2e09ffabe060
   history:
   - at: '2026-11-25T10:08:56+00:00'
     from: null
@@ -511,11 +699,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.17
+  - at: '2026-11-26T19:02:38+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce e68b80bfab4c50ec6b4e2e09ffabe060
 - id: ADR-0009
   type: decision
   title: 'Live golden rerun runs in shadow mode: mocks drive state, live models are
     recorded'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -549,7 +744,15 @@ nodes:
     source: OPR.0.2.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:46+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: c8acedfbbe2e1d05fc81353dea307b13d1b48af3b28f811a568ff8f93eb2a33f
+    nonce: 5995b819f95665826290741c0e454467
   history:
   - at: '2026-11-25T14:14:50+00:00'
     from: null
@@ -557,11 +760,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+  - at: '2026-11-26T19:02:46+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 5995b819f95665826290741c0e454467
 - id: ADR-0010
   type: decision
   title: 'Judge spend: one process-wide meter charges every started call; refusals
     before spend'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -592,7 +802,15 @@ nodes:
     source: OPR.0.2.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:02:57+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: d261f252d91a183954c3184c66dd4214a4083b9841af789a9ae262267e9ed3e9
+    nonce: 1bac2a752eb2a8358d5321652cc201a7
   history:
   - at: '2026-11-25T14:14:50+00:00'
     from: null
@@ -600,11 +818,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+  - at: '2026-11-26T19:02:57+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 1bac2a752eb2a8358d5321652cc201a7
 - id: ADR-0011
   type: decision
   title: Discard is an append-only human record that never discards a demotion; curate
     owns its own lock
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -634,7 +859,15 @@ nodes:
     source: OPR.0.2.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:03:07+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 9a99a1809e43e9096821d9ca4aa7255ddc193ed661f7ae54afacb7b8d0ce4fc2
+    nonce: eef2f4017aef246891d55a802b74efb1
   history:
   - at: '2026-11-25T14:14:51+00:00'
     from: null
@@ -642,10 +875,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+  - at: '2026-11-26T19:03:07+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce eef2f4017aef246891d55a802b74efb1
 - id: ADR-0012
   type: decision
   title: H6 is a snapshot test of the v0.1.0 protocol signatures and judge schemas
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -682,7 +922,15 @@ nodes:
     source: OPR.0.2.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:03:17+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 15ef5eebffb8e87678f4e4292b035f9f767f83a1367ebcb661a81224965075d4
+    nonce: e13f2e4c6fa08bf7b5342e946ee8c27a
   history:
   - at: '2026-11-25T14:14:51+00:00'
     from: null
@@ -690,11 +938,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+  - at: '2026-11-26T19:03:17+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce e13f2e4c6fa08bf7b5342e946ee8c27a
 - id: ADR-0013
   type: decision
   title: numpy/scipy bundled runtime libraries recorded per locked version, pinned
     by a test
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -723,7 +978,15 @@ nodes:
     source: OPR.0.2.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:03:28+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 2a1ccac98a4e553ad8118870697db9ef40ed363259db26ada7b4bad151a4aa5f
+    nonce: 668069e757c029e53031ca43e2f06367
   history:
   - at: '2026-11-25T14:14:51+00:00'
     from: null
@@ -731,11 +994,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0
+  - at: '2026-11-26T19:03:28+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 668069e757c029e53031ca43e2f06367
 - id: STORY-0006
   type: story
   title: 'Replan R228: an empty seed is approved, not discarded; bootstrap refuses
     only a graph with nodes (slice 03)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -766,7 +1036,15 @@ nodes:
     source: OPR.0.2.0.3
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:03:46+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 3e73b4fbc96754194a2ff8e76b6e9747fd69bd903f3cda40c0887c0a6f92c263
+    nonce: 2170ca7d56b4fff83ff36c462f448380
   history:
   - at: '2026-11-25T14:34:36+00:00'
     from: null
@@ -774,10 +1052,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.3
+  - at: '2026-11-26T19:03:46+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 2170ca7d56b4fff83ff36c462f448380
 - id: STORY-0007
   type: story
   title: 'Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -806,7 +1091,15 @@ nodes:
     source: OPR.0.2.0.8
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:04:01+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 417273f2d78b8ba408d6d108f6fd682048eb4f6b20cf1eb1a3035887e00ae8e5
+    nonce: a618f1c17064aab0c391f8689c08c2f8
   history:
   - at: '2026-11-25T14:50:31+00:00'
     from: null
@@ -814,11 +1107,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.8
+  - at: '2026-11-26T19:04:01+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce a618f1c17064aab0c391f8689c08c2f8
 - id: STORY-0008
   type: story
   title: 'Replan R230/R231: a zero price is refused before spend, so the cap always
     bites (slice 09)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -850,7 +1150,15 @@ nodes:
     source: OPR.0.2.0.9
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:04:09+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 62d85a3a29e5b914a59fbc594ba375e2b6b07e404cdcf019136fc2687eecdcc3
+    nonce: a7ad1dc630bc40b5771420f89d4fa8e1
   history:
   - at: '2026-11-25T15:01:09+00:00'
     from: null
@@ -858,11 +1166,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.9
+  - at: '2026-11-26T19:04:09+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce a7ad1dc630bc40b5771420f89d4fa8e1
 - id: STORY-0009
   type: story
   title: 'Replan R232: dspy 3.5.0 reaches Anthropic natively, so no lock change; the
     preflight pins the route (slice 10)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -895,7 +1210,15 @@ nodes:
     source: OPR.0.2.0.10
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:04:34+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 1f2e8eb2cde755a06387b73dbdf756d42ea5403cb273cdaa6d673d154f70b4f4
+    nonce: 980664f8de6f05529f29ae9351700f48
   history:
   - at: '2026-11-25T15:33:38+00:00'
     from: null
@@ -903,11 +1226,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.10
+  - at: '2026-11-26T19:04:34+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 980664f8de6f05529f29ae9351700f48
 - id: ADR-0014
   type: decision
   title: Purge is journalled and resumable under one writer lock order; ADR-0006 amended
     for human purge
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -942,7 +1272,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:05:09+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 618ab4a76a7b2e27a471206f0011123c0a4937149bd30e55ae34bfa58d7528b6
+    nonce: c62c112fa120f862c6081f8f63422426
   history:
   - at: '2026-11-25T16:41:54+00:00'
     from: null
@@ -950,11 +1288,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:05:09+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce c62c112fa120f862c6081f8f63422426
 - id: ADR-0015
   type: decision
   title: Purge apply refuses in agent-harness environments and confirms by plan sha
     from /dev/tty; ADR-0007 amended
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -984,7 +1329,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:05:18+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: dfc1200dbfb612b0a5a4bb9ecdadcc1ba8b1c37cb3b17bb187f21881cffe980e
+    nonce: 52fd06ebeb6cd8a3052f28e3bad24862
   history:
   - at: '2026-11-25T16:41:54+00:00'
     from: null
@@ -992,11 +1345,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:05:18+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 52fd06ebeb6cd8a3052f28e3bad24862
 - id: ADR-0016
   type: decision
   title: Secret scanner at connector parse and Stage A; quarantine by hash; no allow
     verb
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1025,7 +1385,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:05:26+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: bdf8a33710b87ee0022cb603e46fe15bd3669a573bd088a39d2adc7d630ce2b3
+    nonce: f7b719dec264ad143a97f54a72358e07
   history:
   - at: '2026-11-25T16:41:54+00:00'
     from: null
@@ -1033,11 +1401,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:05:26+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce f7b719dec264ad143a97f54a72358e07
 - id: ADR-0017
   type: decision
   title: Connector tokens are Secret values unwrapped only by the stdlib transport
     and the Socket Mode constructor
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1066,7 +1441,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:05:36+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 777a6d770b96e667ee19a73e68434b02d2034e43c585b0a7be35e38d965941bb
+    nonce: 267d2084adcbca33cfc51a553be2585c
   history:
   - at: '2026-11-25T16:41:54+00:00'
     from: null
@@ -1074,11 +1457,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:05:36+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 267d2084adcbca33cfc51a553be2585c
 - id: ADR-0018
   type: decision
   title: Version bump is the lead release step, not a build slice; baseline stamp
     is explicit
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1109,7 +1499,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:06:01+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 5fab8d62cf3802d46349a94ab414ae90d32e8aaae98e4d55dfd00dfd5ce0472e
+    nonce: c354e622adec388dae9b16c9845af584
   history:
   - at: '2026-11-25T16:41:55+00:00'
     from: null
@@ -1117,11 +1515,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:06:01+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce c354e622adec388dae9b16c9845af584
 - id: ADR-0019
   type: decision
   title: Slack push writes content-free intents to a durable inbox before ack; deletions
     inferred only from complete reads
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1149,7 +1554,15 @@ nodes:
     source: OPR.0.3.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:06:11+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 92809f93734bb16882195d1adf627a4e98f31e7038e2ea2e580d5f45c9a60cea
+    nonce: b8b625170699e9c3d4d37dd0689e9b90
   history:
   - at: '2026-11-25T16:41:55+00:00'
     from: null
@@ -1157,10 +1570,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0
+  - at: '2026-11-26T19:06:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce b8b625170699e9c3d4d37dd0689e9b90
 - id: STORY-0010
   type: story
   title: 'Replan R338: keyed hashes for quarantined and purged content'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1185,7 +1605,15 @@ nodes:
     source: OPR.0.3.0.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:06:21+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 6a07ee4fe9b0ba7783814212fa7bfff0266b5f60347efcd52aba58ed1118a4a8
+    nonce: 18693cbad7d4bb32843ea3e090a6117a
   history:
   - at: '2026-11-25T20:29:13+00:00'
     from: null
@@ -1193,10 +1621,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.2
+  - at: '2026-11-26T19:06:21+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 18693cbad7d4bb32843ea3e090a6117a
 - id: STORY-0011
   type: story
   title: 'Replan R339: cap Retry-After at 300 s'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1221,7 +1656,15 @@ nodes:
     source: OPR.0.3.0.3
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:06:32+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: e1eec8ce46ce6a34dbae50a0091346a8c53b48ca9ed23f4262eb19f22aa4b157
+    nonce: 244c990bde721292dfc5118c189696d4
   history:
   - at: '2026-11-25T20:29:16+00:00'
     from: null
@@ -1229,10 +1672,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.3
+  - at: '2026-11-26T19:06:32+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 244c990bde721292dfc5118c189696d4
 - id: STORY-0012
   type: story
   title: 'Replan R340: bench instance copies exclude queue/state/'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1257,7 +1707,15 @@ nodes:
     source: OPR.0.3.0.5
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:06:53+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 0b43ffcd0b9a829be62948171acfe967b8ddd97cffc0b7368c4885afe6faa152
+    nonce: 31751c6e2a7fda4f4ceb834507127260
   history:
   - at: '2026-11-25T20:29:16+00:00'
     from: null
@@ -1265,10 +1723,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.5
+  - at: '2026-11-26T19:06:53+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 31751c6e2a7fda4f4ceb834507127260
 - id: STORY-0013
   type: story
   title: 'Replan R341: a node purge removes only its own chunk rows'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1293,7 +1758,15 @@ nodes:
     source: OPR.0.3.0.9
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:07:02+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: a76ae0c962689f3adddcd1c3110673f36d67863dba719532204eac540aca6a5d
+    nonce: 267733247793151b2e7f6941a38a4cf7
   history:
   - at: '2026-11-25T20:29:16+00:00'
     from: null
@@ -1301,11 +1774,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.9
+  - at: '2026-11-26T19:07:02+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 267733247793151b2e7f6941a38a4cf7
 - id: STORY-0014
   type: story
   title: 'Replan R342-R344: purge scrubs unattributable ledger reasons; compile takes
     the store lock'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1330,7 +1810,15 @@ nodes:
     source: OPR.0.3.0.9
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:07:14+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 8f0722723835f81ce19f6cb335f59e361c14a3386def4c0a70eba943bc4c45ed
+    nonce: 17a8aa2dbf1d680a889ac6f36d69b0ce
   history:
   - at: '2026-11-25T20:29:17+00:00'
     from: null
@@ -1338,11 +1826,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.9
+  - at: '2026-11-26T19:07:14+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 17a8aa2dbf1d680a889ac6f36d69b0ce
 - id: ADR-0020
   type: decision
   title: Example instances ship hakf init revision 0; validate is read-only and runs
     on copies
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1374,7 +1869,15 @@ nodes:
     source: OPR.0.3.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:07:28+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: fd6f73c4e0e9e7d901c39c982c5e09552de00c3abeb6cfeb7162ea9b30f11c92
+    nonce: 5b324f98a7e5f1701b714aaf2c34942b
   history:
   - at: '2026-11-25T21:00:53+00:00'
     from: null
@@ -1382,11 +1885,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1
+  - at: '2026-11-26T19:07:28+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 5b324f98a7e5f1701b714aaf2c34942b
 - id: ADR-0021
   type: decision
   title: Gold provenance uses root-relative source ids rewritten at publish; none
     may be skipped
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1419,7 +1929,15 @@ nodes:
     source: OPR.0.3.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:07:43+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 16a17396beda594e9dd19f17df38009869b57132545f5315ab4b51369c221029
+    nonce: 2c2b3625360be23ec22c4d120b8b9a3b
   history:
   - at: '2026-11-25T21:00:57+00:00'
     from: null
@@ -1427,11 +1945,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1
+  - at: '2026-11-26T19:07:43+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 2c2b3625360be23ec22c4d120b8b9a3b
 - id: ADR-0022
   type: decision
   title: Corpus chemistry/governance split is enforced per node; inter edges carry
     the coupling
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1464,7 +1989,15 @@ nodes:
     source: OPR.0.3.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:07:52+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: e38cffc0cdfe0daffdf931d5adc099830ec0e44e8e1c520340926ce90f609a63
+    nonce: 0ac5cc9059c88c5738c7dbb96509e282
   history:
   - at: '2026-11-25T21:00:59+00:00'
     from: null
@@ -1472,11 +2005,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1
+  - at: '2026-11-26T19:07:52+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 0ac5cc9059c88c5738c7dbb96509e282
 - id: ADR-0023
   type: decision
   title: Test/eval releases never change src/; a failing new test stops the slice
     for a lead replan
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1504,7 +2044,15 @@ nodes:
     source: OPR.0.3.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:08:03+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: ecde100f4633918f386bbf3250248dbed701c4479bfa8e35ed26287ec4434578
+    nonce: acb82dcbea727d4c0b7a6a35590d7d58
   history:
   - at: '2026-11-25T21:01:02+00:00'
     from: null
@@ -1512,11 +2060,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1
+  - at: '2026-11-26T19:08:03+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce acb82dcbea727d4c0b7a6a35590d7d58
 - id: ADR-0024
   type: decision
   title: Corpus licences are verified at DOI landing pages by a pinned procedure under
     a TJ grant
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1547,7 +2102,15 @@ nodes:
     source: OPR.0.3.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:08:13+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: c607e9800e51273eeb32182be4ee7d8f0a3f425655f3769a60b0a9cf0ef7f73f
+    nonce: 236cde35cfd26fe48b5d636434d4a676
   history:
   - at: '2026-11-25T21:01:05+00:00'
     from: null
@@ -1555,11 +2118,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1
+  - at: '2026-11-26T19:08:13+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 236cde35cfd26fe48b5d636434d4a676
 - id: STORY-0015
   type: story
   title: 'Replan R31-27..R31-33: TJ''s seed corpus as the starting draft for slices
     03-05'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1584,7 +2154,15 @@ nodes:
     source: OPR.0.3.1.3
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:08:25+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 8705f112a3e5953edee6bee64df1c745720aabcc124aabf8785ad788cf1d2788
+    nonce: 54e93ff0f6905e6a010633c00cbd3df0
   history:
   - at: '2026-11-26T13:07:55+00:00'
     from: null
@@ -1592,10 +2170,17 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1.3
+  - at: '2026-11-26T19:08:25+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 54e93ff0f6905e6a010633c00cbd3df0
 - id: STORY-0016
   type: story
   title: 'Replan R31-34: progress-based hang detection for G6 (no wall-clock bound)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1620,7 +2205,15 @@ nodes:
     source: OPR.0.3.1.6
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:08:36+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 48c053b97e34580fd368b5aa8b549cec3ca20009d2099780f073890103e67ff5
+    nonce: 96af23a864354c6b949907b0608d45e0
   history:
   - at: '2026-11-26T13:07:58+00:00'
     from: null
@@ -1628,11 +2221,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.1.6
+  - at: '2026-11-26T19:08:36+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 96af23a864354c6b949907b0608d45e0
 - id: ADR-0025
   type: decision
   title: 'Cassette integrity: manifest file digests, broad host-path refusal, offline
     secret-scan proof'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1668,7 +2268,15 @@ nodes:
     source: OPR.0.3.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:08:50+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 757021b89d8676aca42fa78399125733c62eedc7c67e7444b0ed0dd33d449f81
+    nonce: 84b5c90cafd7c5ad48cab5b594803f6c
   history:
   - at: '2026-11-26T13:14:34+00:00'
     from: null
@@ -1676,11 +2284,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.2
+  - at: '2026-11-26T19:08:50+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 84b5c90cafd7c5ad48cab5b594803f6c
 - id: ADR-0026
   type: decision
   title: Mutation labels follow the code path that decides the outcome (MUT-CANON
     tier 0 is a human route; MUT-TEMP higher is a ratified decision record)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1716,7 +2331,15 @@ nodes:
     source: OPR.0.3.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:09:03+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 55627d5f7b07bb667843e1625f8dfb4e6f70c110b31a651623d30398896ce33d
+    nonce: 1c5677fee79cc7c2b7d8cd77b5b67027
   history:
   - at: '2026-11-26T13:14:37+00:00'
     from: null
@@ -1724,11 +2347,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.2
+  - at: '2026-11-26T19:09:03+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce 1c5677fee79cc7c2b7d8cd77b5b67027
 - id: ADR-0027
   type: decision
   title: 'Offline-time gate: evals.time_gate with non-pytest exit codes and a breach-only
     load guard from config'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -1759,7 +2389,15 @@ nodes:
     source: OPR.0.3.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-26T19:09:14+00:00'
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    warrant_sha256: c57c4b7c0071fdf4433e3864a928086299ccacf4f3b0af706af62a0236a9d320
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: fa6ff2b92ca29c7714ce0aebc5f71a47c4790b7e72cd68531c314f227deca97f
+    nonce: d3f236c9cde5b452d4980dc4e603b5f6
   history:
   - at: '2026-11-26T13:14:39+00:00'
     from: null
@@ -1767,3 +2405,10 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.2
+  - at: '2026-11-26T19:09:14+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
+      built and as I intend them.
+    ref: approve nonce d3f236c9cde5b452d4980dc4e603b5f6

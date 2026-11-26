@@ -1,0 +1,1 @@
+TJ Q6 A and Q7 A (row qitem-20261125062651-7897551fa5c439fd). licenses/allowlist.toml covers every uv.lock package and fails closed. MPL-2.0 (e.g. certifi) is allowed only as an unmodified, separately installed dependency, never vendored, copied or bundled. [triage] resolves torch from the PyTorch CPU index so no nvidia-* proprietary wheels are in the lock. Mission R20.

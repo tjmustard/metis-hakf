@@ -1,0 +1,3 @@
+**Decision (R214, mission release-0.2.0):** H6 ("the protocols frozen at v0.1.0 do not change") is enforced by `tests/unit/test_protocols_frozen.py`. It compares the signatures of `NLIScorer.score`, `Judge.evaluate`, `Embedder.embed`, the `NodeSynthesizer` methods and the `HypergraphStore` abstract methods, and the `JudgeError`/`JudgeVerdict` JSON schemas, against `tests/unit/protocols_v0.1.0.json`. That JSON was taken at the v0.1.0 tree (`6c63702`). Regenerating it is an H6 finding for the lead, never a routine update.
+
+**Why:** a `git diff` over protocol files is never empty, because adapters share those files. "No signature changed" was a human judgement.
