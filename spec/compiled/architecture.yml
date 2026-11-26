@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -68,12 +68,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -125,12 +125,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -186,12 +186,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -242,12 +242,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -319,12 +319,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -434,12 +434,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -506,12 +506,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -585,12 +585,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -644,12 +644,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -721,12 +721,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -798,12 +798,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -858,12 +858,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -953,12 +953,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -997,12 +997,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1054,12 +1054,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1108,12 +1108,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - evals/__init__.py
   - evals/schemas.py
@@ -1138,28 +1138,26 @@ nodes:
   description: >-
     evals/ package (outside the wheel; src/hakf never imports it). evals/schemas.py:
     pydantic models (extra=forbid, schema_version Literal[1]): NLIEvalSample, MutationSample
-    (0.3.2.3; operator/variant/expected/label_source checked against the closed MUTATION_LABELS
-    table), EvalSample (union on kind of both), MutationRecord, NLI/Judge/UXEvalReport
-    (version, run_id, created_at, thresholds, metrics, gate_status). config/evals.yaml:
-    mission 5.4 leaves, all measure except offline: tier_a_fast_s max 15, tier_a_full_s
-    max 120, busy_load1_per_cpu max 0.75, all enforce. evals/thresholds.py load_thresholds(path)
-    raises ThresholdError on a bad schema, group, leaf, bound, status, extra key,
-    non-finite or offline <= 0 bound; no numeric defaults. evals/reports.py write_report(...)
-    writes tests/candidate_outputs/<version>/<run_id>/<name>.json via hakf.live.outputs.write_json,
-    removed on a secret-scan hit; ReportTargetError under tests/fixtures/ or outside
-    candidate_outputs. 0.3.1.4: evals/corpus.py LATER_SOURCES, load_gold(root), publish_gold(root,
-    *, store, clock) (GoldSourceError on bad local_fs paths; one bundle via GitMarkdownStore).
-    0.3.1.5: evals/fixtures/chem_cat_opt_v1/ nli_calibration_pairs.jsonl (116 rows)
-    + NOTICE. 0.3.1.7/0.3.2.2: evals/time_offline.py stdlib-only timer (load1(), timed_run(paths)
-    with load1_start/end; test_tier_map.py). evals/time_gate.py [--fast-only] [--runs
-    N>=3]: median wall per tier vs offline max; exits pytest's code, 11 unknown (busy
-    host or unmeasured leaf), 10 breach, 12 bad config, 2 usage, 0 pass. 0.3.2.3:
-    evals/mutator.py AdversarialMutator(root, seed).generate() -> sorted MutationSamples
-    over the chem-cat-opt-v1 gold, read only: MUT-NUM, MUT-TEMP, MUT-KIN, MUT-PROV,
-    MUT-ACL, MUT-CANON, labels from product code or a named rule; per-case sha256-seeded
-    Random; canonical to_jsonl; gold_sha256; python -m evals.mutator [--seed] [--print-counts]
-    [--verify-self-test] exits 0/1; test_mutator.py pins the seed-0 digest with the
-    gold hash.
+    (operator/variant/expected/label_source checked against the closed MUTATION_LABELS
+    table), EvalSample (union on kind), MutationRecord, NLI/Judge/UXEvalReport. config/evals.yaml:
+    mission 5.4 leaves; offline tier_a_fast_s max 15, tier_a_full_s max 120, busy_load1_per_cpu
+    max 0.75, enforce. evals/thresholds.py load_thresholds(path) raises ThresholdError
+    on a bad schema, group, leaf, bound, status, extra key or non-finite bound; no
+    numeric defaults. evals/reports.py write_report(...) writes tests/candidate_outputs/<version>/<run_id>/<name>.json
+    via hakf.live.outputs.write_json, removed on a secret-scan hit; ReportTargetError
+    under tests/fixtures/ or outside candidate_outputs. evals/corpus.py LATER_SOURCES,
+    load_gold(root), publish_gold(root, *, store, clock) (GoldSourceError on bad local_fs
+    paths). evals/fixtures/chem_cat_opt_v1/ nli_calibration_pairs.jsonl (116 rows)
+    + NOTICE. evals/time_offline.py stdlib-only timer (load1(), timed_run). evals/time_gate.py
+    [--fast-only] [--runs N>=3]: median wall per tier; exits pytest's code, 11 unknown,
+    10 breach, 12 bad config, 2 usage, 0 pass. evals/mutator.py AdversarialMutator(root,
+    seed).generate() -> sorted MutationSamples over the chem-cat-opt-v1 gold, read
+    only, six operators, labels from product code or a named rule; seeded per case;
+    python -m evals.mutator [--seed] [--print-counts] [--verify-self-test]. 0.3.2.4:
+    tests/integration/test_mutation_routing.py routes every seed-0 MUT-NUM, MUT-TEMP,
+    MUT-ACL, MUT-CANON case and the MUT-PROV judge layer (119) through the product
+    code on tmp_path instance copies with mocks; MUT-KIN not routed; D32-0401 two
+    strict xfails.
   inputs:
   - data_type: evals_thresholds_yaml
     external: config_evals_yaml
@@ -1190,11 +1188,12 @@ nodes:
     - hakf_curator
     - hakf_gates_judge
     - hakf_gates_trust
+    - hakf_golden_slice
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.3.2.4
   review:
-    reviewed_at: '2026-11-26T18:57:02+00:00'
-    reviewed_by: audit:OPR.0.3.2.3
-    summary: patched description, outputs, edges.depends_on
+    reviewed_at: '2026-11-26T19:25:54+00:00'
+    reviewed_by: audit:OPR.0.3.2.4
+    summary: patched description, edges.depends_on, edges.implements, edges.member_of

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-qa.md - qa PASS: 119 cases route to labels (2 strict xfails D32-0401); oracle 1667 passed; extras 47 passed; src/ diff empty
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
