@@ -31,4 +31,7 @@ composition:
     - ref: slices/07-tier-map-and-timing/slice.yaml
       order: 70
       active: true
+    - ref: slices/08-g6-hang-detection/slice.yaml
+      order: 80
+      active: true
 # Optional team and SDLC sections are added here.
