@@ -73,6 +73,15 @@ def _extras_missing():
 
 
 @pytest.fixture(autouse=True)
+def _cassette_env(request, monkeypatch):
+    """Offline runs ignore the caller's cassette settings (R32-08); live runs keep them."""
+    if os.environ.get("HAKF_LIVE") == "1" and request.node.get_closest_marker("live"):
+        return
+    for name in ("HAKF_CASSETTE_MODE", "HAKF_CASSETTE_PRIOR_RUN", "HAKF_CASSETTE_STRICT"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _offline_guard(request, monkeypatch):
     """Patch socket entry points for every test except live ones under HAKF_LIVE=1."""
     if request.node.get_closest_marker("live") and os.environ.get("HAKF_LIVE") == "1":

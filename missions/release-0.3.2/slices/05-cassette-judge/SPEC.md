@@ -10,7 +10,7 @@ intent: "Add CassetteJudge at the frozen Judge protocol that replays by default,
 depends_on: [OPR.0.3.2.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/cassette.py, tests/conftest.py, tests/unit/test_cassette.py, tests/integration/test_cassette_golden_offline.py, missions/release-0.3.2/NOTES.md]
@@ -96,12 +96,12 @@ added to `normalise` by name, and the broad host-path refusal catches what norma
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: protocol, mode and errors (req 1, 2).
-- [ ] Task 2: key, normalise, `dspy_prompt_id`, fake-dspy test (req 3).
-- [ ] Task 3: write path with staging, scans, refusal (req 4).
-- [ ] Task 4: load path and manifest (req 5, 6); unit tests (req 7).
-- [ ] Task 5: offline golden two-root record-then-replay (req 8); committed scan (req 9).
-- [ ] Task 6: run the slice command (≤ 15 s) and the oracle.
+- [x] Task 1: protocol, mode and errors (req 1, 2).
+- [x] Task 2: key, normalise, `dspy_prompt_id`, fake-dspy test (req 3).
+- [x] Task 3: write path with staging, scans, refusal (req 4).
+- [x] Task 4: load path and manifest (req 5, 6); unit tests (req 7).
+- [x] Task 5: offline golden two-root record-then-replay (req 8); committed scan (req 9).
+- [x] Task 6: run the slice command (≤ 15 s) and the oracle.
 
 ## 4. The Negative Space (Constraints)
 
