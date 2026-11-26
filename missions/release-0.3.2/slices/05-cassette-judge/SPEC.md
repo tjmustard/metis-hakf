@@ -2,7 +2,7 @@
 id: OPR.0.3.2.5
 slice: 05-cassette-judge
 mission: release-0.3.2
-status: active
+status: done
 stage: wip
 verified: "2026-11-26 against scaffold (hyper_scope slice create)"
 created: "2026-11-26"
@@ -10,7 +10,7 @@ intent: "Add CassetteJudge at the frozen Judge protocol that replays by default,
 depends_on: [OPR.0.3.2.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_evals
 parent: null
 hacf_touches: [evals/cassette.py, tests/conftest.py, tests/unit/test_cassette.py, tests/integration/test_cassette_golden_offline.py, missions/release-0.3.2/NOTES.md]

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-qa.md - qa PASS: Offline golden record-then-replay: 30 calls, 24 ids identical across two roots, 0 misses/invalid/inner calls/scanner hits; full-step digest equals the pins
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
