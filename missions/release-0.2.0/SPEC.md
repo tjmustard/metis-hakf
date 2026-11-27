@@ -115,6 +115,7 @@ Two further facts are known now (red team):
 | 9 | `09-live-harness` | `hakf_live` (new) | The shadow-mode live harness, route diff, live preflight, `live_offline` marker, `.gitignore`, secret scan (R205, R208-R210, R217, R226); non-positive prices refused before spend (R230) |
 | 10 | `10-judge-provider-lock` | `hakf_scaffold` | **No lock change** (R232): record that dspy 3.5.0 reaches Anthropic natively, pin that route in the live preflight (`check_dspy`), and raise the `[judge]` floor to `dspy>=3.5.0` if the lock diff is one specifier line |
 | 11 | `11-docs` | `hakf_scaffold` | The README authority list, the live-run runbook with cost/time estimates, the CHANGELOG |
+| 12 | `12-release-test-fix` | `hakf_scaffold` | Test-only (R233): placeholder/default tests use constructed copies; shipped-file tests check validity; `test_inside_repo` does not assume the directory name |
 
 ### TJ-run steps (no seat runs or promotes these)
 Every output goes to `tests/candidate_outputs/v0.2.0/<run_id>/`. The runbook (slice 11) carries the
@@ -130,7 +131,7 @@ exact commands.
 | **T5** | TJ reviews the outputs, applies T\* (and `revision`) to `config/triage.yaml` from the proposed patch, promotes the live triage baseline into `benchmarks/`, and triages each route divergence in the plan's Change Log (MP-2 format) | v0.2.0 tag |
 
 **What closes what:**
-- **Mission close:** slices 1-11 audited. No
+- **Mission close:** slices 1-12 audited (slice 12 added by R233; the close is re-run at the release step). No
   TJ-run step gates the mission close.
 - **The v0.2.0 tag:** waits for T0-T5 (T4 stays on the gate: TJ, R201 A). The lead holds it.
 
@@ -219,6 +220,7 @@ mirror RT-ids. Slices cite R-ids.
 | R230 | Slice 07 audit (row `qitem-20261125145922-cffe8479`, finding F-A): the shipped prices are `0.0` placeholders. Under T0's old option "run T4 with `HAKF_ACCEPT_UNVERIFIED_PRICES=1`", every charge is $0, so the $5 cap (TJ, Q6 A) never trips. The code matches R202/R221; the plan was the gap | Resolve decision (from the artifacts; it narrows TJ's options at T0 but takes no policy from TJ: the Q6 A cap only means something with positive prices). **Both:** (1) in code, a price with `input <= 0` or `output <= 0` is no price. `DspyJudge` refuses it before spend with `unpriced_model`, whatever `HAKF_ACCEPT_UNVERIFIED_PRICES` says; `hakf validate` FAILs on it; the live preflight `check_prices` gates T4; and negative provider usage is charged at the ceiling. (2) **T0 changes:** TJ must enter real positive prices before any live run, and the override only waives the missing `source`/`as_of`. Placed in **slice 09** (unfinished, owns the live preflight, runs before T4). Slice 07 stays audited; slice 09 edits its code. Commit trailer `HACF-Replan-Of: OPR.0.2.0.7` |
 | R231 | Slice 07 audit, finding F-B: R202 named the charge-row key `usd`; the audited code uses `cost_usd`. A parse failure is charged with `outcome: "ok"` while its `JudgeError.kind` is `parse_failure` | Align the specs to the audited code: R202's key text corrected; slice 09 reads `cost_usd` and must not expect a `parse_failure` outcome in `cost.json`. No code change |
 | R232 | Replan OPR.0.2.0.10 (builder halt, row `qitem-20261125153130-1f93c09c`): RT-201's premise is false for dspy 3.5.0. dspy vendors `lm15` (`dspy/_vendor/lm15/providers/anthropic.py`) and routes `anthropic/…` natively (`dspy/clients/engines/lm15_engine.py:69`). `anthropic` and `litellm` are optional extras, and litellm is only the optional `engine="litellm"` backend. In a scratch env from the **unchanged** lock, with neither SDK installed, `dspy.LM("anthropic/…")` resolved to `AnthropicLM`, and `check_dspy()` returned `[]`. Resolve had accepted RT-201 from the package metadata alone | Lead's ruling, adopted: **no lock change.** Adding `dspy[anthropic]` would put an unused SDK and its dependencies into the lock and allowlist with no effect on routing. TJ's intent (T4 reaches Anthropic, T4 on the tag gate) is kept by the narrower path; the lead informs TJ. Slice 10 is recompiled: (1) record the evidence; (2) `check_dspy` also proves an `anthropic/` LM is built without importing `litellm` or `anthropic`, so a dspy bump that drops native routing fails the preflight before spend; (3) the `[judge]` floor moves from `dspy>=3.4.1` to `>=3.5.0`, the verified version, under TJ's slice-10 `uv lock` grant, only if the `uv.lock` diff is that one specifier line, else it is reverted. `JUDGE_PROVIDER_PREFIX` is unchanged. Commit trailer `HACF-Replan-Of: OPR.0.2.0.10` |
+| R233 | Replan OPR.0.2.0.11 (release step, lead row `qitem-20261126030134-09519ecdf097c126`; red-team report row `qitem-20261126030016-cfdf37be`): the runbook and five audited tests contradict each other. T0 and T5 tell TJ to replace exactly the shipped state that `test_triage.py::test_config_yaml_matches_defaults`, `test_bench.py::test_the_committed_v020_baseline_has_the_three_sections`, `test_budget.py::test_packaged_prices_are_unverified_zero_placeholders`, `test_cli.py::test_validate_fails_the_shipped_placeholder_prices_under_dspy` and `test_live_preflight.py::test_check_prices_fails_the_shipped_placeholders` pin, so the suite cannot be green once the runbook is followed (6 failed at `eb18223`). A sixth, `test_live_harness.py::test_inside_repo`, assumes the checkout directory is named `hakf` and already failed at `22c3b71` in a differently named worktree | Lead's ruling, adopted (the artifacts settle it; no TJ question). **New test-only slice 12** (`hakf_scaffold`), no `src/` change. A test of placeholder or default behaviour builds its own placeholder or default copy (a tmp `prices.yaml` of `0.0`/`unverified` entries for the `JUDGE_DEFAULTS` models; a tmp `triage.yaml` dumped from `TRIAGE_DEFAULTS`), never the operator-edited repo-root `config/*.yaml` or `benchmarks/*.json`. A test of a shipped file checks validity only: it loads, validates and has the required sections or models. Every behaviour pinned before stays pinned, the R230 refusal of `0.0` included, on the constructed copy. One shipped-state pin is dropped on purpose and not replaced: the `prices.yaml` first line `# T0: TJ confirms`, which T0 overwrites by design. `test_inside_repo` uses `REPO.name`. Rejected: (b) committing with known failures (the tag needs a green suite); asserting TJ's live values (they are operator state, and the next T5 would break it again). Slices 1-11 stay audited. Commit trailer `HACF-Replan-Of: OPR.0.2.0.11` |
 | RMP | MP-1..MP-4 | Applied to `HAKF_Living_Master_Plan.md` (Change Log, 2026-11-25 resolve entry): MP-1 records the merge, tag, push and rewrite with shas; MP-2 makes Done-when testable (§8); MP-3 rewords the bundled-runtime constraint per R213; MP-4 adds T0 and names R201's owner |
 
 ### 5.1 Architecture and trade-offs (carried from the Draft, amended)
@@ -255,13 +257,14 @@ mirror RT-ids. Slices cite R-ids.
   - `hakf_golden_slice`: `benchmarks/baseline-v0.2.0.json`.
 
 ### 5.3 Execution order
-Slices run in the order 1 → 11. Dependencies:
+Slices run in the order 1 → 12. Dependencies:
 - 3 depends on 2 (both edit `approve.py`);
 - 6 depends on 5;
 - 8 depends on 5 and 7 (R229: both edit the `Curator(...)` line in `cli.py`);
 - 9 depends on 5, 6, 7 and 8;
 - 10 depends on 4, 7 and 9;
 - 11 depends on 9 and 10.
+- 12 depends on 11 (R233; it runs after TJ's T0 and T5 commits).
 
 One slice at a time on the build loop.
 
@@ -425,6 +428,7 @@ One slice at a time on the build loop.
 | OPR.0.2.0.9 | slices/09-live-harness | Build the TJ-run live harness: a shadow-mode golden rerun where mocks drive state and live models are recorded, a route diff, a pre-spend preflight, a guard-on live_offline marker, git-ignored candidate outputs and a secret scan, all tested offline. |
 | OPR.0.2.0.10 | slices/10-judge-provider-lock | Record that dspy 3.5.0 already reaches Anthropic natively (no lock change, R232), pin that route in the live preflight, and raise the [judge] dspy floor to the verified 3.5.0 if the lock diff is one specifier line. |
 | OPR.0.2.0.11 | slices/11-docs | Document v0.2.0: restore the README source-authority list from the Canon (tested), add the TJ live-run runbook T0-T5 with sourced estimates and the new verbs, and write the CHANGELOG entry. |
+| OPR.0.2.0.12 | slices/12-release-test-fix | Make the offline suite green after the v0.2.0 runbook is followed: placeholder and default tests use constructed copies, shipped-file tests check validity only, and test_inside_repo does not assume the checkout directory name, with no src change and no behaviour unpinned. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

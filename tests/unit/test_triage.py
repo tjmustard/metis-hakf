@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from hakf.curate.claims import Claim, decompose
 from hakf.curate.nli import CrossEncoderNLIScorer, MockNLIScorer, pair_key, reorder_logits
@@ -254,10 +255,19 @@ def test_cross_encoder_without_extra():
         pytest.skip("triage extra installed; adapter would download a model")
 
 
-def test_config_yaml_matches_defaults():
-    path = Path(__file__).resolve().parents[2] / "config" / "triage.yaml"
+def test_defaults_dumped_to_yaml_load_equal_to_the_defaults(tmp_path):
+    path = write_cfg(tmp_path, yaml.safe_dump(TRIAGE_DEFAULTS))
     assert load_triage_config(path) == load_triage_config(None)
     assert load_triage_config(None).k == TRIAGE_DEFAULTS["retrieval"]["k"]
+
+
+def test_shipped_triage_yaml_is_valid():
+    """Validity only: the operator edits its temperatures, revisions and calibration (R233)."""
+    path = Path(__file__).resolve().parents[2] / "config" / "triage.yaml"
+    load_triage_config(path)
+    models = yaml.safe_load(path.read_text(encoding="utf-8"))["nli"]["models"]
+    assert set(models) == set(TRIAGE_DEFAULTS["nli"]["models"])
+    assert all(entry["label_order"] for entry in models.values())
 
 
 # -- per-model NLI configuration (R218) --------------------------------------------------------
