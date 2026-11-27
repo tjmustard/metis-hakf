@@ -21,6 +21,7 @@ Builder's mapping; the audit judges it. Code is at 29a9af7.
 
 - proof/14-guard.md - guard CLEAR: right-answer pty case: NotInteractive on old code, passes after; scope PASS; suite 1271 passed exit 0
 - proof/14-binary.md - guard CLEAR: uv run hakf purge --apply on a real pty: typed 12 hex, exit 0, done revision 3 -> 4
+- proof/14-qa.md - qa PASS: old purge.py fails case (a) with NotInteractive; fixed passes on a real pty; TJ command exit 0 on a pty; suite exit 0
 
 ## Residue / caveats
 

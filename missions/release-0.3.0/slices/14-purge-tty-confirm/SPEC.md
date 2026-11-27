@@ -2,7 +2,7 @@
 id: OPR.0.3.0.14
 slice: 14-purge-tty-confirm
 mission: release-0.3.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-27 against scaffold (hyper_scope slice create)"
 created: "2026-11-27"
@@ -10,7 +10,7 @@ intent: "Make hakf purge --apply's confirmation work on a real terminal (D30-000
 depends_on: [OPR.0.3.0.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: hakf_store
 parent: null
 hacf_touches: [src/hakf/store/purge.py, tests/conftest.py, tests/unit/test_purge.py, tests/unit/test_purge_tty.py, README.md, missions/release-0.3.0/NOTES.md]

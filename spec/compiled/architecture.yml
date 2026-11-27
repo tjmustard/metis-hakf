@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -32,24 +32,24 @@ nodes:
     slack (slack-sdk>=3.48.0) and github (gidgethub>=6.0.1, pulls uritemplate); CPU-only
     torch via the pytorch-cpu index; hakf.__version__, HakfError/MissingExtra, [project.scripts]
     hakf = hakf.cli:app. tests/conftest.py blocks AF_INET/AF_INET6 connect, connect_ex
-    and getaddrinfo (NetworkBlocked) unless marked live and HAKF_LIVE=1; live and
-    live_offline tests skip unless HAKF_LIVE=1 (live_offline keeps the guard); extras-marked
-    tests skip when slack_sdk/gidgethub are absent and fail under -m extras (run in
-    the gitignored .venv-extras). It provides synthetic_tokens()/fake_tokens and assert_no_leak
-    (0.3.0.2). licenses/allowlist.toml holds one reviewed SPDX entry per locked (name,
-    version) plus numpy/scipy bundled_runtime notes (libgfortran, libquadmath) pinned
-    by test_bundled_runtime_notes_are_pinned. test_licences.py fails closed on any
-    unlisted, forbidden or disallowed package, any nvidia-* package, igraph outside
-    [hnx], and any locked aiohttp/httpx/tornado/websockets/websocket-client (R320,
-    R335); test_extras_imports.py proves the gidgethub.sansio and slack_sdk socket_mode
-    imports pull no async HTTP/websocket module. test_footprint.py keeps heavy/optional
-    packages out of the core export. scripts/licence_refresh.py (network) proposes
-    allowlist entries, never writes them. .gitignore excludes tests/candidate_outputs/,
-    .venv-extras/ and **/queue/state/ (R338, the instance HMAC key). tests/live/ holds
-    the live fixtures, replay.py, T3/T4 and (0.3.0.11) L1/L2 test_slack_live.py and
-    test_github_live.py (git leg live_offline), run by file name (R212). test_readme.py
-    pins the README authority list and (0.3.0.12) its v0.3.0 claims and scanner-clean
-    docs; README holds T0-T5, L0-L4, connector/scanner/purge docs; CHANGELOG.md releases.
+    and getaddrinfo (NetworkBlocked) unless marked live and HAKF_LIVE=1, and fails
+    any test that opens the real /dev/tty (0.3.0.14); live and live_offline tests
+    skip unless HAKF_LIVE=1 (live_offline keeps the guard); extras-marked tests skip
+    when slack_sdk/gidgethub are absent and fail under -m extras (run in the gitignored
+    .venv-extras). It provides synthetic_tokens()/fake_tokens and assert_no_leak (0.3.0.2).
+    licenses/allowlist.toml holds one reviewed SPDX entry per locked (name, version)
+    plus numpy/scipy bundled_runtime notes pinned by test_bundled_runtime_notes_are_pinned.
+    test_licences.py fails closed on any unlisted, forbidden or disallowed package,
+    any nvidia-* package, igraph outside [hnx], and any locked aiohttp/httpx/tornado/websockets/websocket-client
+    (R320, R335); test_extras_imports.py: the extras imports pull no async HTTP/websocket
+    module. test_footprint.py keeps heavy/optional packages out of the core export.
+    scripts/licence_refresh.py (network) proposes allowlist entries, never writes
+    them. .gitignore excludes tests/candidate_outputs/, .venv-extras/ and **/queue/state/
+    (R338, the instance HMAC key). tests/live/ holds the live fixtures, replay.py,
+    T3/T4 and (0.3.0.11) L1/L2 test_slack_live.py and test_github_live.py (git leg
+    live_offline), run by file name (R212). test_readme.py pins the README authority
+    list and (0.3.0.12) its v0.3.0 claims and scanner-clean docs; README holds T0-T5,
+    L0-L4, connector/scanner/purge docs; CHANGELOG.md releases.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -65,12 +65,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
+    summary: patched description
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -122,12 +122,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -183,12 +183,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -239,12 +239,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -255,32 +255,32 @@ nodes:
   - tests/unit/test_purge.py
   - tests/unit/test_purge_crash.py
   - tests/unit/test_purge_tty.py
-  - missions/release-0.3.0/NOTES.md
   description: >-
-    GitMarkdownStore, the HypergraphStore (R5, R8, R9, R12, RT-M04, D-6), and purge
+    GitMarkdownStore, the HypergraphStore (R5, R8, R9, R12, RT-M04, D-6) and purge
     (0.3.0.9). store/base.py: HypergraphStore ABC (current, read, stage_bundle, promote,
     list_bundles), SnapshotRef(revision, etag, path), SnapshotView, FAULT_POINTS,
-    store errors, Embedder Protocol and VectorIndex. store/git_markdown.py: init publishes
-    empty revision 0; readers resolve graph/.compiled/revision.json once and read
-    .snapshots/<rev>, re-reading the manifest after a read and retrying from the pointer
-    (3 attempts) when it changed; read serves a node version iff valid_from <= as_of
-    < valid_to and scopes meet, an edge iff visible with every endpoint served. stage_bundle
-    (journal check) writes .staging/b-<ts>-<6hex>/. promote, under flock on graph/.lock
-    then the journal check: clears crash debris (.purge-tmp-*/.purge-trash-* only
-    with no journal), checks base_revision, copies, overlays, applies {ref, valid_to}
-    patches, compiles, applies ledger_update, writes manifest.json, fsyncs, renames,
-    swaps the pointer, applies retention (default 3). ETag = sha256('<rev>:<canon_sha256>'[+':purged:'+sorted
+    store errors, Embedder, VectorIndex. store/git_markdown.py: init publishes empty
+    revision 0; readers resolve graph/.compiled/revision.json, read .snapshots/<rev>
+    and retry from the pointer (3 attempts) when the manifest changed; read serves
+    a node version iff valid_from <= as_of < valid_to and scopes meet, an edge iff
+    visible with every endpoint served. stage_bundle writes .staging/b-<ts>-<6hex>/.
+    promote, under flock on graph/.lock then the journal check: clears crash debris
+    (.purge-tmp-*/.purge-trash-* only with no journal), checks base_revision, copies,
+    overlays, applies patches, compiles, applies ledger_update, writes manifest.json,
+    fsyncs, renames, swaps the pointer, retention 3. ETag = sha256('<rev>:<canon_sha256>'[+':purged:'+sorted
     purge_ids])[:16]. plan/apply delegate to store/purge.py (Purgeable; not on the
     ABC): compute_plan for source|node is content-free (keyed target_sha256, redacted
-    ids, counts incl. chunk_unrelated/work_items_unrelated, git ls-files paths under
-    the root) with plan_sha256; apply_purge gates (human:*, no agent env, /dev/tty
-    confirm of 12 hex, reason, watch lock), takes watch, curate, store and three log
-    flocks, recomputes the plan under BEGIN IMMEDIATE and publishes queue/purge-pending/<id>.json,
-    then runs journalled steps: new revision, filtered older snapshots (ledger rows
-    of removed or unattributable bundles get reason purged:<id>, R342), bundles, logs,
-    SQLite rows (node purge: matched chunks only, R341) and denylist, VACUUM scrub,
-    purge_affected_template flags, tombstone in queue/purges.jsonl. Tests: contract
-    suite, test_git_store, test_purge(_crash).
+    ids, counts incl. *_unrelated, git ls-files paths under the root) with plan_sha256;
+    apply_purge gates (human:*, no agent env, /dev/tty confirm of 12 hex (0.3.0.14:
+    os.open O_NOCTTY, getpass FileIO+TextIOWrapper, flush before read, both closed,
+    no masking; only the open is NotInteractive), reason, watch lock), takes watch,
+    curate, store and three log flocks, recomputes the plan under BEGIN IMMEDIATE
+    and publishes queue/purge-pending/<id>.json, then runs journalled steps: new revision,
+    filtered older snapshots (ledger rows of removed or unattributable bundles get
+    reason purged:<id>, R342), bundles, logs, SQLite rows (node purge: matched chunks
+    only, R341) and denylist, VACUUM scrub, purge_affected_template flags, tombstone
+    in queue/purges.jsonl. Tests: contract, test_git_store, test_purge(_crash, _tty:
+    real pty, CLI end to end).
   inputs:
   - data_type: bundle_manifest_nodes_edges_patches
     external: caller
@@ -318,12 +318,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
+    summary: patched description, files
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -433,12 +433,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -506,12 +506,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
-    summary: patched description
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
+    summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -587,12 +587,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
-    summary: patched description, files
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
+    summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -646,12 +646,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -723,12 +723,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -800,12 +800,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -860,12 +860,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -955,12 +955,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -999,12 +999,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1052,12 +1052,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
-    summary: patched description
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
+    summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1106,6 +1106,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.14
   review:
-    reviewed_at: '2026-11-27T19:24:40+00:00'
-    reviewed_by: audit:R337-merge-3582362
+    reviewed_at: '2026-11-27T20:09:48+00:00'
+    reviewed_by: audit:OPR.0.3.0.14
     summary: reviewed; nothing patched
