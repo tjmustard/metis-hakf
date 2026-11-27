@@ -22,9 +22,9 @@ The version number is not bumped here; the lead's release step does that (R311).
 
 **Owed before the v0.3.1 tag (TJ-run):** T1-T3, including the hand check of the nine `refused` DOI landing pages and the timing baselines. The v0.2.0 and v0.3.0 tags come first.
 
-### v0.3.0 (unreleased)
+## [0.3.0] - 2026-11-27
 
-The version number is not bumped here; the lead's release step does that (R311). Mission `release-0.3.0` (OPR.0.3.0).
+Version 0.3.0 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.0` (OPR.0.3.0).
 
 **Added**
 - **Connectors config (slice 01):** an optional `domain` per root, repository and channel (one lowercase slug; unset keeps every id as it was), and `github:` and `slack:` sections in `config/connectors.yaml` whose `token_env` / `app_token_env` hold environment variable **names**. `acl_scopes` is required on every live entry.
@@ -46,7 +46,15 @@ The version number is not bumped here; the lead's release step does that (R311).
 
 **Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
 
-**Owed before the v0.3.0 tag (TJ-run, see the README runbook):** the v0.2.0 tag first; L0 the Slack app, the GitHub token and the instance; L1 live Slack; L2 live GitHub; L3 the ingest-load benchmark; L4 review. TJ should also run one manual `hakf purge --apply` on a scratch instance. The `pending TJ review` allowlist entries are reviewed before the v0.8.0 release candidate.
+**Fixed before the tag**
+- **D30-0001: `hakf purge --apply` could not confirm on a real terminal.** `tty_confirm` opened `/dev/tty` in text `r+` mode, which needs a seekable stream, so every real terminal was refused. TJ found it in his manual purge test. Fixed in slice 14 (replan R345, `OPR.0.3.0.14`, 29a9af7, audited f3bee09): `/dev/tty` is opened with `os.open(O_RDWR | O_NOCTTY)`, and the gate is tested on a real pseudo-terminal. TJ's purge re-run on a fresh scratch copy at f3bee09 passed (`purge 8f2316706bfe30bc done: revision 0 -> 1`; the four limit lines printed; the optional wrong-answer refusal not run).
+
+**Live steps (TJ-run, see the README runbook)**
+- **L0-L4 results (TJ):** L1 live Slack, run `20261127T193409Z-ce0404`, 1 passed. L2 live GitHub, run `20261127T193554Z-960f8e`, 2 passed. L3 ingest-load benchmark, `gate_met` true, ratio p95 0.9953 (bench in the L1 run directory; baseline not promoted). L4 review: `scan-secrets` exit 0 (39 locations), quarantine empty, provenance resolves (Slack ts and commit `6f74597`).
+
+**Lore:** on this tag, ADR-0009 to ADR-0019 and STORY-0006 to STORY-0014 read PROPOSED. TJ approved them to CANON on the v0.3.2 line (0fc9ac8), and they reach main with v0.3.2. STORY-0018 and ADR-0029 (the slice 14 replan and its real-pty decision) are PROPOSED on the v0.3.2 line too.
+
+The `pending TJ review` allowlist entries are reviewed before the v0.8.0 release candidate.
 
 ## [0.2.0] - 2026-11-27
 

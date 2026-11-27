@@ -4,10 +4,13 @@
 pieces so that no real token can appear in the source.
 """
 
+import errno
 import hashlib
+import io
 import itertools
 import json
 import os
+import socket
 import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -410,23 +413,28 @@ def test_apply_refuses_while_the_watcher_holds_its_lock(world):
 
 
 def test_the_default_confirmer_needs_a_dev_tty(world, monkeypatch):
-    import builtins
-
     from hakf.confirm import NotInteractive
 
-    real = builtins.open
+    real = os.open
 
     def no_tty(path, *a, **k):
         if path == "/dev/tty":
-            raise OSError("no tty")
+            raise OSError(errno.ENXIO, "No such device or address")
         return real(path, *a, **k)
 
-    monkeypatch.setattr(builtins, "open", no_tty)
+    monkeypatch.setattr("hakf.store.purge.os.open", no_tty)
     plan = world.store.plan("source", SRC)
     before = tree(world.root)
     with pytest.raises(NotInteractive):
         world.store.apply("source", SRC, plan.sha256, actor="human:tj", env={})
     assert tree(world.root) == before
+
+
+def test_the_suite_guard_stops_a_test_reaching_the_real_dev_tty():
+    from hakf.store import purge
+
+    with pytest.raises(AssertionError, match="a test reached the real /dev/tty"):
+        purge.tty_confirm("s", "x")
 
 
 def test_the_confirmer_is_told_the_first_12_hex_and_not_the_target(world):
@@ -445,34 +453,68 @@ def test_the_confirmer_is_told_the_first_12_hex_and_not_the_target(world):
     assert CANARY not in summary and SRC not in summary
 
 
-def test_tty_confirm_compares_what_was_typed(monkeypatch):
-    import io
+PROMPT = b"Type the first 12 characters of the plan sha to apply it: "
 
+
+@pytest.fixture
+def socket_tty(monkeypatch):
+    """Make ``/dev/tty`` one end of a socket pair and return the other end (no terminal)."""
+    near, far = socket.socketpair()
+    real = os.open
+
+    def fake(path, *a, **k):
+        return os.dup(near.fileno()) if path == "/dev/tty" else real(path, *a, **k)
+
+    monkeypatch.setattr("hakf.store.purge.os.open", fake)
+    with near, far:
+        yield far
+
+
+@pytest.mark.parametrize(
+    ("typed", "ok"),
+    [(b"abcdef012345\n", True), (b"ABCDEF012345\n", True), (b"nope\n", False)],
+)
+def test_tty_confirm_compares_what_was_typed(socket_tty, monkeypatch, typed, ok):
     from hakf.store import purge
 
-    class FakeTty:
-        def __init__(self, typed):
-            self.typed, self.shown = typed, io.StringIO()
+    shown: list[bytes] = []
 
-        def __enter__(self):
-            return self
+    class Spy(io.TextIOWrapper):
+        def readline(self, *a):
+            # Non-blocking: the summary and prompt must already be out before the read.
+            shown.append(socket_tty.recv(4096, socket.MSG_DONTWAIT))
+            return super().readline(*a)
 
-        def __exit__(self, *a):
-            return False
+    monkeypatch.setattr("hakf.store.purge.io.TextIOWrapper", Spy)
+    socket_tty.sendall(typed)
+    assert purge.tty_confirm("summary", "abcdef012345") is ok
+    assert shown == [b"summary\n" + PROMPT]
 
-        def write(self, text):
-            return self.shown.write(text)
+
+def test_a_close_time_flush_error_never_masks_the_read_error(socket_tty, monkeypatch):
+    from hakf.store import purge
+
+    streams: list[io.TextIOWrapper] = []
+
+    class Broken(io.TextIOWrapper):
+        failed = False
+
+        def readline(self, *a):
+            streams.append(self)
+            self.failed = True
+            raise OSError(errno.EIO, "hangup")
 
         def flush(self):
-            pass
+            if self.failed:
+                raise OSError(errno.EPIPE, "broken pipe")
+            super().flush()
 
-        def readline(self):
-            return self.typed
-
-    for typed, ok in (("abcdef012345\n", True), ("ABCDEF012345\n", True), ("nope\n", False)):
-        out = FakeTty(typed)
-        monkeypatch.setattr("builtins.open", lambda *a, _o=out, **k: _o)
-        assert purge.tty_confirm("summary", "abcdef012345") is ok
+    monkeypatch.setattr("hakf.store.purge.io.TextIOWrapper", Broken)
+    with pytest.raises(OSError) as caught:
+        purge.tty_confirm("summary", "abcdef012345")
+    assert caught.value.errno == errno.EIO
+    (stream,) = streams
+    assert stream.closed and stream.buffer.closed
 
 
 # -- the canary (US-314) -----------------------------------------------------------------------

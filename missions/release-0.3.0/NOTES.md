@@ -36,8 +36,45 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.11) Under HAKF_LIVE=1 a module-level live mark lifts the socket guard for every test in the file, so the github_git leg (local clone) is marked live_offline per test and only the github_api test carries live. anchors: none
 - 2026-11-25 [errata] (agent:desk-scribe, mission close) Mission §5 gates the tag on "Secret scan clean over every L1-L3 output", but L3's `bench_packet_ingest.json` (timings only) is not covered by the automatic post-run scan. The lead ruled this acceptable as documented in the README (a manual check); SPEC not edited. anchors: none
 - 2026-11-25 [field-note] (agent:hyper-execute, slice OPR.0.3.0.12) No CLI path writes bench_packet_ingest.json beside run.json: live.connectors.record_bench is tested but unwired, so the README tells TJ to point bench packet --out at that filename inside the run directory. anchors: none
+- 2026-11-27 [field-note] (agent:hyper-execute, slice OPR.0.3.0.14) A pty child needs TIOCSCTTY before os.open(/dev/tty, O_NOCTTY) works, including the CLI end-to-end child. ensure-node skipped tests/conftest.py and README.md (hakf_scaffold) and added tests/unit/test_purge_tty.py and the mission NOTES.md to hakf_store. anchors: none
+
+## Slice 14
+
+**TJ's decision** (advisor row `qitem-20261127194853-8eb7d69dff16683a`): "A: fix in v0.3.0
+(Recommended)".
+
+**Root cause (D30-0001).** `tty_confirm` opened `/dev/tty` with text-mode `r+`. That builds a
+`BufferedRandom`, which needs a seekable stream; a tty is not, so `io.UnsupportedOperation` (an
+`OSError`) was raised and `except OSError` turned it into `NotInteractive`. Every real `--apply`
+refused. The tests replaced the confirmer or patched `builtins.open`.
+
+**Layout chosen (RT-1402).** getpass's actual code: `os.open(O_RDWR | O_NOCTTY)`, one owning
+`io.FileIO(fd, "w+")` and one `io.TextIOWrapper` over it, with no buffered layer to seek. Both are
+closed explicitly on every path; when an exception is in flight a close-time `OSError` is suppressed so
+it cannot replace that exception. The prompt is flushed before the read.
+
+**Exception map (req 4).** Only the open failure is `NotInteractive`. After the open, `OSError` from a
+write or read (`EIO`, `BrokenPipeError`), `UnicodeDecodeError` and `KeyboardInterrupt` propagate; EOF
+is an empty answer (`False`). The CLI's `_run` does not map them, so the user sees the exception and
+exit 1: surfaced, not hidden. The confirmer still runs before every lock and write.
+
+**Old code on a real pty.** Case `right` against `e847776`'s `purge.py`:
+`AssertionError: assert {'exc': 'NotInteractive'} == {'ok': True}` (proof `14-guard.md`).
+
+**End to end (req 9): added,** `test_the_cli_applies_a_purge_confirmed_on_a_real_terminal`. Its child
+runs the `TIOCSCTTY` line before `from hakf.cli import app; app()`, because the open uses `O_NOCTTY`
+and a new session has no controlling terminal otherwise. Stripping the harness variables is test-only:
+R328 is a stated limit, not proof of a human (README "Stated limits").
+
+**TJ's command (req 10, proof `14-binary.md`),** from the worktree:
+`uv run --frozen --extra slack --extra github hakf purge source "$SOURCE_ID" --root "$ROOT" --apply
+--plan-sha "$PLAN_SHA"`.
+
+**Merge forward** into v0.3.1 and v0.3.2 is the lead's next step and out of scope.
 
 ## Lore capture
 
-- replans: 5
-- stories: STORY-0010, STORY-0011, STORY-0012, STORY-0013, STORY-0014
+- replans: 6
+- stories: STORY-0010, STORY-0011, STORY-0012, STORY-0013, STORY-0014, STORY-0018
+
+STORY-0018 (the slice 14 replan) is proposed on feature/hakf-v0.3.2, because lore ids are minted per branch and the v0.3.0 branch's next STORY id (0015) is taken on v0.3.1. It reaches main with v0.3.2.

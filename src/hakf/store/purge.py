@@ -19,6 +19,7 @@ target in clear.
 import fcntl
 import hashlib
 import hmac
+import io
 import json
 import os
 import re
@@ -182,16 +183,40 @@ def tty_confirm(summary: str, expected: str) -> bool:
 
     Raises:
         NotInteractive: when ``/dev/tty`` cannot be opened (a headless or detached caller).
+        OSError: when the opened terminal fails to write or read (a hangup).
+        UnicodeDecodeError: when the answer is not UTF-8.
     """
     try:
-        tty = open("/dev/tty", "r+", encoding="utf-8")  # noqa: SIM115 - closed in the with below
+        fd = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
     except OSError:
         raise NotInteractive(NOT_INTERACTIVE) from None
-    with tty:
-        print(summary, file=tty)
-        tty.write("Type the first 12 characters of the plan sha to apply it: ")
-        tty.flush()
-        answer = tty.readline().strip().lower()
+    # getpass's layout: a tty is not seekable, so text-mode "r+" cannot open it (D30-0001).
+    try:
+        raw = io.FileIO(fd, "w+")  # owns fd from here on
+    except BaseException:
+        os.close(fd)
+        raise
+    try:
+        stream = io.TextIOWrapper(raw, encoding="utf-8", errors="strict")
+    except BaseException:
+        raw.close()
+        raise
+    try:
+        print(summary, file=stream)
+        stream.write("Type the first 12 characters of the plan sha to apply it: ")
+        stream.flush()  # the prompt has no newline: show it before reading
+        answer = stream.readline().strip().lower()
+    except BaseException:
+        try:
+            stream.close()
+        except OSError:
+            pass  # a flush error on close must not replace the error in flight
+        raw.close()
+        raise
+    try:
+        stream.close()
+    finally:
+        raw.close()
     return hmac.compare_digest(answer.encode(), expected.encode())
 
 
