@@ -98,11 +98,11 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.2.0 built, unreleased.** The v0.1.0 core below is unchanged; its protocols are
+**Current state: v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
 ([mission `release-0.2.0`](missions/release-0.2.0/SPEC.md), OPR.0.2.0) adds per-model NLI config, a
 calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness. The offline suite passes (616 passed, 7 skipped).
-The v0.2.0 tag waits on the TJ-run live steps in [Live run (TJ only)](#-live-run-tj-only).
+The TJ-run live steps T0-T5 are recorded in [Live run (TJ only)](#-live-run-tj-only); one known issue is recorded there.
 
 **v0.1.0:** all 17 slices of mission
 [`release-0.1.0`](missions/release-0.1.0/SPEC.md) (OPR.0.1.0) are audited. At the v0.1.0 close, the
@@ -314,6 +314,12 @@ cache first, run `uv sync --frozen --extra triage --extra judge` once, before th
 
    The disposition is `accept-live`, `threshold-v0.5.0` or `bug`.
 5. Check `cost.json`: `spent_usd` is at or under the cap and every charge has `cost_usd > 0`.
+
+### Known issue (v0.2.0)
+
+With the real NLI scorer, a novel claim that shares no sentence with a retrieved node can route CONTRADICTION against it (an escalation at equal authority, a supersede candidate at higher authority) until the v0.5.0 routing work.
+
+Recorded from T4 run `20261127T184118Z-d580c2`: all 59 divergences are `NOVEL_EXTENSION` -> `CONTRADICTION` in golden steps 11-12, with no aligned sentence. Cause: the forward `contra_threshold` branch in `src/hakf/curate/triage.py`. Disposition `threshold-v0.5.0` (TJ, 2026-11-27); each divergence has a Change Log line in `HAKF_Living_Master_Plan.md`.
 
 ## 📜 Licence & clean-room rules
 
