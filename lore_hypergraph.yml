@@ -2415,7 +2415,7 @@ nodes:
 - id: ADR-0028
   type: decision
   title: v0.3.2 one-time scoped exception to ADR-0023 for D32-0401 and D32-0402
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -2445,7 +2445,15 @@ nodes:
     source: OPR.0.3.2.7
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-27T18:31:34+00:00'
+    warrant: Matches the exception I granted for v0.3.2; ADR-0023 still binds everything
+      else.
+    warrant_sha256: e63a2468457871c84805c4cba78c3821fedc499b3ee4ffb251794b8c6528d267
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 7c443ca8aef84ec8ce25354ba0734d0005e4261841e68f59c8b0a0ffa9adb67b
+    nonce: f1129c6c3c5b6118ee38d9f417ec512b
   history:
   - at: '2026-11-26T21:04:33+00:00'
     from: null
@@ -2453,11 +2461,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.2.7
+  - at: '2026-11-27T18:31:34+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: Matches the exception I granted for v0.3.2; ADR-0023 still binds everything
+      else.
+    ref: approve nonce f1129c6c3c5b6118ee38d9f417ec512b
 - id: STORY-0017
   type: story
   title: 'Replan 53a4294: slice 07 for D32-0401 and D32-0402 under TJ''s scoped exception
     to ADR-0023'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -2482,7 +2497,14 @@ nodes:
     source: OPR.0.3.2.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas Mustard <tjmustard@mustardfamily.com>
+    approved_at: '2026-11-27T18:36:41+00:00'
+    warrant: This is what happened and why; it matches my decision,
+    warrant_sha256: 5c7a7765af2730a6cca470f4f5770c2190415e15bd457c3561e7ee00323cf217
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: dd2d90a245e32551771b28e0ec6976dd4eaf92ff1545d720fca00929b1c3f978
+    nonce: dd53fe837ed7ef7bad2c9c8f243fc83c
   history:
   - at: '2026-11-26T23:16:45+00:00'
     from: null
@@ -2490,3 +2512,9 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.2.4
+  - at: '2026-11-27T18:36:41+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas Mustard <tjmustard@mustardfamily.com>
+    warrant: This is what happened and why; it matches my decision,
+    ref: approve nonce dd53fe837ed7ef7bad2c9c8f243fc83c

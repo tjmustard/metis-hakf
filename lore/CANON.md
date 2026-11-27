@@ -233,6 +233,27 @@ TJ's Q3 A: Tier A-fast <= 15 s and Tier A <= 120 s enforce, and a busy host give
 ## Consequences
 A broken suite cannot read as a busy host, a quiet-host breach always fails, and every number lives in config. Each audit of slices 03-06 runs the gate and records the delta (R32-24).
 <!-- /lore:ADR-0027 -->
+<!-- lore:ADR-0028 -->
+## Context
+ADR-0023 (CANON) binds test/eval point releases: no `src/` change, and a failing new test stops the slice for a lead replan. v0.3.2's own tests found two product defects:
+- D32-0401: `synth.py` `_kinetic` overwrites a matched node's Kinetic Projection body with the Owner/Authority lines, losing the procedure steps and any superseding claim. Slice 04 recorded it as 2 strict xfails.
+- D32-0402: the `watch_slack` signal handler calls `threading.Event.set`, which can block on a lock the same thread holds in `wait()`. Slice 01 found it.
+
+## Decision
+TJ granted a one-time, scoped exception (`qitem-20261126195134-c24c136be114e911`):
+- D32-0401: "Scoped exception in v0.3.2 (Recommended)".
+- D32-0402: "Yes, include it (Recommended)".
+- "The exception covers only those two src/ changes. ADR-0023 stays CANON otherwise."
+
+v0.3.2 slice 07 (OPR.0.3.2.7) changes only `src/hakf/curate/synth.py` `_kinetic` and the `src/hakf/cli.py` `watch_slack` stop object, through the full pipeline: light red team, resolve, execute, audit.
+
+The D32-0402 fix is a small private `threading.Event` subclass, not TJ's literal one line. `slack.py` is outside the exception, and its poll loop reads only the stop object, so the flag can reach the loop only through that object.
+
+## Consequences
+- The v0.3.2 tag carries a two-file `src/` diff. Mission close checks for exactly those two files instead of an empty diff.
+- ADR-0023 is not amended or superseded. A later test/eval release that finds a product defect still stops and asks TJ.
+- The release notes quote the exception.
+<!-- /lore:ADR-0028 -->
 <!-- lore:STORY-0001 -->
 ## Planned
 Slice 01 (OPR.0.1.0.1, scaffold and licence) gates every locked package against the licence allowlist, which accepted the permissive set in requirement R20.
@@ -464,3 +485,21 @@ The builder halted on four pre-existing tests in `tests/unit/test_curator.py`: `
 
 **Lesson:** a timeout on a test is a bound on total time, and under load it measures the machine, not the code. Bound the absence of progress instead.
 <!-- /lore:STORY-0016 -->
+<!-- lore:STORY-0017 -->
+**Replan 53a4294: slice 07 (OPR.0.3.2.7) for D32-0401 and D32-0402 (mission release-0.3.2, from the slice 04 audit and the slice 04 NOTES defect entry; `HACF-Replan-Of: OPR.0.3.2.4`).**
+
+**What was planned:** `_kinetic` in `src/hakf/curate/synth.py` rewrote the Kinetic Projection section on each new version, and `watch_slack` in `src/hakf/cli.py` stopped on a signal through `Event.set`. ADR-0023 (which records R31-07) says test and eval releases never change `src/`, and a failing new test stops the slice for a lead replan.
+
+**What forced the replan:**
+- **D32-0401:** synthesis dropped the Kinetic Projection body when it wrote a new version, so two superseding claims were lost. The slice 04 audit recorded this as two strict xfails in the mutation routing tests.
+- **D32-0402:** the `watch_slack` signal handler called `Event.set`, which can deadlock on the lock that `wait()` holds.
+- Fixing either needed `src/`. TJ granted a one-time, scoped exception to ADR-0023 for exactly these two changes (advisor row `qitem-20261126195134-c24c136be114e911`), recorded as ADR-0028, PROPOSED.
+
+**What changed:**
+- A new slice 07 runs through the full light red team (nine findings, all accepted), resolve, execute and audit. The mission spec records the exception, quotes TJ, and scopes the mission-close `src/` check to the two files and the named definitions.
+- `_kinetic` keeps a non-blank body and only updates, restores or appends the Owner and Authority lines. The two strict xfails are plain regression tests.
+- `watch_slack` sets a plain flag on a `_WatchStop` nested in `watch_slack`, which the poll loop checks.
+- No other slice changed `src/`, and `uv.lock` did not change. The cassette digests did not move.
+
+**Lesson:** a rule against changing shipped code is only as good as its exceptions. Record each exception with the human's words, scope it to named definitions, and let the mission-close check enforce that scope.
+<!-- /lore:STORY-0017 -->
