@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 import yaml
@@ -99,7 +100,7 @@ def test_no_environment_variable_bypasses_the_confirmer(monkeypatch):
 
 
 def test_no_human_verb_has_a_bypass_flag():
-    for command in (cli.approve, cli.ratify, cli.init, cli.flag_dismiss):
+    for command in (cli.approve, cli.discard, cli.ratify, cli.init, cli.flag_dismiss):
         import inspect
 
         names = " ".join(inspect.signature(command).parameters)
@@ -389,3 +390,393 @@ def test_serve_requires_scopes(root):
 
 def test_version_still_prints():
     assert hakf("version").exit_code == 0
+
+
+def staged_escalation(tmp_path):
+    """A staged node-free bundle with one escalation and no demotion: a discardable bundle."""
+    inst, store, clock = make_instance(tmp_path)
+    esc = {"template_id": "tpl:x", "ref": "node:a:b@v1", "reason": "judge_escalate", "detail": "d"}
+    manifest = {
+        "base_revision": 0,
+        "actor": "human:test",
+        "route": "t",
+        "verdicts": {"nodes": {}, "escalations": [esc], "events": []},
+    }
+    return inst, store, store.stage_bundle(manifest, [], [], [])
+
+
+def test_discard_without_a_tty_exits_nonzero_and_records_nothing(tmp_path):
+    inst, store, bundle = staged_escalation(tmp_path)
+    result = hakf("discard", bundle, "--reason", "stale", "--root", inst)
+    assert result.exit_code != 0
+    assert "requires an interactive terminal" in result.output
+    assert not (inst / "queue" / "bundles" / "discarded.jsonl").exists()
+
+
+def test_discard_with_a_person_records_it_and_judge_shows_it(tmp_path, monkeypatch):
+    inst, store, bundle = staged_escalation(tmp_path)
+    seen = say_yes(monkeypatch)
+    result = hakf("discard", bundle, "--reason", "stale", "--root", inst)
+    assert result.exit_code == 0, result.output
+    assert bundle in seen[0] and "ESCALATION" in seen[0]
+    assert bundle in store.list_bundles()  # a record, not a deletion
+    judged = hakf("judge", bundle, "--root", inst)
+    assert judged.exit_code == 0 and "DISCARDED" in judged.output
+
+
+def test_discard_of_a_bundle_with_demotions_exits_nonzero_with_the_message(tmp_path, monkeypatch):
+    inst, store, bundle = staged_seed(tmp_path)  # a seed with nodes; add an event to refuse it
+    path = inst / "graph" / ".staging" / bundle / "bundle.json"
+    data = json.loads(path.read_text())
+    data["verdicts"]["events"] = [{"trigger": "reject", "template_id": "t", "ref": "r"}]
+    path.write_text(json.dumps(data))
+    say_yes(monkeypatch)
+    result = hakf("discard", bundle, "--reason", "x", "--root", inst)
+    assert result.exit_code == 1
+    assert "DiscardRefused" in result.output and "demotion cannot be discarded" in result.output
+
+
+def test_a_discarded_bundle_cannot_be_approved_from_the_cli(tmp_path, monkeypatch):
+    inst, store, bundle = staged_escalation(tmp_path)
+    say_yes(monkeypatch)
+    assert hakf("discard", bundle, "--reason", "stale", "--root", inst).exit_code == 0
+    result = hakf("approve", bundle, "--root", inst)
+    assert result.exit_code == 1 and "BundleNotFound" in result.output
+
+
+def test_judge_of_a_live_bundle_has_no_discarded_line(tmp_path):
+    inst, _store, bundle = staged_escalation(tmp_path)
+    assert "DISCARDED" not in hakf("judge", bundle, "--root", inst).output
+
+
+# -- the NLI scorer default and the triage config checks (US-204, US-205, US-225) ---------------
+
+
+def test_triage_and_curate_default_to_the_mock_scorer(tmp_path):
+    for verb in ("triage", "curate"):
+        help_text = hakf(verb, "--help").output
+        assert "default: mock" in " ".join(help_text.split())
+        assert "opt-in" in help_text
+    inst, store, _ = make_instance(tmp_path)
+    assert hakf("triage", "--root", inst).exit_code == 0  # no --scorer: offline, no extra needed
+
+
+def test_the_cross_encoder_is_built_from_the_instance_config(tmp_path, monkeypatch):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 4.0\n  label_order: [entailment, neutral, contradiction]\n"
+    )
+    seen = {}
+
+    class Spy:
+        def __init__(self, *args, config=None, **kw):
+            seen["config"] = config
+
+    monkeypatch.setattr("hakf.curate.nli.CrossEncoderNLIScorer", Spy)
+    cli._scorer("cross-encoder", inst)
+    assert seen["config"].temperature == 4.0
+    assert seen["config"].label_order == ("entailment", "neutral", "contradiction")
+
+
+def test_validate_fails_a_triage_file_with_both_shapes(root):
+    (root / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 2.0\n  models:\n    dleemiller/ModernCE-base-nli:\n"
+        "      temperature: 1.0\n      label_order: [contradiction, entailment, neutral]\n"
+    )
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1
+    assert "FAIL config/triage.yaml: TriageConfigError" in result.output
+
+
+def test_validate_fails_when_the_selected_model_has_no_entry(root):
+    (root / "config" / "triage.yaml").write_text("nli:\n  model: org/missing\n")
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 1 and "org/missing" in result.output
+
+
+MISMATCH = (
+    "nli:\n  models:\n    dleemiller/ModernCE-base-nli:\n      temperature: 1.0\n"
+    "      label_order: [contradiction, entailment, neutral]\n      revision: aaa\n"
+    "      calibrated: {model_revision: bbb}\n"
+)
+
+
+def test_validate_warns_on_a_calibrated_revision_mismatch_but_stays_valid(root):
+    (root / "config" / "triage.yaml").write_text(MISMATCH)
+    result = hakf("validate", "--root", root)
+    assert result.exit_code == 0, result.output
+    assert "WARN config/triage.yaml" in result.output and "bbb" in result.output
+    assert result.output.rstrip().endswith("valid")
+
+
+def test_validate_is_quiet_when_the_revisions_agree_or_one_is_unset(root):
+    (root / "config" / "triage.yaml").write_text(MISMATCH.replace("bbb", "aaa"))
+    assert "WARN" not in hakf("validate", "--root", root).output
+    (root / "config" / "triage.yaml").write_text(
+        MISMATCH.replace("revision: aaa", "revision: null")
+    )
+    assert "WARN" not in hakf("validate", "--root", root).output
+
+
+@pytest.mark.parametrize("verb", ["triage", "curate"])
+def test_scorer_help_names_the_triage_extra(verb):
+    # Rich markup would eat an unescaped [triage] as a tag and render "needs the  extra".
+    result = runner.invoke(cli.app, [verb, "--help"], env={"COLUMNS": "200", "NO_COLOR": "1"})
+    assert result.exit_code == 0
+    assert "[triage]" in result.output
+
+
+# -- hakf calibrate nli (OPR.0.2.0.6) ---------------------------------------------------------
+
+
+def _calibration_instance(tmp_path):
+    import hashlib
+    import shutil
+    from pathlib import Path
+
+    from tests.unit.test_calibrate import N, synth, write_dev
+
+    inst = tmp_path / "inst"
+    (inst / "config").mkdir(parents=True)
+    shutil.copy(Path("config/triage.yaml"), inst / "config" / "triage.yaml")
+    rows, table = synth(n=N)
+    dev = write_dev(tmp_path / "dev.jsonl", rows)
+    cfg = inst / "config" / "triage.yaml"
+    return inst, dev, table, hashlib.sha256(cfg.read_bytes()).hexdigest()
+
+
+def _fake_scorer(monkeypatch, table):
+    from hakf.curate.nli import MockNLIScorer
+
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c, r=None: MockNLIScorer(table=table))
+
+
+def test_calibrate_nli_runs_end_to_end_and_leaves_config_untouched(tmp_path, monkeypatch):
+    import hashlib
+
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, before = _calibration_instance(tmp_path)
+    repo_before = hashlib.sha256(Path("config/triage.yaml").read_bytes()).hexdigest()
+    _fake_scorer(monkeypatch, table)
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
+    assert r.exit_code == 0, r.output
+    assert hashlib.sha256(Path("config/triage.yaml").read_bytes()).hexdigest() == repo_before
+    rec = json.loads((out / "report.json").read_text())
+    assert abs(rec["t_star"] - 2.0) < 0.1 and rec["proposed_patch"]
+    assert "```yaml" in (out / "report.md").read_text()
+    after = hashlib.sha256((inst / "config" / "triage.yaml").read_bytes()).hexdigest()
+    assert after == before  # US-202
+    assert sorted(p.name for p in out.iterdir()) == ["report.json", "report.md"]
+
+
+def test_calibrate_nli_exits_3_on_a_suspect_label_order(tmp_path, monkeypatch):
+    from hakf.curate.nli import MockNLIScorer
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    cfg = inst / "config" / "triage.yaml"
+    data = yaml.safe_load(cfg.read_text())
+    data["nli"]["models"][NLI_MODEL]["label_order"] = ["entailment", "neutral", "contradiction"]
+    cfg.write_text(yaml.safe_dump(data))
+    monkeypatch.setattr(cli, "_calibration_scorer", lambda m, c, r=None: MockNLIScorer(table=table))
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", NLI_MODEL, "--out", out, "--root", inst)
+    assert r.exit_code == 3
+    assert json.loads((out / "report.json").read_text())["proposed_patch"] is None
+
+
+def test_calibrate_nli_exits_2_on_bad_input(tmp_path, monkeypatch):
+    from hakf.defaults import NLI_MODEL
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    _fake_scorer(monkeypatch, table)
+    out = tmp_path / "out"
+    common = ["--out", out, "--root", inst]
+    assert hakf("calibrate", "nli", "--dev", dev, "--model", "nope", *common).exit_code == 2
+    missing = tmp_path / "missing.jsonl"
+    assert hakf("calibrate", "nli", "--dev", missing, "--model", NLI_MODEL, *common).exit_code == 2
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text(json.dumps({"sentence1": "a", "sentence2": "b", "gold_label": "-"}) + "\n")
+    assert hakf("calibrate", "nli", "--dev", empty, "--model", NLI_MODEL, *common).exit_code == 2
+
+
+@pytest.mark.parametrize(
+    "model_id,pin",
+    [
+        ("dleemiller/ModernCE-base-nli", "aaaa_base_sha"),
+        ("dleemiller/ModernCE-large-nli", "bbbb_large_sha"),
+    ],
+)
+def test_calibrate_nli_loads_each_model_at_its_own_revision_and_records_the_loaded_commit(
+    tmp_path, monkeypatch, model_id, pin
+):
+    """U1/U2: no factory patch; a stubbed CrossEncoder sees the model id and revision."""
+    import sys
+    import types
+
+    import numpy as np
+
+    from hakf.curate.nli import pair_key
+
+    inst, dev, table, _ = _calibration_instance(tmp_path)
+    cfg = inst / "config" / "triage.yaml"
+    data = yaml.safe_load(cfg.read_text())
+    data["nli"]["models"]["dleemiller/ModernCE-base-nli"]["revision"] = "aaaa_base_sha"
+    data["nli"]["models"]["dleemiller/ModernCE-large-nli"]["revision"] = "bbbb_large_sha"
+    cfg.write_text(yaml.safe_dump(data))
+    seen = {}
+
+    class StubCE:
+        def __init__(self, name, **kw):
+            seen["name"], seen["revision"] = name, kw.get("revision")
+            self.config = types.SimpleNamespace(_commit_hash="cccc_loaded_commit")
+
+        def predict(self, pairs, apply_softmax=False, batch_size=32):
+            return np.array([table[pair_key(*p)] for p in pairs])
+
+    monkeypatch.setitem(
+        sys.modules, "sentence_transformers", types.SimpleNamespace(CrossEncoder=StubCE)
+    )
+    out = tmp_path / "out"
+    r = hakf("calibrate", "nli", "--dev", dev, "--model", model_id, "--out", out, "--root", inst)
+    assert r.exit_code == 0, r.output
+    assert seen == {"name": model_id, "revision": pin}
+    rec = json.loads((out / "report.json").read_text())
+    assert rec["model_revision"] == "cccc_loaded_commit"
+    assert "cccc_loaded_commit" in json.dumps(rec["proposed_patch"])
+
+
+# -- bench triage and the triage config (OPR.0.2.0.8, R229) ---------------------------------------
+
+V020 = Path("benchmarks") / "baseline-v0.2.0.json"
+TRIAGE_YAML = (
+    "nli:\n  entail_threshold: 0.8\n  models:\n    custom/nli:\n      temperature: 2.5\n"
+    "      label_order: [contradiction, entailment, neutral]\n  model: custom/nli\n"
+)
+
+
+def test_bench_triage_on_a_seeded_instance_reports_the_snapshot(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    publish(store, [make_node()])
+    result = hakf("bench", "triage", "--root", inst, "--iterations", "2")
+    assert result.exit_code == 0, result.output
+    record = json.loads((inst / V020).read_text())["triage"]
+    assert record["node_source"] == "snapshot" and record["scorer"] == "mock"
+    assert {"claims", "nodes", "iterations", "claim_ms", "routes"} <= set(record)
+
+
+def test_bench_triage_on_a_revision_zero_instance_seeds_a_copy(tmp_path):
+    inst, _, _ = make_instance(tmp_path)
+    before = sorted(p.relative_to(inst) for p in inst.rglob("*") if p.is_file())
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "1").exit_code == 0
+    record = json.loads((inst / V020).read_text())["triage"]
+    assert record["node_source"] == "staged_seed" and record["nodes"] > 0
+    after = sorted(p.relative_to(inst) for p in inst.rglob("*") if p.is_file())
+    assert after == sorted([*before, V020])  # only the baseline is new
+
+
+def test_bench_triage_merges_under_the_packet_numbers(tmp_path):
+    inst, store, _ = make_instance(tmp_path)
+    publish(store, [make_node()])
+    out = V020.as_posix()
+    assert hakf("bench", "packet", "--root", inst, "--iterations", "2", "--out", out).exit_code == 0
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "2").exit_code == 0
+    record = json.loads((inst / V020).read_text())
+    assert record["baseline_for"] == "v0.2.0" and "hakf_version" in record
+    assert {"packet_ms", "stage_a_chunk_ms", "triage"} <= set(record)
+    assert not (inst / "benchmarks" / "baseline-v0.1.0.json").exists()
+
+
+def test_bench_triage_rejects_iterations_below_one(tmp_path):
+    inst, _, _ = make_instance(tmp_path)
+    assert hakf("bench", "triage", "--root", inst, "--iterations", "0").exit_code == 2
+    assert not (inst / V020).exists()
+
+
+def test_bench_triage_defaults_to_the_mock_scorer():
+    assert "default: mock" in " ".join(hakf("bench", "triage", "--help").output.split())
+
+
+def _spy_curator(monkeypatch):
+    seen = {}
+
+    def spy(*args, **kw):
+        seen["cfg"] = kw.get("triage_config")
+        raise cli.HakfError("stop here")
+
+    monkeypatch.setattr("hakf.curate.curator.Curator", spy)
+    return seen
+
+
+def test_curate_builds_stage_b_from_the_triage_file(tmp_path, monkeypatch):
+    from hakf.curate.triage import load_triage_config
+
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(TRIAGE_YAML)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    expected = load_triage_config(inst / "config" / "triage.yaml")
+    assert seen["cfg"] == expected
+    assert expected.temperature == 2.5 and expected.entail_threshold == 0.8
+
+
+def test_curate_without_a_triage_file_gets_the_defaults(tmp_path, monkeypatch):
+    from hakf.curate.triage import load_triage_config
+
+    inst, _, _ = make_instance(tmp_path)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    assert seen["cfg"] == load_triage_config(None)
+
+
+def test_triage_and_curate_receive_equal_configs_from_one_file(tmp_path, monkeypatch):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(TRIAGE_YAML)
+    seen = _spy_curator(monkeypatch)
+    hakf("curate", "--root", inst)
+    engine_cfg = {}
+    real = cli._triage_config
+
+    def capture(root):
+        engine_cfg["cfg"] = real(root)
+        return engine_cfg["cfg"]
+
+    monkeypatch.setattr(cli, "_triage_config", capture)
+    assert hakf("triage", "--root", inst).exit_code == 0
+    assert engine_cfg["cfg"] == seen["cfg"] == real(inst)
+
+
+@pytest.mark.parametrize("verb", ["triage", "curate"])
+def test_a_bad_triage_file_fails_both_commands_with_its_message(tmp_path, verb):
+    inst, _, _ = make_instance(tmp_path)
+    (inst / "config" / "triage.yaml").write_text(
+        "nli:\n  temperature: 2.0\n  models:\n    a/b: {temperature: 1.0, label_order: [x]}\n"
+    )
+    result = hakf(verb, "--root", inst)
+    assert result.exit_code == 1 and "TriageConfigError" in result.output
+
+
+# ---- R230: validate fails a non-positive price under the dspy backend ----
+
+
+def _write_placeholder_prices(root, models):
+    entry = {"input": 0.0, "output": 0.0, "source": None, "as_of": None, "unverified": True}
+    (root / "config" / "prices.yaml").write_text(
+        yaml.safe_dump({"models": {m: dict(entry) for m in models}})
+    )
+
+
+def test_validate_fails_placeholder_prices_under_dspy(tmp_path):
+    from hakf.defaults import JUDGE_DEFAULTS
+
+    open_store(tmp_path)
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "judges.yaml").write_text(
+        yaml.safe_dump({"backend": "dspy", "judges": JUDGE_DEFAULTS})
+    )
+    _write_placeholder_prices(tmp_path, [d["model"] for d in JUDGE_DEFAULTS])
+    out = CliRunner().invoke(cli.app, ["validate", "--root", str(tmp_path)])
+    assert "FAIL config/prices.yaml" in out.output
+    assert JUDGE_DEFAULTS[0]["model"] in out.output

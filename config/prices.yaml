@@ -1,0 +1,11 @@
+# T0: prices from Anthropic's published pricing page, fetched once on 2026-11-25
+# (requested https://docs.claude.com/en/docs/about-claude/pricing; it redirected to the source URL below).
+# Base input/output tokens only; prompt-caching and batch rates are not modelled here.
+currency: USD
+unit: per_million_tokens
+models:
+  claude-sonnet-5-5: {input: 2.0, output: 10.0, source: "https://platform.claude.com/docs/en/about-claude/pricing", as_of: "2026-11-25", unverified: false}
+  claude-opus-5-5: {input: 4.0, output: 20.0, source: "https://platform.claude.com/docs/en/about-claude/pricing", as_of: "2026-11-25", unverified: false}
+  # Haiku 5.5 is priced by prompt length. Base tier (prompt <= 100,000 tokens) recorded below.
+  # Long-context tier (prompt > 100,000 tokens, incl. cache reads/writes): input 0.50, output 2.50 USD/MTok.
+  claude-haiku-5-5: {input: 0.10, output: 0.50, source: "https://platform.claude.com/docs/en/about-claude/pricing", as_of: "2026-11-25", unverified: false}

@@ -1069,7 +1069,7 @@ wheels = [
 
 [[package]]
 name = "hakf"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -1116,7 +1116,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dspy", marker = "extra == 'judge'", specifier = ">=3.4.1" },
+    { name = "dspy", marker = "extra == 'judge'", specifier = ">=3.5.0" },
     { name = "hypernetx", marker = "extra == 'hnx'", specifier = ">=2.4" },
     { name = "jsonschema", specifier = ">=4.0" },
     { name = "mcp", marker = "extra == 'mcp'" },

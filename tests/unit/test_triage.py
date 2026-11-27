@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from hakf.curate.claims import Claim, decompose
 from hakf.curate.nli import CrossEncoderNLIScorer, MockNLIScorer, pair_key, reorder_logits
@@ -13,11 +14,13 @@ from hakf.curate.triage import (
     RouteLabel,
     StageBTriageEngine,
     TriageConfig,
+    TriageConfigError,
+    load_nli_models,
     load_triage_config,
     softmax,
 )
-from hakf.defaults import TRIAGE_DEFAULTS
-from hakf.errors import MissingExtra
+from hakf.defaults import NLI_MODEL, NLI_MODEL_LARGE, TRIAGE_DEFAULTS
+from hakf.errors import HakfError, MissingExtra
 from tests.unit.test_retrieval import make_node
 
 ENTAIL, NEUTRAL, CONTRA = (6.0, 0.0, 0.0), (0.0, 6.0, 0.0), (0.0, 0.0, 6.0)
@@ -252,7 +255,106 @@ def test_cross_encoder_without_extra():
         pytest.skip("triage extra installed; adapter would download a model")
 
 
-def test_config_yaml_matches_defaults():
-    path = Path(__file__).resolve().parents[2] / "config" / "triage.yaml"
+def test_defaults_dumped_to_yaml_load_equal_to_the_defaults(tmp_path):
+    path = write_cfg(tmp_path, yaml.safe_dump(TRIAGE_DEFAULTS))
     assert load_triage_config(path) == load_triage_config(None)
     assert load_triage_config(None).k == TRIAGE_DEFAULTS["retrieval"]["k"]
+
+
+def test_shipped_triage_yaml_is_valid():
+    """Validity only: the operator edits its temperatures, revisions and calibration (R233)."""
+    path = Path(__file__).resolve().parents[2] / "config" / "triage.yaml"
+    load_triage_config(path)
+    models = yaml.safe_load(path.read_text(encoding="utf-8"))["nli"]["models"]
+    assert set(models) == set(TRIAGE_DEFAULTS["nli"]["models"])
+    assert all(entry["label_order"] for entry in models.values())
+
+
+# -- per-model NLI configuration (R218) --------------------------------------------------------
+
+LARGE = "dleemiller/ModernCE-large-nli"
+
+
+def write_cfg(tmp_path, text):
+    path = tmp_path / "triage.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_defaults_carry_both_models_and_the_base_is_selected():
+    cfg = load_triage_config(None)
+    assert cfg.model == NLI_MODEL and NLI_MODEL_LARGE == LARGE
+    assert set(TRIAGE_DEFAULTS["nli"]["models"]) == {NLI_MODEL, NLI_MODEL_LARGE}
+    assert (cfg.device, cfg.local_files_only, cfg.batch_size, cfg.max_length, cfg.revision) == (
+        "cpu",
+        True,
+        16,
+        1024,
+        None,
+    )
+
+
+def test_a_file_models_mapping_replaces_the_default_mapping(tmp_path):
+    path = write_cfg(
+        tmp_path,
+        "nli:\n  model: org/only\n  models:\n    org/only:\n      temperature: 2.5\n"
+        "      label_order: [neutral, entailment, contradiction]\n      revision: r1\n",
+    )
+    assert list(load_nli_models(path)) == ["org/only"]
+    cfg = load_triage_config(path)
+    assert (cfg.model, cfg.temperature, cfg.revision) == ("org/only", 2.5, "r1")
+    assert cfg.label_order == ("neutral", "entailment", "contradiction")
+
+
+def test_the_v010_shape_maps_onto_the_selected_models_entry(tmp_path):
+    path = write_cfg(
+        tmp_path,
+        "nli:\n  temperature: 3.0\n  label_order: [entailment, neutral, contradiction]\n",
+    )
+    cfg = load_triage_config(path)
+    assert cfg.temperature == 3.0 and cfg.label_order == ("entailment", "neutral", "contradiction")
+    assert cfg.model == NLI_MODEL
+    assert load_nli_models(path)[NLI_MODEL]["temperature"] == 3.0
+    assert load_nli_models(path)[NLI_MODEL_LARGE]["temperature"] == 1.0  # untouched
+
+
+def test_the_v010_shape_loads_to_the_same_config_as_before(tmp_path):
+    path = write_cfg(
+        tmp_path,
+        "retrieval: {k: 3, min_retrieval: 0.1}\nnli:\n  temperature: 1.0\n  entail_threshold: 0.7\n"
+        "  label_order: [contradiction, entailment, neutral]\nnumeric_rel_tol: 0.02\n",
+    )
+    cfg = load_triage_config(path)
+    assert (cfg.k, cfg.min_retrieval, cfg.entail_threshold, cfg.numeric_rel_tol) == (
+        3,
+        0.1,
+        0.7,
+        0.02,
+    )
+    assert (cfg.temperature, cfg.contra_threshold, cfg.label_order) == (
+        1.0,
+        0.5,
+        ("contradiction", "entailment", "neutral"),
+    )
+
+
+def test_both_shapes_in_one_file_is_an_error_naming_the_conflict(tmp_path):
+    path = write_cfg(
+        tmp_path,
+        "nli:\n  temperature: 2.0\n  models:\n    "
+        + NLI_MODEL
+        + ":\n      temperature: 1.0\n      label_order: [contradiction, entailment, neutral]\n",
+    )
+    with pytest.raises(TriageConfigError, match="temperature.*models|models.*temperature"):
+        load_triage_config(path)
+    with pytest.raises(TriageConfigError):
+        load_nli_models(path)
+
+
+def test_a_model_with_no_entry_is_an_error(tmp_path):
+    with pytest.raises(TriageConfigError, match="org/missing"):
+        load_triage_config(write_cfg(tmp_path, "nli:\n  model: org/missing\n"))
+
+
+def test_triage_config_error_is_a_hakf_error():
+    assert issubclass(TriageConfigError, HakfError)

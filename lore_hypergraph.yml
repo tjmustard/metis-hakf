@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 8
-  STORY: 5
+  ADR: 13
+  STORY: 9
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -511,3 +511,395 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.1.0.17
+- id: ADR-0009
+  type: decision
+  title: 'Live golden rerun runs in shadow mode: mocks drive state, live models are
+    recorded'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0009-live-golden-rerun-runs-in-shadow-mode-mocks-drive-state-live.md
+  content_sha256: c8acedfbbe2e1d05fc81353dea307b13d1b48af3b28f811a568ff8f93eb2a33f
+  anchors:
+    components:
+    - hakf_golden_slice
+    - hakf_triage
+    - hakf_gates_judge
+    files:
+    - tests/integration/test_golden_slice.py
+    - tests/integration/conftest.py
+    symbols: []
+  planned:
+    components:
+    - hakf_live
+    files:
+    - src/hakf/live/shadow.py
+    - src/hakf/live/route_diff.py
+    - tests/live/test_golden_live.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:14:50+00:00'
+    source: OPR.0.2.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:14:50+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0
+- id: ADR-0010
+  type: decision
+  title: 'Judge spend: one process-wide meter charges every started call; refusals
+    before spend'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0010-judge-spend-one-process-wide-meter-charges-every-started-cal.md
+  content_sha256: d261f252d91a183954c3184c66dd4214a4083b9841af789a9ae262267e9ed3e9
+  anchors:
+    components:
+    - hakf_gates_judge
+    files:
+    - src/hakf/gates/judge_dspy.py
+    - src/hakf/gates/judge_config.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/gates/budget.py
+    - config/prices.yaml
+  relates_to:
+  - ADR-0002
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:14:50+00:00'
+    source: OPR.0.2.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:14:50+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0
+- id: ADR-0011
+  type: decision
+  title: Discard is an append-only human record that never discards a demotion; curate
+    owns its own lock
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0011-discard-is-an-append-only-human-record-that-never-discards-a.md
+  content_sha256: 9a99a1809e43e9096821d9ca4aa7255ddc193ed661f7ae54afacb7b8d0ce4fc2
+  anchors:
+    components:
+    - hakf_curator
+    files:
+    - src/hakf/curate/approve.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/curate/discard.py
+  relates_to:
+  - ADR-0006
+  - ADR-0007
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:14:51+00:00'
+    source: OPR.0.2.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:14:51+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0
+- id: ADR-0012
+  type: decision
+  title: H6 is a snapshot test of the v0.1.0 protocol signatures and judge schemas
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0012-h6-is-a-snapshot-test-of-the-v0-1-0-protocol-signatures-and.md
+  content_sha256: 15ef5eebffb8e87678f4e4292b035f9f767f83a1367ebcb661a81224965075d4
+  anchors:
+    components:
+    - hakf_core_models
+    - hakf_store
+    - hakf_triage
+    - hakf_gates_judge
+    - hakf_curator
+    files:
+    - src/hakf/core/models.py
+    - src/hakf/store/base.py
+    - src/hakf/curate/nli.py
+    - src/hakf/gates/judge.py
+    - src/hakf/curate/synth.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/unit/test_protocols_frozen.py
+    - tests/unit/protocols_v0.1.0.json
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:14:51+00:00'
+    source: OPR.0.2.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:14:51+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0
+- id: ADR-0013
+  type: decision
+  title: numpy/scipy bundled runtime libraries recorded per locked version, pinned
+    by a test
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0013-numpy-scipy-bundled-runtime-libraries-recorded-per-locked-ve.md
+  content_sha256: 2a1ccac98a4e553ad8118870697db9ef40ed363259db26ada7b4bad151a4aa5f
+  anchors:
+    components:
+    - hakf_scaffold
+    files:
+    - licenses/allowlist.toml
+    - tests/unit/test_licences.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0002
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:14:51+00:00'
+    source: OPR.0.2.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:14:51+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0
+- id: STORY-0006
+  type: story
+  title: 'Replan R228: an empty seed is approved, not discarded; bootstrap refuses
+    only a graph with nodes (slice 03)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0006-replan-r228-an-empty-seed-is-approved-not-discarded-bootstra.md
+  content_sha256: 3e73b4fbc96754194a2ff8e76b6e9747fd69bd903f3cda40c0887c0a6f92c263
+  anchors:
+    components:
+    - hakf_curator
+    - hakf_bootstrap
+    files:
+    - src/hakf/curate/approve.py
+    - src/hakf/curate/bootstrap.py
+    - src/hakf/curate/discard.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0011
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:34:36+00:00'
+    source: OPR.0.2.0.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:34:36+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.3
+- id: STORY-0007
+  type: story
+  title: 'Replan R229: hakf curate builds Stage B from config/triage.yaml (slice 08)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0007-replan-r229-hakf-curate-builds-stage-b-from-config-triage-ya.md
+  content_sha256: 417273f2d78b8ba408d6d108f6fd682048eb4f6b20cf1eb1a3035887e00ae8e5
+  anchors:
+    components:
+    - hakf_surface
+    - hakf_triage
+    files:
+    - src/hakf/cli.py
+    - src/hakf/curate/triage.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T14:50:31+00:00'
+    source: OPR.0.2.0.8
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T14:50:31+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.8
+- id: STORY-0008
+  type: story
+  title: 'Replan R230/R231: a zero price is refused before spend, so the cap always
+    bites (slice 09)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0008-replan-r230-r231-a-zero-price-is-refused-before-spend-so-the.md
+  content_sha256: 62d85a3a29e5b914a59fbc594ba375e2b6b07e404cdcf019136fc2687eecdcc3
+  anchors:
+    components:
+    - hakf_gates_judge
+    files:
+    - src/hakf/gates/judge_dspy.py
+    - src/hakf/gates/budget.py
+    - config/prices.yaml
+    symbols: []
+  planned:
+    components:
+    - hakf_live
+    files:
+    - src/hakf/live/preflight.py
+  relates_to:
+  - ADR-0010
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T15:01:09+00:00'
+    source: OPR.0.2.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T15:01:09+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.9
+- id: STORY-0009
+  type: story
+  title: 'Replan R232: dspy 3.5.0 reaches Anthropic natively, so no lock change; the
+    preflight pins the route (slice 10)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0009-replan-r232-dspy-3-5-0-reaches-anthropic-natively-so-no-lock.md
+  content_sha256: 1f2e8eb2cde755a06387b73dbdf756d42ea5403cb273cdaa6d673d154f70b4f4
+  anchors:
+    components:
+    - hakf_scaffold
+    - hakf_live
+    - hakf_gates_judge
+    files:
+    - pyproject.toml
+    - uv.lock
+    - src/hakf/live/preflight.py
+    - src/hakf/defaults.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0002
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T15:33:38+00:00'
+    source: OPR.0.2.0.10
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T15:33:38+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.2.0.10

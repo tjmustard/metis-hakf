@@ -38,6 +38,7 @@ from hakf.curate.synth import (
 )
 from hakf.curate.triage import Route, RouteLabel
 from hakf.errors import HakfError
+from hakf.gates.budget import load_prices
 from hakf.gates.judge import EnsembleResult, JudgeContext, JudgeEnsemble
 from hakf.gates.judge_config import build_ensemble, load_config
 from hakf.gates.trust import ledger_from_dict
@@ -80,7 +81,7 @@ STOPWORDS: frozenset[str] = frozenset(
 
 
 class AlreadySeeded(HakfError):
-    """Raised when the current revision is above 0: Day-0 seeding happens once."""
+    """Raised when the snapshot already holds a node: seeding happens once, into an empty graph."""
 
 
 class BootstrapConfig(BaseModel):
@@ -207,6 +208,9 @@ def bootstrap(
 ) -> BootstrapReport:
     """Stage one capped seed bundle from the corpus under the configured roots.
 
+    Seeding happens once, into an empty graph: a zero-node revision above 0 (an approved node-free
+    seed, or a node-free human edit) does not lock bootstrap out; any node does.
+
     Args:
         root: The instance root.
         cap: Most nodes to stage; overrides ``config/bootstrap.yaml`` (default 25).
@@ -220,21 +224,24 @@ def bootstrap(
         The report. ``bundle_id`` is ``None`` when no passage produced an accepted node.
 
     Raises:
-        AlreadySeeded: when the current revision is above 0.
+        AlreadySeeded: when the current snapshot already holds a node.
         ValueError: for a ``cap`` below 1.
     """
     root = Path(root)
     clock = clock or SystemClock()
     store = store or GitMarkdownStore(root, clock)
     ref = store.current()
-    if ref.revision > 0:
-        raise AlreadySeeded(f"revision {ref.revision} > 0: the graph is already seeded")
+    held = len(list((ref.path / "nodes").glob("*.md")))
+    if held:
+        raise AlreadySeeded(
+            f"revision {ref.revision} holds {held} node(s): the graph is already seeded"
+        )
     limit = load_bootstrap_config(root).cap if cap is None else cap
     if limit < 1:
         raise ValueError(f"cap must be >= 1: {limit}")
     registry = TemplateRegistry.load(root / "canon")
     synthesizer = synthesizer or TemplateFillSynthesizer(registry)
-    ensemble = ensemble or build_ensemble(load_config(root))
+    ensemble = ensemble or build_ensemble(load_config(root), prices=load_prices(root))
     ledger = ledger_from_dict(
         json.loads((ref.path / "trust_ledger.json").read_text(encoding="utf-8"))
     )

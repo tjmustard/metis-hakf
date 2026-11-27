@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from hakf.core.models import Hyperedge, Node
 from hakf.errors import HakfError
@@ -75,6 +75,14 @@ class Template(_Model):
     required_markdown_sections: list[str]
     min_provenance_refs: int
     promotion_policy: PromotionPolicy
+
+    @field_validator("min_provenance_refs", mode="before")
+    @classmethod
+    def _at_least_one_ref(cls, value: Any) -> Any:
+        """Require a real int >= 1 (US-216); a bool, string or float is not one."""
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f"min_provenance_refs must be an int >= 1, got {value!r}")
+        return value
 
 
 @dataclass(frozen=True)
@@ -149,7 +157,10 @@ class TemplateRegistry:
             constitution = Constitution.model_validate(_read_yaml(base / "constitution.yaml"))
             templates: dict[str, Template] = {}
             for path in sorted((base / "templates").glob("*.yaml")):
-                tpl = Template.model_validate(_read_yaml(path))
+                try:
+                    tpl = Template.model_validate(_read_yaml(path))
+                except ValueError as exc:
+                    raise CanonLoadError(f"invalid template {path.name}: {exc}") from exc
                 if tpl.template_id in templates:
                     raise CanonLoadError(f"duplicate template_id {tpl.template_id!r}")
                 templates[tpl.template_id] = tpl

@@ -7,10 +7,11 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from hakf.defaults import JUDGE_DEFAULTS, PERSONA_DEFAULT_MODEL
 from hakf.errors import HakfError
+from hakf.gates.budget import BudgetMeter, PriceTable, get_budget_meter
 from hakf.gates.judge import Judge, JudgeEnsemble, MockJudge
 
 PERSONAS = ("SchemaProvenanceAuditor", "ContradictionCritic", "KineticCompletenessReviewer")
@@ -48,6 +49,8 @@ class JudgeConfig(BaseModel):
 
     backend: Literal["mock", "dspy"] = "mock"
     judges: list[JudgeSpec]
+    max_tokens: int = Field(default=1024, ge=1)
+    budget_usd: float | None = None
 
     @model_validator(mode="after")
     def _unique_ids(self) -> "JudgeConfig":
@@ -89,8 +92,17 @@ def resolve_model(spec: JudgeSpec, env: Mapping[str, str] | None = None) -> str:
     return env.get(env_name(spec.id)) or spec.model or PERSONA_DEFAULT_MODEL[spec.persona]
 
 
-def build_ensemble(config: JudgeConfig, env: Mapping[str, str] | None = None) -> JudgeEnsemble:
+def build_ensemble(
+    config: JudgeConfig,
+    env: Mapping[str, str] | None = None,
+    *,
+    prices: PriceTable | None = None,
+    meter: BudgetMeter | None = None,
+) -> JudgeEnsemble:
     """Build the ensemble: mock judges for ``mock``, ``DspyJudge`` for ``dspy``.
+
+    The ``dspy`` judges share one meter (the process-wide one unless ``meter`` is given), so the
+    cost cap holds across ensembles. The mock backend ignores ``prices``, ``meter`` and the cap.
 
     Raises:
         MissingExtra: for ``backend: dspy`` when the ``judge`` extra is not installed.
@@ -103,5 +115,15 @@ def build_ensemble(config: JudgeConfig, env: Mapping[str, str] | None = None) ->
         else:
             from hakf.gates.judge_dspy import DspyJudge
 
-            judges.append(DspyJudge(spec.id, spec.persona, model))
+            judges.append(
+                DspyJudge(
+                    spec.id,
+                    spec.persona,
+                    model,
+                    prices=prices or PriceTable(),
+                    meter=meter or get_budget_meter(config_cap=config.budget_usd),
+                    max_tokens=config.max_tokens,
+                    env=env,
+                )
+            )
     return JudgeEnsemble(judges)

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hakf"
-version = "0.1.0"
+version = "0.2.0"
 description = "HAKF (Metis): a knowledge factory whose claims are gated before agents act on them."
 readme = "README.md"
 license = "MIT"
@@ -26,7 +26,7 @@ triage = [
     "onnxruntime>=1.19",
     "torch",
 ]
-judge = ["dspy>=3.4.1"]
+judge = ["dspy>=3.5.0"]
 connectors = ["watchfiles>=1.0"]
 mcp = ["mcp"]
 hnx = ["hypernetx>=2.4"]
@@ -55,7 +55,10 @@ torch = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: needs network or credentials; skipped unless HAKF_LIVE=1"]
+markers = [
+    "live: needs network or credentials; skipped unless HAKF_LIVE=1",
+    "live_offline: live inputs, no network; socket guard stays on; skipped unless HAKF_LIVE=1",
+]
 
 [tool.ruff]
 line-length = 100

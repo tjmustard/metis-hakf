@@ -21,18 +21,34 @@ nodes:
   - licenses/**
   - scripts/licence_refresh.py
   - spec/compiled/architecture.yml
+  - licenses/allowlist.toml
+  - CHANGELOG.md
+  - tests/unit/test_readme.py
   description: >-
     Package scaffold for hakf 0.1.0: uv-managed hatchling src layout (MIT, Python
-    >=3.10) with core deps and the triage/judge/connectors/mcp/hnx extras (CPU-only
-    torch via the explicit pytorch-cpu index); hakf.__version__, HakfError/MissingExtra,
-    and the [project.scripts] entry hakf = hakf.cli:app (the CLI module itself is
-    owned by hakf_surface). Tests run offline: tests/conftest.py blocks AF_INET/AF_INET6
-    connect, connect_ex and getaddrinfo with NetworkBlocked unless a test is marked
-    live and HAKF_LIVE=1. licenses/allowlist.toml holds one reviewed SPDX entry per
-    locked (name, version); test_licences.py fails closed on any unlisted, forbidden
-    or disallowed package, any nvidia-* package, and igraph outside the [hnx] export;
-    test_footprint.py keeps heavy/optional packages out of the core export. scripts/licence_refresh.py
-    (network) proposes allowlist entries from PyPI JSON and never writes the allowlist.
+    >=3.10) with core deps and the triage/judge/connectors/mcp/hnx extras ([judge]
+    = dspy>=3.5.0, whose vendored lm15 routes anthropic/ natively, so neither litellm
+    nor the anthropic SDK is locked; R232) (CPU-only torch via the explicit pytorch-cpu
+    index); hakf.__version__, HakfError/MissingExtra, and the [project.scripts] entry
+    hakf = hakf.cli:app (the CLI module itself is owned by hakf_surface). Tests run
+    offline: tests/conftest.py blocks AF_INET/AF_INET6 connect, connect_ex and getaddrinfo
+    with NetworkBlocked unless a test is marked live and HAKF_LIVE=1. licenses/allowlist.toml
+    holds one reviewed SPDX entry per locked (name, version); numpy/scipy entries
+    also carry bundled_runtime notes (libgfortran GPL-3.0-or-later WITH GCC-exception-3.1,
+    libquadmath LGPL-2.1-or-later) as declared by each locked manylinux x86_64 wheel
+    licence file, with file: evidence; test_bundled_runtime_notes_are_pinned pins
+    them per (name, version) against ACCEPTED_BUNDLED_RUNTIME and EXPECTED_BUNDLED_RUNTIME.
+    test_licences.py fails closed on any unlisted, forbidden or disallowed package,
+    any nvidia-* package, and igraph outside the [hnx] export; test_footprint.py keeps
+    heavy/optional packages out of the core export. scripts/licence_refresh.py (network)
+    proposes allowlist entries from PyPI JSON and never writes the allowlist. Since
+    slice 0.2.0.9: live and live_offline tests skip unless HAKF_LIVE=1, and live_offline
+    keeps the socket guard on (live inputs, no network); .gitignore excludes tests/candidate_outputs/;
+    tests/live/ also holds the live-harness fixtures (conftest.py run_dir/run.json
+    and input checks), replay.py and the T3/T4 tests built on hakf_live (R212 keeps
+    them here). Since 0.2.0.11: tests/unit/test_readme.py pins the README Source authority
+    list to constitution.yaml and canon.authority(); README holds the T0-T5 live runbook,
+    CHANGELOG.md the v0.2.0 entry.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -46,11 +62,11 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
+    summary: patched description
 - id: hakf_core_models
   dimension: Module
   status: clean
@@ -65,6 +81,8 @@ nodes:
   - tests/unit/test_models.py
   - tests/unit/test_nodefile.py
   - tests/fixtures/nodes/**
+  - tests/unit/test_protocols_frozen.py
+  - tests/unit/protocols_v0.1.0.json
   description: >-
     Core types for hakf (hakf.core): ids.py holds the closed id grammar (NODE_ID_RE
     needs a domain segment, EDGE_ID_RE), an injective slug (':' -> '__', valid because
@@ -84,7 +102,11 @@ nodes:
     Context then Kinetic Projection then alphabetical, LF, one trailing newline).
     Tests cover the grammar, 1000 seeded ids for slug injectivity, path escapes, the
     clock grep, one failing test per model rule, and the round trip of a synthetic
-    chem fixture node.
+    chem fixture node. tests/unit/test_protocols_frozen.py (OPR.0.2.0.1, H6) renders
+    the protocols frozen at v0.1.0 (NLIScorer.score, Judge.evaluate, Embedder.embed,
+    NodeSynthesizer public methods, the HypergraphStore abstract-method set and signatures,
+    the JudgeVerdict/JudgeError JSON schemas) and asserts equality with the committed
+    protocols_v0.1.0.json, naming any protocol that drifts.
   inputs:
   - data_type: node_markdown_file
     external: filesystem
@@ -97,10 +119,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
@@ -113,22 +135,23 @@ nodes:
   - tests/unit/test_canon.py
   - tests/unit/test_canon_data.py
   description: >-
-    Tier 0 Canon for hakf. src/hakf/_data/canon/ is the one packaged starter Canon
-    (R21): constitution.yaml, templates domain_concept, decision_record and kinetic_sop
-    (seed plus TJ's Q4 B required_dimensions [context, kinetic] and Q8 A context_projection.summary
-    and self_cross_relations; ids stay tpl:*:v1, R33) and RATIFICATION.json (authorising
-    rows, date, per-file sha256). core/templates.py: Pydantic Constitution/Template
-    models; TemplateRegistry.load(canon_dir) and validate(node) -> ValidationResult(ok,
-    missing_fields, missing_sections, enum_errors, dimension_errors) with dotted required
-    fields (None, '' and [] count as missing), closed enums, provenance source_type
-    in the precedence keys, registered template_id, min_provenance_refs, and the R32
-    rule (declared dimensions cover required_dimensions; each declared dimension has
-    a non-empty <dim>_projection and section); validate_edge refuses authored self_cross
-    and supersedes and checks endpoint dimensions per projection_scope. core/canon.py
-    (R12/R34): a policy check plus detection, not a sandbox. canon_sha256 over sorted
-    relpath-TAB-sha256 lines of canon/constitution.yaml and canon/templates/*.yaml;
-    ratifications.jsonl appended under flock, one write per line; write_canon, ratify_source
-    and init need a human:* actor and a confirmer returning True (no bypass); verify_drift
+    Tier 0 Canon. src/hakf/_data/canon/ is the one packaged starter Canon (R21): constitution.yaml,
+    templates domain_concept, decision_record and kinetic_sop (Q4 B required_dimensions
+    [context, kinetic], Q8 A context_projection.summary and self_cross_relations;
+    ids stay tpl:*:v1, R33) and RATIFICATION.json (authorising rows, date, per-file
+    sha256). core/templates.py: Pydantic Constitution/Template models (Template.min_provenance_refs:
+    an int >= 1, not bool); TemplateRegistry.load(canon_dir) raises CanonLoadError
+    naming an invalid template file; validate(node) -> ValidationResult(ok, missing_fields,
+    missing_sections, enum_errors, dimension_errors) with dotted required fields (None,
+    '' and [] count as missing), closed enums, provenance source_type in the precedence
+    keys, registered template_id, min_provenance_refs, and the R32 rule (declared
+    dimensions cover required_dimensions; each declared dimension has a non-empty
+    <dim>_projection and section); validate_edge refuses authored self_cross and supersedes
+    and checks endpoint dimensions per projection_scope. core/canon.py (R12/R34):
+    a policy check plus detection, not a sandbox. canon_sha256 over sorted relpath-TAB-sha256
+    lines of canon/constitution.yaml and canon/templates/*.yaml; ratifications.jsonl
+    appended under flock, one write per line; write_canon, ratify_source and init
+    need a human:* actor and a confirmer returning True (no bypass); verify_drift
     raises CanonDrift against the last record (and when none exists); ratify_source
     verifies drift first; authority() reads the constitution precedence, unknown types
     raise. instance.py init_instance(root, actor, confirmer) refuses an existing canon/
@@ -157,10 +180,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
@@ -213,10 +236,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
@@ -278,10 +301,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
@@ -314,11 +337,11 @@ nodes:
     one ratification_missing GapFlag per downgraded sha256 (deduped, no node_refs).
     queue/flags.py: append_flag validates a GapFlag, refuses lines over max_line_bytes
     (FlagTooLarge), token-bucket limits gap|patch per process (RateLimited; config/flags.yaml
-    rate_per_minute, default 60), appends with one os.write + fsync under flock to
-    queue/flags/flags.jsonl. queue/resolutions.py: append_resolution appends a FlagResolution
-    to queue/flags/resolutions.jsonl (one write, flock, fsync); unresolved_flags(root,
-    template_id, snapshot_nodes) counts unresolved gap|patch|contradiction_rejected
-    flags whose node_refs include a node of that template.
+    rate_per_minute, default 60), appends (one os.write, fsync, flock) to queue/flags/flags.jsonl.
+    queue/resolutions.py: append_resolution appends a FlagResolution to queue/flags/resolutions.jsonl
+    (one write, flock, fsync); blocks(flag, resolved): unresolved and has node_refs,
+    any kind (R211); unresolved_flags(root, template_id, snapshot_nodes) counts blocking
+    flags naming a node of that template.
   inputs:
   - data_type: source_files_md_txt_vtt
     external: filesystem
@@ -355,10 +378,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
@@ -373,31 +396,33 @@ nodes:
   - config/triage.yaml
   - tests/unit/test_triage.py
   - tests/unit/test_retrieval.py
+  - tests/unit/test_nli_adapter.py
+  - src/hakf/calibrate.py
+  - tests/unit/test_calibrate.py
   description: >-
-    Stage B triage (R6, R7, R18; D-2, D-3; US-009). curate/retrieval.py: tokenize
-    ([a-z0-9]+ lowercase), in-house BM25(k1=1.5, b=0.75, Lucene non-negative IDF),
-    HashingEmbedder(d=256, seed=0) signed feature-hashing of unigrams+bigrams over
-    blake2b then L2-normalised (lexical, not semantic), DenseIndex(embedder) cosine
-    search structurally satisfying store.base.VectorIndex (embed/add/search), HybridNodeIndex(nodes)
-    indexing title + context_projection.summary + sections under version refs and
-    fusing BM25 and dense rankings by RRF sum 1/(60+rank), ties by ref. curate/claims.py:
-    decompose(text) -> Claim(text, section_path) splitting on sentence ends, ';' and
-    Markdown list items, tracking heading path, dropping claims under 3 tokens. curate/quantities.py:
-    extract_quantities with a built-in unit table (mass, volume, energy kcal/mol kJ/mol
-    eV hartree, temperature °C/K, percent), ignoring ordinals, 1900-2100 years and
-    versions; numeric_divergence flags a claim quantity whose same-dimension peers
-    in the aligned sentence all differ by more than rel_tol. curate/nli.py: NLIScorer
-    protocol returning raw logits in (entailment, neutral, contradiction) order, MockNLIScorer(seed,
-    table) rule-driven on coverage/negation with seeded N(0,0.01) noise and sha256-keyed
-    table logits, reorder_logits, CrossEncoderNLIScorer lazily importing sentence_transformers
-    (MissingExtra('triage') otherwise; default model hakf.defaults.NLI_MODEL, native
-    label_order contradiction/entailment/neutral). curate/triage.py: StageBTriageEngine.route/triage:
-    temperature softmax, numeric check, contradiction/entailment thresholds, reverse
-    veto, precedence CONTRADICTION > SKIP > NOVEL_EXTENSION, neutral NOVEL takes the
-    first R18-aligned candidate as matched_ref, else None (R41); load_triage_config
-    overlays config/triage.yaml on hakf.defaults.TRIAGE_DEFAULTS. hakf/defaults.py
-    alone holds model-id literals (NLI_MODEL, JUDGE_MODEL_SONNET/OPUS/HAIKU, JUDGE_DEFAULTS,
-    PERSONA_DEFAULT_MODEL), read by hakf_gates_judge.
+    Stage B triage and NLI calibration (R6, R7, R18, R218-R220, R223; D-2, D-3, D-202,
+    D-203; US-009, US-201-205, US-225). curate/retrieval.py: tokenize, in-house BM25(k1=1.5,
+    b=0.75), HashingEmbedder(d=256, seed=0) blake2b unigram+bigram hashing, DenseIndex
+    (store.base.VectorIndex), HybridNodeIndex over title + context_projection.summary
+    + sections fused by RRF 1/(60+rank). curate/claims.py: decompose(text) -> Claim
+    on sentence ends, ';' and list items, dropping claims under 3 tokens. curate/quantities.py:
+    extract_quantities (unit table; skips ordinals, years, versions), numeric_divergence.
+    curate/nli.py: NLIScorer protocol (raw logits), MockNLIScorer, reorder_logits,
+    pair_key, CrossEncoderNLIScorer importing sentence_transformers lazily (MissingExtra('triage'))
+    and calling CrossEncoder(model, device, local_files_only, token=False, trust_remote_code=False,
+    revision, max_length); model_revision = the loaded config's _commit_hash. curate/triage.py:
+    StageBTriageEngine (temperature softmax, numeric check, thresholds, reverse veto,
+    CONTRADICTION > SKIP > NOVEL_EXTENSION, R41 matched_ref); TriageConfigError; load_triage_config
+    applies R218 (nli.models replaces defaults; v0.1.0 top-level temperature/label_order
+    fill the selected entry) -> TriageConfig; load_nli_models returns per-model {temperature,
+    label_order, revision}. defaults.py alone holds model ids, JUDGE_PROVIDER_PREFIX
+    and TRIAGE_DEFAULTS. calibrate.py (numpy only, writes no file): nll; fit_temperature
+    golden-section on log T in [0.05, 20]; ece 15 equal-width bins; split_half = int(pair_key,16)%2;
+    read_dev NYU JSONL ('-' skipped, sha256); dedupe by pair_key (conflicting gold
+    dropped, n_conflicts); run_calibration checks 6 label permutations (suspect at
+    >= 0.05 gap: no proposed_patch), fits T* on the fit half, reports pooled and per_dev
+    ECE on the eval half, and returns the §5.4 record with a YAML patch for nli.models.<id>.{temperature,
+    calibrated}; report_markdown; CalibrationError.
   inputs:
   - data_type: node_models_and_version_refs
     source_id: hakf_core_models
@@ -409,10 +434,14 @@ nodes:
     external: filesystem
   - data_type: cross_encoder_nli_logits
     external: sentence_transformers
+  - data_type: nli_dev_jsonl
+    external: filesystem
   outputs:
   - data_type: claim_routes_skip_novel_contradiction
     external: caller
   - data_type: hybrid_search_results
+    external: caller
+  - data_type: calibration_record
     external: caller
   edges:
     depends_on:
@@ -421,10 +450,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
@@ -437,30 +466,34 @@ nodes:
   - src/hakf/gates/judge_dspy.py
   - tests/unit/test_judges.py
   - tests/unit/test_provenance.py
+  - src/hakf/gates/budget.py
+  - config/prices.yaml
+  - tests/unit/test_budget.py
   description: >-
-    Stage C gates (R6, R19; US-011, US-012). gates/provenance.py: check(node, sources,
-    registry) -> ProvenanceResult(ok, problems) requiring a registered template, non-empty
-    quote_snippet with snippet_hash == 'sha256:'+sha256(snippet), the snippet verbatim
-    in a given source with a matching source_hash, valid_from <= valid_to and at least
-    min_provenance_refs entries. gates/judge.py: Judge protocol evaluate(candidate,
-    parent, JudgeContext(canon, triage_routes, sources)) -> JudgeVerdict | JudgeError;
-    deterministic_invariants computes template_complete (TemplateRegistry.validate)
-    and provenance_grounded (provenance.check) in code; deterministic MockJudge (canon_compliant,
-    no unresolved CONTRADICTION route unless the candidate supersedes, ACCEPT iff
-    all four invariants, zero cost, per-version_ref overrides); JudgeEnsemble.run
-    ANDs each verdict's deterministic invariants with the computed ones and forces
-    REJECT on a flip or on a CONFIDENT_ACCEPT whose merged deterministic invariant
-    is false, fails closed (exception -> JudgeError), aggregates R19 (any REJECT ->
-    REJECT; any ESCALATE, JudgeError or empty panel -> ESCALATE_TO_HUMAN; else CONFIDENT_ACCEPT),
-    passes the parent to each judge, and with a parent runs the Parent-vs-Candidate
-    check (an invariant true on the parent and false on the candidate escalates unless
-    REJECT); EnsembleResult records outcomes, unanimity, invariants, regressions and
-    token/cost/latency totals. gates/judge_config.py: Pydantic JudgeConfig from <root>/config/judges.yaml
-    (backend mock|dspy, unique ids ^judge:[a-z0-9-]+$, known personas), defaults from
-    hakf.defaults, HAKF_JUDGE_MODEL__<NAME> env overrides, build_ensemble returning
-    MockJudges or DspyJudges. gates/judge_dspy.py: DspyJudge importing dspy lazily
-    (MissingExtra('judge') otherwise), one dspy.Signature per persona, any exception/timeout/parse
-    failure -> JudgeError.
+    Stage C gates (R6, R19, R202-R204, R215, R216, R221, R230; US-011, US-012, US-206-208,
+    US-219, US-226). provenance.py: check(node, sources, registry) -> ProvenanceResult
+    requiring a registered template, snippet_hash == sha256 of a verbatim quote in
+    a source with matching source_hash, valid_from <= valid_to, min_provenance_refs.
+    judge.py: Judge protocol evaluate(candidate, parent, JudgeContext) -> JudgeVerdict
+    | JudgeError; deterministic_invariants (template_complete, provenance_grounded)
+    in code; deterministic MockJudge; JudgeEnsemble ANDs deterministic invariants
+    (REJECT on a flip or a false merged invariant under CONFIDENT_ACCEPT), fails closed,
+    aggregates R19, runs the Parent-vs-Candidate check and totals tokens/cost/latency.
+    judge_config.py: JudgeConfig from config/judges.yaml (backend mock|dspy, unique
+    ids, known personas, max_tokens >= 1 default 1024, budget_usd), HAKF_JUDGE_MODEL__<NAME>
+    overrides; build_ensemble(config, env, *, prices, meter) gives DspyJudges one
+    shared meter (process singleton unless given); mock ignores prices/meter. budget.py:
+    DETAIL_* reserved detail constants; load_prices reads config/prices.yaml (missing
+    -> empty, invalid -> PriceConfigError); cost = round((in*input + out*output)/1e6,
+    6); BudgetMeter(cap) strict parse (finite > 0 else BudgetConfigError), check/charge/report
+    keeping every charge row (cost_usd); get_budget_meter builds once from HAKF_LIVE_MAX_USD,
+    else judges.yaml budget_usd, else 5.0; redact masks sk- keys and 8+ char substrings
+    of *KEY*/*TOKEN*/*SECRET* env values, truncates to 300. judge_dspy.py: DspyJudge
+    imports dspy lazily; refuses unpriced and non-positive prices (unpriced_model;
+    no env admits them, R230), unverified ones unless HAKF_ACCEPT_UNVERIFIED_PRICES=1,
+    and over-cap calls, all before any LM; calls LM under context(track_usage=True);
+    charges usage, or a ceiling when usage is missing or negative or predict raises;
+    redacts every detail.
   inputs:
   - data_type: node_and_verdict_models
     source_id: hakf_core_models
@@ -476,10 +509,16 @@ nodes:
     external: environment
   - data_type: llm_judge_response
     external: dspy
+  - data_type: prices_yaml_config
+    external: filesystem
+  - data_type: budget_and_price_env
+    external: environment
   outputs:
   - data_type: provenance_result
     external: caller
   - data_type: ensemble_result
+    external: caller
+  - data_type: budget_meter_report
     external: caller
   edges:
     depends_on:
@@ -490,10 +529,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
@@ -549,10 +588,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.11
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-25T15:44:04+00:00'
+    reviewed_by: audit:OPR.0.2.0.11
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
@@ -563,31 +602,32 @@ nodes:
   - src/hakf/curate/diff_builder.py
   - src/hakf/curate/approve.py
   - tests/unit/test_curator.py
+  - src/hakf/curate/discard.py
+  - tests/unit/test_discard.py
   description: >-
-    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer protocol and TemplateFillSynthesizer,
-    a template-fill synthesizer that never paraphrases: an update of matched X@vN
-    gives version N+1 (supersedes_version/supersedes_dimension on a CONTRADICTION),
-    a NOVEL_EXTENSION appends the claim plus a provenance entry, no match gives node:<domain>:<slug(title)>@v1;
-    output must pass TemplateRegistry.validate else SynthesisIncomplete; derive_scopes/narrow_scopes
-    implement R5(d) (non-public beats public, differing non-public sets or an empty
-    flag intersection raise ScopeConflict). curator.py: route_contradiction (D-4/R14:
-    higher authority supersedes, equal escalates with nothing written, lower is SKIPped
-    with a contradiction_rejected flag) and Curator.run(work_items, resolves_flags)
-    -> BundleReport: Stage B triage, synthesis, judge ensemble with parent = matched
-    version, trust_state stamped from the trust ledger (R13), one staged bundle with
-    base_revision = current. R43: each new version of a matched node (extend or supersede)
-    retires its parent by one {ref, valid_to} patch, valid_to = the child's valid_from
-    (no clock re-read, no clamp); a child older than its parent escalates validity_regression
-    (no node/patch/event). diff_builder.py builds the bundle manifest and bundle.diff.md.
-    approve.py: approve (human actor + injected confirmer, Canon drift check, only
-    CONFIDENT_ACCEPT nodes) promotes with a ledger_update that records the bundle,
-    applies R4 demotion events and then appends flag resolutions; a node-free bundle
-    is re-based on conflict, a stale node-bearing bundle is refused and its escalations/demotions
-    are carried to a node-free bundle (carried_to sidecar). auto_promote (curator)
-    needs all-HOTL templates, unanimous CONFIDENT_ACCEPT, no tier-0 node, no escalation/demotion
-    and no other staged bundle pending for the template, then appends hotl_promoted
-    to queue/notifications.jsonl, else NeedsHuman. record_human_edit demotes via TrustGate
-    and records human_edit_distance.
+    Curator for hakf (hakf.curate). synth.py: NodeSynthesizer protocol and TemplateFillSynthesizer
+    (template fill, never paraphrases: matched X@vN -> N+1 with supersedes_version/dimension
+    on a CONTRADICTION, NOVEL_EXTENSION appends claim + provenance, no match -> node:<domain>:<slug>@v1;
+    must pass TemplateRegistry.validate else SynthesisIncomplete); derive_scopes/narrow_scopes
+    implement R5(d). curator.py: route_contradiction (D-4/R14) and Curator.run ->
+    BundleReport: triage, synthesis, judge ensemble, trust_state stamped (R13), one
+    staged bundle on base = current; R43 retires each matched parent by a {ref, valid_to}
+    patch, an older child escalates validity_regression. diff_builder.py: manifest
+    and bundle.diff.md. discard.py (R207, D-207): curate_lock(root) flocks the sidecar
+    graph/.staging/.curate.lock (not the store lock, no ABC change); is_discarded
+    reads queue/bundles/discarded.jsonl; discard (require_human first) appends {bundle_id,
+    actor, ts, reason} under the lock, refuses with DiscardRefused any bundle with
+    R4 events and escalations without a reason, BundleNotFound if not staged, idempotent.
+    approve.py: approve (human + confirmer, Canon drift check, only CONFIDENT_ACCEPT)
+    re-checks is_discarded and promotes under curate_lock; the ledger_update records
+    the bundle, applies R4 demotions, appends flag resolutions. A node-free bundle
+    (a Day-0 seed included, no seed refusal) is re-based on conflict; a stale node-bearing
+    bundle is refused and, under the lock, its events/escalations are carried to one
+    node-free bundle deduped by carry_key (sha256 of the sorted events+escalations,
+    in verdicts) with a carried_to marker. auto_promote (all-HOTL, unanimous accept,
+    no tier-0, no escalation/demotion, no pending non-discarded bundle) notifies hotl_promoted,
+    else NeedsHuman; discarded bundles raise BundleNotFound. record_human_edit demotes
+    via TrustGate.
   inputs:
   - data_type: work_items
     external: caller
@@ -610,6 +650,8 @@ nodes:
     external: filesystem
   - data_type: flag_resolutions_jsonl
     external: filesystem
+  - data_type: discard_record_jsonl
+    external: filesystem
   edges:
     depends_on:
     - hakf_canon
@@ -623,10 +665,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
@@ -636,28 +678,31 @@ nodes:
   - tests/unit/test_bootstrap.py
   - tests/fixtures/bootstrap/**
   description: >-
-    Day-0 seed for hakf (hakf.curate.bootstrap; R2, US-015). tokenize_terms keeps
-    lowercase [a-z0-9-]{3,} tokens minus a built-in STOPWORDS set. census(chunks)
-    ranks passages by sum(tf * spread) / sqrt(distinct terms), where tf is a term's
-    corpus count and spread its number of distinct source_ids. Ties break on (source_id,
-    section_path), then chunk_hash. There is no model, embedding or network. choose_template:
-    tpl:kinetic_sop:v1 for an Owner: line, a Decision authority: line and a numbered
-    step; tpl:decision_record:v1 for a decision_record source; else tpl:domain_concept:v1.
-    load_bootstrap_config reads config/bootstrap.yaml (cap >= 1, default 25). bootstrap(root,
-    cap) raises AlreadySeeded when the revision is > 0, and the cap argument overrides
+    Day-0 seed (hakf.curate.bootstrap; R2, US-015). tokenize_terms: lowercase [a-z0-9-]{3,}
+    minus STOPWORDS. census(chunks) ranks passages by sum(tf * spread) / sqrt(distinct
+    terms), where tf is a term's corpus count and spread its number of distinct source_ids.
+    Ties: (source_id, section_path), chunk_hash. choose_template: tpl:kinetic_sop:v1
+    for an Owner: line, a Decision authority: line and a numbered step; tpl:decision_record:v1
+    for a decision_record source; else tpl:domain_concept:v1. load_bootstrap_config
+    reads config/bootstrap.yaml (cap >= 1, default 25). bootstrap(root, cap) raises
+    AlreadySeeded iff the current snapshot holds at least one nodes/*.md file (the
+    message names the count; a zero-node revision above 0, from an approved node-free
+    seed or a node-free human edit, does not lock it out), and the cap argument overrides
     config. It ingests the configured roots through Stage A and LocalFsConnector,
     censuses the pending chunks, and in rank order synthesizes each through the curator's
     NodeSynthesizer (TemplateFillSynthesizer by default), stamps trust_state from
-    trust_ledger.json and runs the judge ensemble until cap nodes are taken. SynthesisIncomplete
-    and duplicate ids are skipped. REJECT/ESCALATE is recorded as the curator does
-    (an escalation, an R4 event and a skip) and the walk continues. It stages one
-    bundle (actor bootstrap, route human, never auto-promoted) and writes bundle.diff.md.
-    A node-free bundle carries the escalations when every passage is rejected. Nothing
-    is staged when there are no nodes and no escalations. Tests (tests/unit/test_bootstrap.py,
-    corpus tests/fixtures/bootstrap/**) cover the census order and ties, template
-    choice, the cap and its override, byte-identical reruns, AlreadySeeded, a staged
-    unpromoted bundle, a visible and approvable judge rejection, and an all-rejected
-    node-free bundle.
+    trust_ledger.json and runs the judge ensemble (built with config/prices.yaml)
+    until cap nodes are taken. SynthesisIncomplete and duplicate ids are skipped.
+    REJECT/ESCALATE is recorded as the curator does (an escalation, an R4 event and
+    a skip) and the walk continues. It stages one bundle (actor "bootstrap", route
+    human, never auto-promoted) and writes bundle.diff.md. A node-free bundle carries
+    the escalations when every passage is rejected. Nothing is staged when there are
+    no nodes and no escalations. Tests (test_bootstrap.py, fixtures/bootstrap/**)
+    cover the census order and ties, template choice, the cap and its override, byte-identical
+    reruns, AlreadySeeded on a node-bearing snapshot, a staged unpromoted bundle,
+    a visible and approvable judge rejection, an all-rejected seed refused by discard,
+    approved (one demotion per event) and re-seeded on base 1, and no lockout after
+    a node-free human edit.
   inputs:
   - data_type: instance_root_and_cap
     external: caller
@@ -700,10 +745,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
@@ -760,10 +805,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
@@ -778,28 +823,32 @@ nodes:
   - tests/unit/test_flags.py
   - tests/unit/test_cli.py
   - tests/unit/test_mcp_stdio.py
+  - tests/unit/test_bench.py
   description: >-
-    Tool surface and CLI for hakf (R12, R36, US-006, US-019). mcp_server.py: Surface(root,
-    bound_scopes, clock, store) binds an instance and launch scopes (empty bound_scopes
-    raises ValueError); every tool uses bound ∩ caller scopes, reads the snapshot
-    once, returns schema_version 0.1 plus revision and etag, and an empty intersection
-    yields an empty result. Seven tools: session_manifest (constitution version, closed
-    enums, invariants), assemble_context_packet (ContextCompiler with config/packet.yaml),
-    browse_semantics (HybridNodeIndex, dimension/tag filters, limit 20), resolve_semantics
-    (hidden ids absent), resolve_workflow (steps, owner, authority, trust state, supersedes_version,
-    related nodes over inter/intra_kinetic/self_cross edges), flag_knowledge_gap and
-    propose_patch (GapFlag gap|patch via append_flag; refusals no_effective_scope,
-    rate_limited, invalid_or_too_large). It never imports mcp. mcp_stdio.py: build_server
-    registers the seven tools on MCPServer('hakf'), importing mcp lazily (MissingExtra('mcp'));
-    main runs stdio only. confirm.py: TTYConfirmer refuses without an interactive
-    stdin (NotInteractive) and accepts only a typed yes, no bypass; human_actor()
-    = human:<login>. bench.py: run_packet_bench times assemble_context_packet and
-    Stage A per chunk (throwaway state dir) with clock.perf_counter, nearest-rank
-    p50/p95; write_baseline writes benchmarks/baseline-v0.1.0.json. cli.py: typer
-    app with --root/HAKF_ROOT: version, init, bootstrap, validate (canon, drift, every
-    config, snapshot manifest hashes), compile, flag / flag dismiss, triage, curate
-    (hotl_auto auto-promote), judge, approve, status, serve (--scopes/HAKF_SCOPES),
-    bench packet, ratify; human verbs go through TTYConfirmer.
+    Tool surface and CLI (R12, R36, R225, R229; US-006, US-019, US-227). mcp_server.py:
+    Surface(root, bound_scopes, clock, store) binds an instance and launch scopes
+    (empty raises ValueError); tools use bound ∩ caller scopes, read one snapshot,
+    return schema_version 0.1, revision and etag. Seven tools: session_manifest, assemble_context_packet,
+    browse_semantics, resolve_semantics, resolve_workflow, flag_knowledge_gap and
+    propose_patch (GapFlag via append_flag; refusals no_effective_scope, rate_limited,
+    invalid_or_too_large). It never imports mcp. mcp_stdio.py: build_server registers
+    the tools on MCPServer('hakf'), lazy mcp import (MissingExtra), stdio only. confirm.py:
+    TTYConfirmer refuses without an interactive stdin, accepts only a typed yes; human_actor()
+    = human:<login>. bench.py: run_packet_bench p50/p95; run_triage_bench times StageBTriageEngine.route
+    per claim (Stage A in a throwaway state dir; nodes from the snapshot, else bootstrap
+    with mock judges in a throwaway copy, node_source snapshot|staged_seed; routes
+    from iteration one); write_baseline(root, record, relpath=baseline-v0.1.0.json,
+    *, merge_key) replaces or merges under merge_key. cli.py: typer app with --root/HAKF_ROOT:
+    version, init, bootstrap, validate (canon, drift, configs, prices.yaml (dspy:
+    no or <=0 price FAILs), manifest hashes, calibrated revision WARN), compile, flag
+    / flag dismiss, triage and curate (both build Stage B from _triage_config(root),
+    config/triage.yaml or defaults; curate has priced judges, hotl_auto, --scorer
+    mock default), judge, approve, discard, status, serve (--scopes/HAKF_SCOPES),
+    bench packet (--out; non-default adds baseline_for v0.2.0), bench triage (mock
+    default, --iterations < 1 exit 2, --out default benchmarks/baseline-v0.2.0.json
+    merged under triage), ratify, calibrate nli (scorer at the model's own pinned
+    revision; records loaded model_revision; writes only <out>/report.json and report.md;
+    exit 2 bad input, 3 suspect label_order); human verbs go through TTYConfirmer.
   inputs:
   - data_type: snapshot_view
     source_id: hakf_store
@@ -826,6 +875,8 @@ nodes:
     external: filesystem
   - data_type: flag_resolution
     target_id: hakf_connectors
+  - data_type: calibration_report_files
+    external: filesystem
   edges:
     depends_on:
     - hakf_bootstrap
@@ -842,10 +893,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
@@ -886,10 +937,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.14
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
@@ -919,7 +970,11 @@ nodes:
     templates (15/20/25), auto_promote with one notification, record_human_edit demotion.
     test_cli_smoke.py runs hakf init/validate/status via CliRunner and approve without
     a TTY fails. benchmarks/baseline-v0.1.0.json is the hakf bench packet baseline
-    on the example.
+    on the example (sha256 pinned by tests/unit/test_bench.py); benchmarks/baseline-v0.2.0.json
+    holds the v0.2.0 packet, Stage A and mock-scorer triage numbers on the example
+    (staged_seed nodes), not a real-model measurement. World has an optional injected
+    judge ensemble (World.ensemble; None builds the configured mock panel), used by
+    the live shadow replay; no golden assertion depends on it.
   inputs:
   - data_type: example_instance_sources
     external: examples_reaction_screening
@@ -933,8 +988,49 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.1.0.15
+    last_slice: OPR.0.2.0.12
   review:
-    reviewed_at: '2026-11-25T10:05:55+00:00'
-    reviewed_by: audit:OPR.0.1.0.15
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
+    summary: reviewed; nothing patched
+- id: hakf_live
+  dimension: Module
+  status: clean
+  files:
+  - src/hakf/live/**
+  - tests/unit/test_live_*.py
+  description: >-
+    The TJ-run live harness (R205, R208, R209, R230). src/hakf/live/: shadow.py ShadowJudge/ShadowSink/shadow_ensemble
+    pair a mock and a live panel judge by judge (same ids in order, else ValueError),
+    return the primary outcome unchanged and record both per step with redacted error
+    detail; route_diff.py diff_routes runs two StageBTriageEngines (mock vs live scorer
+    and thresholds) over one HybridNodeIndex and the same candidates, one row per
+    claim; preflight.py check_cross_encoder, check_dspy (when signature and usage
+    checks are clean, it also builds dspy.LM('anthropic/preflight-probe') with no
+    request and no key read, naming a newly imported litellm or anthropic SDK and
+    reporting a construction exception by type only, R232) and check_prices (missing,
+    non-positive, or unverified without the override, which never admits a non-positive
+    price) return problems and raise nothing; outputs.py write_json (sorted keys),
+    scan_for_secrets (file names only) and inside_repo. Offline-tested by tests/unit/test_live_*.py,
+    including the full 12-step shadow replay (30 shadow judge calls, R225). The live
+    wiring (fixtures, replay.py, T3/T4 tests) lives in tests/live/, owned by hakf_scaffold.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - hakf_canon
+    - hakf_core_models
+    - hakf_gates_judge
+    - hakf_golden_slice
+    - hakf_scaffold
+    - hakf_triage
+    implements: []
+    member_of: []
+  spec_refs:
+  - OPR.0.2.0.9
+  provenance:
+    last_slice: OPR.0.2.0.12
+  review:
+    reviewed_at: '2026-11-26T03:11:44+00:00'
+    reviewed_by: audit:OPR.0.2.0.12
+    summary: reviewed; nothing patched

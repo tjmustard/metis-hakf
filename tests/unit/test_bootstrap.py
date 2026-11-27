@@ -13,7 +13,8 @@ from hakf.connectors.chunking import Chunk
 from hakf.core.clock import FixedClock
 from hakf.core.models import JudgeInvariants, JudgeVerdict
 from hakf.core.nodefile import load_node
-from hakf.curate.approve import approve
+from hakf.core.templates import TemplateRegistry
+from hakf.curate.approve import approve, record_human_edit
 from hakf.curate.bootstrap import (
     DEFAULT_CAP,
     AlreadySeeded,
@@ -23,6 +24,7 @@ from hakf.curate.bootstrap import (
     load_bootstrap_config,
     tokenize_terms,
 )
+from hakf.curate.discard import DiscardRefused, discard
 from hakf.gates.judge import JudgeEnsemble, MockJudge
 from hakf.instance import init_instance
 from hakf.store.git_markdown import GitMarkdownStore
@@ -161,11 +163,11 @@ def test_two_runs_give_identical_bundles(tmp_path):
 
 def test_a_seeded_graph_refuses_bootstrap(tmp_path):
     root, store, clock = make_instance(tmp_path)
-    bid = store.stage_bundle({"base_revision": 0, "actor": "human:test", "route": "t"}, [], [], [])
-    store.promote(bid, ledger_update=None)
-    with pytest.raises(AlreadySeeded):
+    first = bootstrap(root, 1, store=store, ensemble=ensemble(), clock=clock)
+    assert approve(root, first.bundle_id, "human:test", lambda s: True, store=store) == 1
+    with pytest.raises(AlreadySeeded):  # the snapshot now holds a node
         bootstrap(root, store=store, ensemble=ensemble(), clock=clock)
-    assert store.list_bundles() == []
+    assert store.list_bundles() == []  # nothing new staged
 
 
 def test_a_judge_rejection_skips_the_passage_and_the_cap_still_fills(tmp_path):
@@ -231,3 +233,78 @@ def test_when_every_passage_is_rejected_a_node_free_bundle_carries_the_escalatio
     assert report.nodes == [] and report.bundle_id is not None
     assert len(report.escalations) == len(report.events) == len(report.skipped) > 0
     assert store.current().revision == 0
+
+
+def _reject_everything(tmp_path):
+    """Bootstrap an instance whose every passage is rejected: a node-free seed bundle."""
+    _r, _s, everything = run(tmp_path / "a", cap=100)
+    root, store, clock = make_instance(tmp_path / "b")
+    reject = JudgeVerdict(
+        judge_id="judge:a",
+        model="m",
+        verdict="REJECT",
+        invariants=JudgeInvariants(
+            canon_compliant=True,
+            provenance_grounded=True,
+            no_contradiction=True,
+            template_complete=True,
+        ),
+        input_tokens=0,
+        output_tokens=0,
+        cost_usd=0.0,
+        latency_ms=0,
+    )
+    veto = JudgeEnsemble(
+        [
+            MockJudge("judge:a", "m", {ref: reject for ref in everything.nodes}),
+            MockJudge("judge:b", "m"),
+        ]
+    )
+    report = bootstrap(root, 100, store=store, ensemble=veto, clock=clock)
+    assert report.nodes == [] and report.bundle_id is not None
+    return root, store, clock, report
+
+
+def _demotions(store):
+    """Every ``demote:*`` history row in the published trust ledger."""
+    data = json.loads((store.current().path / "trust_ledger.json").read_text())
+    return [
+        row
+        for entry in data["templates"].values()
+        for row in entry["history"]
+        if row["event"].startswith("demote:")
+    ]
+
+
+def test_an_escalation_only_seed_is_approved_and_bootstrap_then_seeds_once(tmp_path):
+    root, store, clock, report = _reject_everything(tmp_path)
+    assert report.events  # the real seed carries one R4 event per escalation
+    with pytest.raises(DiscardRefused):  # a demotion cannot be discarded (RT-206)
+        discard(root, report.bundle_id, "human:tj", lambda s: True, "empty", store=store)
+    assert approve(root, report.bundle_id, "human:tj", lambda s: True, store=store) == 1
+    assert not list((store.current().path / "nodes").glob("*.md"))
+    assert len(_demotions(store)) == len(report.events)
+    store = GitMarkdownStore(root, clock, suffix=lambda: "def456")  # the fixed clock repeats ids
+    again = bootstrap(root, 2, store=store, ensemble=ensemble(), clock=clock)
+    assert again.nodes and again.bundle_id != report.bundle_id
+    assert again.base_revision == 1
+    assert approve(root, again.bundle_id, "human:tj", lambda s: True, store=store) == 2
+    with pytest.raises(AlreadySeeded) as err:
+        bootstrap(root, 2, store=store, ensemble=ensemble(), clock=clock)
+    assert "node" in str(err.value)
+
+
+def test_a_node_free_human_edit_revision_does_not_lock_bootstrap_out(tmp_path):
+    root, store, clock = make_instance(tmp_path)
+    tid = next(iter(TemplateRegistry.load(root / "canon").templates))
+    result = record_human_edit(root, tid, 0.2, "human:tj", lambda s: True, clock=clock, store=store)
+    assert result.revision == 1 and not list((store.current().path / "nodes").glob("*.md"))
+    report = bootstrap(root, 2, store=store, ensemble=ensemble(), clock=clock)
+    assert report.nodes and report.base_revision == 1
+
+
+def test_an_empty_bundle_that_is_not_a_seed_still_approves(tmp_path):
+    root, store, _clock = make_instance(tmp_path)
+    manifest = {"base_revision": 0, "actor": "curator", "route": "human"}
+    bid = store.stage_bundle(manifest, [], [], [])  # right base and route, but not bootstrap's
+    assert approve(root, bid, "human:tj", lambda s: True, store=store) == 1
