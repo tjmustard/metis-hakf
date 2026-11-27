@@ -190,15 +190,15 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [ ] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
 - **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
   mission `release-0.2.0` §3 and the README runbook:
-  - [ ] **T0:** enter real, positive prices for the three judge models in `config/prices.yaml`
+  - [x] **T0:** (done, f886b07, 2026-11-26) enter real, positive prices for the three judge models in `config/prices.yaml`
         before any live run (the build seats write `0.0` placeholders marked `unverified`; no
         price comes from a model's memory). `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only waives the
         missing source citation; a zero or negative price is always refused before spend
         (mission R230).
-  - [ ] **T1:** `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
+  - [x] **T1:** (done by TJ, 2026-11-26) `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
         locked; ONNX and GPU move to v0.5.0 (TJ, v0.2.0 Q2 A).
-  - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
-  - [ ] **T3:** the live calibration and triage bench.
+  - [x] **T2:** (done by TJ, 2026-11-26) fetch the MNLI `dev_mismatched` and SNLI `dev` files.
+  - [x] **T3:** (done, run 20261126T005437Z-70e602, 2026-11-26, 2 passed; applied in eb18223) the live calibration and triage bench.
   - [x] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
         real judges see the same inputs and are recorded; step 11 shadows NLI only. The locked dspy
         3.5.0 reaches Anthropic natively (its vendored `lm15`), so no provider package is added
