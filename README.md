@@ -102,7 +102,7 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.3.0 built, unreleased** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). The v0.3.0 tag waits on the v0.2.0 tag and on L0-L4.
+**Current state: v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
 
 **v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
@@ -119,7 +119,7 @@ in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Livin
 |---|---|
 | **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer was a cross-encoder by default, and `mock` became the default in v0.2.0. Built. |
 | **v0.2.0** | Real NLI models and live judges, calibrated. Built; the tag waits on the TJ-run live steps T0-T5. |
-| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. Built; the tag waits on the v0.2.0 tag and the TJ-run steps L0-L4. |
+| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. Released; L0-L4 run by TJ, the purge confirmation fixed on a real terminal (D30-0001) before the tag. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
 | **v0.5.0** | Domain proving ground, with a first recurring workflow run in HOTL. |
 | **v0.6.0** | Embedded store: LadybugDB, with an SQLite fallback if LadybugDB is unhealthy. |

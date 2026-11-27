@@ -89,13 +89,13 @@ def test_runbook_shows_env_var_names_not_values() -> None:
     assert not re.search(assigned, section)
 
 
-def test_changelog_has_an_unreleased_0_3_0_block_with_the_out_note_and_no_bump() -> None:
+def test_changelog_has_the_released_0_3_0_block_with_the_out_note() -> None:
+    # R311: the pre-release block was pinned until the lead's release step renamed it.
     text = CHANGELOG.read_text(encoding="utf-8")
-    unreleased = text.split("## [Unreleased]", 1)[1].split("\n## [0.", 1)[0]
-    assert "### v0.3.0 (unreleased)" in unreleased
-    block = unreleased.split("### v0.3.0 (unreleased)", 1)[1].split("\n### v0.2.0", 1)[0]
+    assert "## [0.3.0] - 2026-11-27" in text
+    assert "### v0.3.0 (unreleased)" not in text
+    block = text.split("## [0.3.0] - 2026-11-27", 1)[1].split("\n## [", 1)[0]
     assert "--out" in block and "working directory" in block
-    assert "## [0.3.0]" not in text  # R311: the lead's release step renames it
 
 
 def test_documented_cli_verbs_exist() -> None:
