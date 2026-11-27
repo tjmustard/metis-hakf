@@ -26,4 +26,10 @@
 | OPR.0.3.0.11 | 11-live-connectors | audited | OPR.0.3.0.5, OPR.0.3.0.6, OPR.0.3.0.8, OPR.0.3.0.10, OPR.0.3.0.13 | 2026-11-25T20:10:40+00:00 audited |
 | OPR.0.3.0.12 | 12-docs | audited | OPR.0.3.0.9, OPR.0.3.0.11 | 2026-11-25T20:27:34+00:00 audited |
 | OPR.0.3.0.13 | 13-purge-ledger-scrub | audited | OPR.0.3.0.8, OPR.0.3.0.9 | 2026-11-25T20:00:28+00:00 audited |
+| OPR.0.3.0.14 | 14-purge-tty-confirm | audited | OPR.0.3.0.12 | 2026-11-27T20:10:08+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
+
+## Open decisions
+
+- D30-0001 (purge `--apply` refused on a real tty, TJ's manual test 2026-11-27): **TJ A**, fix in v0.3.0 (`qitem-20261127194853-8eb7d69dff16683a`);
+  replanned as slice 14 (R345). The v0.3.0 tag also waits on TJ's purge re-run on a fresh scratch copy.

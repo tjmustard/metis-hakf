@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -34,25 +34,25 @@ nodes:
     mcp, hnx, slack (slack-sdk) and github (gidgethub, uritemplate); CPU-only torch
     via the pytorch-cpu index; hakf.__version__, HakfError/MissingExtra, [project.scripts]
     hakf = hakf.cli:app. tests/conftest.py blocks AF_INET/6 connect, connect_ex, getaddrinfo
-    (NetworkBlocked) unless live and HAKF_LIVE=1, unsets HAKF_CASSETTE_* (0.3.2.5);
-    live/live_offline tests skip unless HAKF_LIVE=1; extras-marked tests skip without
-    slack_sdk/gidgethub and fail under -m extras (.venv-extras); synthetic_tokens()/fake_tokens
-    and assert_no_leak. licenses/allowlist.toml: one reviewed SPDX entry per locked
-    package plus numpy/scipy bundled_runtime notes, pinned by test. test_licences.py
-    fails closed on unlisted/forbidden packages, nvidia-*, igraph outside [hnx], locked
-    aiohttp/httpx/tornado/websockets/websocket-client (R320, R335); test_extras_imports.py,
-    test_footprint.py. scripts/licence_refresh.py (network) proposes entries, never
-    writes. .gitignore excludes tests/candidate_outputs/, .venv-extras/, **/queue/state/
-    (R338). tests/live/: fixtures, replay.py, T3/T4, L1/L2, R1 test_record_cassettes.py
-    (by file name, R212). test_readme.py pins README claims; CHANGELOG.md. Since 0.3.1.2:
-    licenses/doi_denylist.toml (two CC BY-NC-ND [[deny]] entries) and licenses/corpus_sources.toml
-    (10 corpus DOIs, 0.3.1.3 landing-page checks pending TJ review); tests/unit/test_corpus_guard.py
-    scans examples/evals files for denylisted or non-allowlisted DOIs and terray content,
-    fails on any tracked *.pdf or on-disk *.pdf under examples/ or evals/, names file:line,
-    and skips without .git or git. 0.3.1.7: README "Test tiers" + pyproject comments
-    map Tier A/A-fast/B (live_offline)/C (live); extras in no tier; 0.3.2.2 adds the
-    evals.time_gate exit table and load rule. 0.3.2.6: README "Judge cassettes" R0-R2
-    runbook + tag check.
+    (NetworkBlocked) unless live and HAKF_LIVE=1, fails any real /dev/tty open (0.3.0.14),
+    unsets HAKF_CASSETTE_* (0.3.2.5); live/live_offline tests skip unless HAKF_LIVE=1;
+    extras-marked tests skip without slack_sdk/gidgethub and fail under -m extras
+    (.venv-extras); synthetic_tokens()/fake_tokens and assert_no_leak. licenses/allowlist.toml:
+    one reviewed SPDX entry per locked package plus numpy/scipy bundled_runtime notes,
+    pinned by test. test_licences.py fails closed on unlisted/forbidden packages,
+    nvidia-*, igraph outside [hnx], locked aiohttp/httpx/tornado/websockets/websocket-client
+    (R320, R335); test_extras_imports.py, test_footprint.py. scripts/licence_refresh.py
+    (network) proposes entries, never writes. .gitignore excludes tests/candidate_outputs/,
+    .venv-extras/, **/queue/state/ (R338). tests/live/: fixtures, replay.py, T3/T4,
+    L1/L2, R1 test_record_cassettes.py (by file name, R212). test_readme.py pins README
+    claims; CHANGELOG.md. Since 0.3.1.2: licenses/doi_denylist.toml (2 CC BY-NC-ND
+    [[deny]]) and licenses/corpus_sources.toml (10 corpus DOIs, 0.3.1.3 landing-page
+    checks pending TJ review); tests/unit/test_corpus_guard.py scans examples/evals
+    files for denylisted or non-allowlisted DOIs and terray content, fails on any
+    tracked or on-disk *.pdf under examples/ or evals/, names file:line; skips without
+    git. 0.3.1.7: README "Test tiers" + pyproject comments map Tier A/A-fast/B (live_offline)/C
+    (live); extras in no tier; 0.3.2.2 adds the evals.time_gate exit table and load
+    rule. 0.3.2.6: README "Judge cassettes" R0-R2 runbook + tag check.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -73,7 +73,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -130,7 +130,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -191,7 +191,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -247,7 +247,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -257,31 +257,33 @@ nodes:
   - src/hakf/store/purge.py
   - tests/unit/test_purge.py
   - tests/unit/test_purge_crash.py
+  - tests/unit/test_purge_tty.py
   description: >-
-    GitMarkdownStore, the HypergraphStore (R5, R8, R9, R12, RT-M04, D-6), and purge
+    GitMarkdownStore, the HypergraphStore (R5, R8, R9, R12, RT-M04, D-6) and purge
     (0.3.0.9). store/base.py: HypergraphStore ABC (current, read, stage_bundle, promote,
     list_bundles), SnapshotRef(revision, etag, path), SnapshotView, FAULT_POINTS,
-    store errors, Embedder Protocol and VectorIndex. store/git_markdown.py: init publishes
-    empty revision 0; readers resolve graph/.compiled/revision.json once and read
-    .snapshots/<rev>, re-reading the manifest after a read and retrying from the pointer
-    (3 attempts) when it changed; read serves a node version iff valid_from <= as_of
-    < valid_to and scopes meet, an edge iff visible with every endpoint served. stage_bundle
-    (journal check) writes .staging/b-<ts>-<6hex>/. promote, under flock on graph/.lock
-    then the journal check: clears crash debris (.purge-tmp-*/.purge-trash-* only
-    with no journal), checks base_revision, copies, overlays, applies {ref, valid_to}
-    patches, compiles, applies ledger_update, writes manifest.json, fsyncs, renames,
-    swaps the pointer, applies retention (default 3). ETag = sha256('<rev>:<canon_sha256>'[+':purged:'+sorted
+    store errors, Embedder, VectorIndex. store/git_markdown.py: init publishes empty
+    revision 0; readers resolve graph/.compiled/revision.json, read .snapshots/<rev>
+    and retry from the pointer (3 attempts) when the manifest changed; read serves
+    a node version iff valid_from <= as_of < valid_to and scopes meet, an edge iff
+    visible with every endpoint served. stage_bundle writes .staging/b-<ts>-<6hex>/.
+    promote, under flock on graph/.lock then the journal check: clears crash debris
+    (.purge-tmp-*/.purge-trash-* only with no journal), checks base_revision, copies,
+    overlays, applies patches, compiles, applies ledger_update, writes manifest.json,
+    fsyncs, renames, swaps the pointer, retention 3. ETag = sha256('<rev>:<canon_sha256>'[+':purged:'+sorted
     purge_ids])[:16]. plan/apply delegate to store/purge.py (Purgeable; not on the
     ABC): compute_plan for source|node is content-free (keyed target_sha256, redacted
-    ids, counts incl. chunk_unrelated/work_items_unrelated, git ls-files paths under
-    the root) with plan_sha256; apply_purge gates (human:*, no agent env, /dev/tty
-    confirm of 12 hex, reason, watch lock), takes watch, curate, store and three log
-    flocks, recomputes the plan under BEGIN IMMEDIATE and publishes queue/purge-pending/<id>.json,
-    then runs journalled steps: new revision, filtered older snapshots (ledger rows
-    of removed or unattributable bundles get reason purged:<id>, R342), bundles, logs,
-    SQLite rows (node purge: matched chunks only, R341) and denylist, VACUUM scrub,
-    purge_affected_template flags, tombstone in queue/purges.jsonl. Tests: contract
-    suite, test_git_store, test_purge(_crash).
+    ids, counts incl. *_unrelated, git ls-files paths under the root) with plan_sha256;
+    apply_purge gates (human:*, no agent env, /dev/tty confirm of 12 hex (0.3.0.14:
+    os.open O_NOCTTY, getpass FileIO+TextIOWrapper, flush before read, both closed,
+    no masking; only the open is NotInteractive), reason, watch lock), takes watch,
+    curate, store and three log flocks, recomputes the plan under BEGIN IMMEDIATE
+    and publishes queue/purge-pending/<id>.json, then runs journalled steps: new revision,
+    filtered older snapshots (ledger rows of removed or unattributable bundles get
+    reason purged:<id>, R342), bundles, logs, SQLite rows (node purge: matched chunks
+    only, R341) and denylist, VACUUM scrub, purge_affected_template flags, tombstone
+    in queue/purges.jsonl. Tests: contract, test_git_store, test_purge(_crash, _tty:
+    real pty, CLI end to end).
   inputs:
   - data_type: bundle_manifest_nodes_edges_patches
     external: caller
@@ -324,7 +326,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -439,7 +441,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -512,7 +514,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -593,7 +595,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -652,7 +654,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -730,7 +732,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -807,7 +809,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -867,7 +869,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -962,7 +964,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -1006,7 +1008,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1064,7 +1066,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1121,7 +1123,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - evals/__init__.py
   - evals/schemas.py

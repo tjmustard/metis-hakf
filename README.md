@@ -108,7 +108,7 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 **v0.3.1 built, unreleased** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags.
 
-**v0.3.0 built, unreleased** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). The v0.3.0 tag waits on the v0.2.0 tag and on L0-L4.
+**v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
 
 **v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
@@ -125,7 +125,7 @@ in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Livin
 |---|---|
 | **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer was a cross-encoder by default, and `mock` became the default in v0.2.0. Built. |
 | **v0.2.0** | Real NLI models and live judges, calibrated. Built; the tag waits on the TJ-run live steps T0-T5. |
-| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. Built; the tag waits on the v0.2.0 tag and the TJ-run steps L0-L4. |
+| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. Released; L0-L4 run by TJ, the purge confirmation fixed on a real terminal (D30-0001) before the tag. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
 | **v0.5.0** | Domain proving ground, with a first recurring workflow run in HOTL. |
 | **v0.6.0** | Embedded store: LadybugDB, with an SQLite fallback if LadybugDB is unhealthy. |
@@ -582,8 +582,8 @@ hakf purge source --root "$HAKF_ROOT" --target-file ./target.txt   # the id is i
   `tests/candidate_outputs/` and the original source (a Slack message, a commit, a file). HAKF never
   deletes the original.
 
-**TJ: before the v0.3.0 tag, do one manual `--apply` on a scratch instance.** No seat could drive a real
-TTY, so the confirmation has been tested only through a replaced confirmer.
+**TJ: before the v0.3.0 tag, do one manual `--apply` on a fresh `cp -a` scratch copy.** The confirmation
+is tested on a real pseudo-terminal (D30-0001, fixed in this release).
 
 ## 🔬 Live run: v0.3.0 (TJ only)
 

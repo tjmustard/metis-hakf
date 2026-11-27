@@ -93,6 +93,22 @@ def _offline_guard(request, monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def _tty_guard(monkeypatch):
+    """Fail, never hang, when a test would open the real ``/dev/tty`` of the pytest process.
+
+    A test's own ``os.open`` patch is applied later and wins. Child processes are unaffected.
+    """
+    real_open = os.open
+
+    def guarded(path, *args, **kwargs):
+        if os.fsdecode(path) == "/dev/tty":
+            raise AssertionError("a test reached the real /dev/tty")
+        return real_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", guarded)
+
+
 # --- synthetic secrets and the no-leak harness (OPR.0.3.0.2) --------------------------------------
 # Tokens are assembled at run time from fragments so no token-shaped literal is committed, and they
 # are padded with fixed filler so no real credential can be produced.
