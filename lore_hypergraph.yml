@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 13
-  STORY: 9
+  ADR: 19
+  STORY: 14
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -903,3 +903,438 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.2.0.10
+- id: ADR-0014
+  type: decision
+  title: Purge is journalled and resumable under one writer lock order; ADR-0006 amended
+    for human purge
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0014-purge-is-journalled-and-resumable-under-one-writer-lock-orde.md
+  content_sha256: 618ab4a76a7b2e27a471206f0011123c0a4937149bd30e55ae34bfa58d7528b6
+  anchors:
+    components:
+    - hakf_store
+    - hakf_connectors
+    - hakf_curator
+    files:
+    - src/hakf/store/git_markdown.py
+    - src/hakf/queue/flags.py
+    - src/hakf/queue/resolutions.py
+    - src/hakf/curate/discard.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/store/purge.py
+  relates_to:
+  - ADR-0006
+  - ADR-0011
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0015
+  type: decision
+  title: Purge apply refuses in agent-harness environments and confirms by plan sha
+    from /dev/tty; ADR-0007 amended
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0015-purge-apply-refuses-in-agent-harness-environments-and-confir.md
+  content_sha256: dfc1200dbfb612b0a5a4bb9ecdadcc1ba8b1c37cb3b17bb187f21881cffe980e
+  anchors:
+    components:
+    - hakf_surface
+    files:
+    - src/hakf/confirm.py
+    - src/hakf/cli.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/store/purge.py
+  relates_to:
+  - ADR-0007
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0016
+  type: decision
+  title: Secret scanner at connector parse and Stage A; quarantine by hash; no allow
+    verb
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0016-secret-scanner-at-connector-parse-and-stage-a-quarantine-by.md
+  content_sha256: bdf8a33710b87ee0022cb603e46fe15bd3669a573bd088a39d2adc7d630ce2b3
+  anchors:
+    components:
+    - hakf_connectors
+    files:
+    - src/hakf/curate/stage_a.py
+    - src/hakf/connectors/base.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/scanner.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0017
+  type: decision
+  title: Connector tokens are Secret values unwrapped only by the stdlib transport
+    and the Socket Mode constructor
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0017-connector-tokens-are-secret-values-unwrapped-only-by-the-std.md
+  content_sha256: 777a6d770b96e667ee19a73e68434b02d2034e43c585b0a7be35e38d965941bb
+  anchors:
+    components:
+    - hakf_connectors
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/http.py
+    - src/hakf/connectors/secrets.py
+    - src/hakf/connectors/slack_socket.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:54+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0018
+  type: decision
+  title: Version bump is the lead release step, not a build slice; baseline stamp
+    is explicit
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0018-version-bump-is-the-lead-release-step-not-a-build-slice-base.md
+  content_sha256: 5fab8d62cf3802d46349a94ab414ae90d32e8aaae98e4d55dfd00dfd5ce0472e
+  anchors:
+    components:
+    - hakf_scaffold
+    - hakf_surface
+    files:
+    - pyproject.toml
+    - src/hakf/__init__.py
+    - uv.lock
+    - src/hakf/bench.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:55+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: ADR-0019
+  type: decision
+  title: Slack push writes content-free intents to a durable inbox before ack; deletions
+    inferred only from complete reads
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0019-slack-push-writes-content-free-intents-to-a-durable-inbox-be.md
+  content_sha256: 92809f93734bb16882195d1adf627a4e98f31e7038e2ea2e580d5f45c9a60cea
+  anchors:
+    components:
+    - hakf_connectors
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/hakf/connectors/slack.py
+    - src/hakf/connectors/slack_socket.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T16:41:55+00:00'
+    source: OPR.0.3.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T16:41:55+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0
+- id: STORY-0010
+  type: story
+  title: 'Replan R338: keyed hashes for quarantined and purged content'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0010-replan-r338-keyed-hashes-for-quarantined-and-purged-content.md
+  content_sha256: 6a07ee4fe9b0ba7783814212fa7bfff0266b5f60347efcd52aba58ed1118a4a8
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:13+00:00'
+    source: OPR.0.3.0.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:13+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.2
+- id: STORY-0011
+  type: story
+  title: 'Replan R339: cap Retry-After at 300 s'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0011-replan-r339-cap-retry-after-at-300-s.md
+  content_sha256: e1eec8ce46ce6a34dbae50a0091346a8c53b48ca9ed23f4262eb19f22aa4b157
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.3
+- id: STORY-0012
+  type: story
+  title: 'Replan R340: bench instance copies exclude queue/state/'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0012-replan-r340-bench-instance-copies-exclude-queue-state.md
+  content_sha256: 0b43ffcd0b9a829be62948171acfe967b8ddd97cffc0b7368c4885afe6faa152
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.5
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.5
+- id: STORY-0013
+  type: story
+  title: 'Replan R341: a node purge removes only its own chunk rows'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0013-replan-r341-a-node-purge-removes-only-its-own-chunk-rows.md
+  content_sha256: a76ae0c962689f3adddcd1c3110673f36d67863dba719532204eac540aca6a5d
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:16+00:00'
+    source: OPR.0.3.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.9
+- id: STORY-0014
+  type: story
+  title: 'Replan R342-R344: purge scrubs unattributable ledger reasons; compile takes
+    the store lock'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0014-replan-r342-r344-purge-scrubs-unattributable-ledger-reasons.md
+  content_sha256: 8f0722723835f81ce19f6cb335f59e361c14a3386def4c0a70eba943bc4c45ed
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-25T20:29:17+00:00'
+    source: OPR.0.3.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-25T20:29:17+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.0.9

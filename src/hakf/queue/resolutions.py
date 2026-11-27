@@ -5,7 +5,6 @@ promotion of that template until a resolution line names its ``flag_id``. Resolu
 never rewritten.
 """
 
-import fcntl
 import json
 import os
 from collections.abc import Mapping
@@ -14,6 +13,7 @@ from typing import Any
 
 from hakf.core.models import FlagResolution
 from hakf.queue.flags import flags_path
+from hakf.queue.purge_pending import open_append_locked
 
 RESOLUTIONS_RELPATH = Path("queue") / "flags" / "resolutions.jsonl"
 
@@ -33,9 +33,8 @@ def append_resolution(root: Path | str, resolution: FlagResolution) -> None:
         separators=(",", ":"),
         ensure_ascii=False,
     )
-    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    fd = open_append_locked(Path(root), path)  # flock held, inode re-checked, no purge journal
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
         os.write(fd, (line + "\n").encode("utf-8"))  # one write per line
         os.fsync(fd)
     finally:

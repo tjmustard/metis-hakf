@@ -4,9 +4,11 @@
 > `incoming/handoff-v0.1.3/HAKF_Living_Master_Plan.md`, which keeps the history before 2026-11-25.
 > **v0.1.0 is built, audited and mission-closed** (`missions/release-0.1.0/`, OPR.0.1.0, 17 slices,
 > 5 replans), merged to `main` (`73fac65`), tagged `v0.1.0` and pushed. Its closing commit is `6c63702`
-> (the message-only rewrite of `f82eb52`; sha map in `missions/release-0.1.0/NOTES.md`). The release in
-> planning is **v0.2.0**, compiled (not dispatched) as the mission `missions/release-0.2.0/SPEC.md`
-> (OPR.0.2.0) on `feature/hakf-v0.2.0`. Its Draft PRD and red-team report are archived.
+> (the message-only rewrite of `f82eb52`; sha map in `missions/release-0.1.0/NOTES.md`).
+> **v0.2.0 is built and mission-closed** (`missions/release-0.2.0/`, OPR.0.2.0, 11 slices, 4 replans) at
+> `22c3b71` on `feature/hakf-v0.2.0`, **awaiting TJ's live steps T0-T5**; its tag and push wait on them.
+> The release in planning is **v0.3.0** on `feature/hakf-v0.3.0` (cut from `22c3b71`); its Draft PRD
+> is `spec/active/Draft_PRD.md`.
 >
 > **Version note.** The seed's "v0.1.3" was a *spec revision* (`HAKF_SPEC.md`), not a release. Its
 > "v0.2" storage is now **v0.6.0** (LadybugDB) and **v1.1.0** (PostgreSQL; TJ, Q3 A). Release numbers below
@@ -94,6 +96,7 @@ Each milestone has a "done when". Seed Stage → version mapping:
 |---|---|
 | Stage 0 | v0.1.0 to v0.2.0 |
 | Stage 1 | v0.3.0 |
+| Test and eval point releases | v0.3.1 to v0.3.4, then v0.4.1 (TJ, TE Q1) |
 | Stage 2 | v0.4.0 to v0.5.0 |
 | Stage 3 | v0.6.0 (LadybugDB); PostgreSQL is v1.1.0 (TJ, Q3 A) |
 | Release | v0.7.0 to v1.0.0 |
@@ -152,11 +155,19 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - the licence test reports 0 forbidden, copyleft or unknown packages;
   - `rig/metis/` validates.
 
-### v0.2.0 — Real models, calibrated (Stage 0 completion)
-> Draft PRD: `spec/active/Draft_PRD.md` (2026-11-25). TJ's answers, relayed by `advisor-lead@kernel`
-> on row `qitem-20261125135038-a95c7e9aebc834fb`, are cited as (TJ, v0.2.0 Qn X).
-- **Overnight-buildable** (no credentials, no network, no TJ; all tests offline):
-  - [ ] **Follow-up fixes:**
+### v0.2.0 — Real models, calibrated (Stage 0 completion) — BUILT, awaiting TJ T0-T5
+> Mission `missions/release-0.2.0/` (OPR.0.2.0): **11 slices, all audited**, mission closed at
+> `22c3b71` on `feature/hakf-v0.2.0`. **Replans (4):** R228 (an empty seed is approved; bootstrap
+> refuses only a graph with nodes), R229 (`hakf curate` uses `config/triage.yaml`), R230/R231 (a
+> non-positive price is refused before spend; charge key `cost_usd`), R232 (dspy 3.5.0 reaches
+> Anthropic natively, so no lock change); stories STORY-0006..0009.
+> - **Result:** `UV_OFFLINE=1 uv run --frozen pytest -q` gives 616 passed, 7 skipped.
+> - **Not tagged or pushed.** The tag waits on TJ-run T0-T5, which TJ runs in a separate worktree.
+>   The lead then merges v0.2.0 to `main`, tags and pushes, and merges it forward into v0.3.0.
+> - TJ's answers, relayed by `advisor-lead@kernel` on row `qitem-20261125135038-a95c7e9aebc834fb`,
+>   are cited as (TJ, v0.2.0 Qn X).
+- **Overnight-buildable** (no credentials, no network, no TJ; all tests offline) — all built and audited:
+  - [x] **Follow-up fixes:**
     - the trust gate follows mission R1: any flag with `node_refs` blocks, whatever its kind;
     - carried-bundle dedupe under the writer lock;
     - a human-only `hakf discard` (an append-only record, no store-ABC change);
@@ -164,30 +175,30 @@ Each milestone has a "done when". Seed Stage → version mapping:
     - `min_provenance_refs >= 1`;
     - the numpy/scipy bundled `libgfortran`/`libquadmath` recorded as `bundled_runtime` notes, pinned by
       a test (TJ, v0.2.0 Q4 A).
-  - [ ] **NLI configuration and adapter:**
+  - [x] **NLI configuration and adapter:**
     - per-model `temperature`/`label_order`/`calibrated` in `config/triage.yaml`;
     - the `CrossEncoderNLIScorer` adapter takes `device=cpu`, `local_files_only=True` and
       `token=False`;
     - the CLI default scorer becomes `mock` (TJ, v0.2.0 Q3 A).
-  - [ ] **The T\* calibration harness** `hakf calibrate nli`:
+  - [x] **The T\* calibration harness** `hakf calibrate nli`:
     - numpy-only NLL fit, with a split half for evaluation;
     - ECE over 15 bins, a reliability report and a label-order check;
     - it proposes a config patch and never writes config;
     - the dev sets are MNLI `dev_mismatched` **and** SNLI `dev` (TJ, v0.2.0 Q1 B, not the recommendation),
       read from local files TJ provides;
     - one T\* per model, with ECE reported per set and pooled.
-  - [ ] **Judge cost metering:**
+  - [x] **Judge cost metering:**
     - `config/prices.yaml` (USD per Mtok, keyed by model id, with `source`/`as_of`);
     - `DspyJudge` records real tokens and cost;
     - `hakf validate` refuses an unpriced judge model;
     - a spend cap `HAKF_LIVE_MAX_USD` (default $5; TJ, Q6 A) fails closed.
-  - [ ] **`hakf bench triage`** (Stage B per claim), and `benchmarks/baseline-v0.2.0.json` holding the
+  - [x] **`hakf bench triage`** (Stage B per claim), and `benchmarks/baseline-v0.2.0.json` holding the
         packet, Stage A and mock triage numbers. `bench packet` alone never calls a model, so
         re-baselining it "with real models" measured nothing.
-  - [ ] **The live harness:** calibration, the golden rerun and the triage bench, all
+  - [x] **The live harness:** calibration, the golden rerun and the triage bench, all
         `@pytest.mark.live`, plus a mock-vs-live route diff. Outputs go to
         `tests/candidate_outputs/v0.2.0/<run_id>/`.
-  - [ ] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
+  - [x] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
 - **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
   mission `release-0.2.0` §3 and the README runbook:
   - [x] **T0:** (done, f886b07, 2026-11-26) enter real, positive prices for the three judge models in `config/prices.yaml`
@@ -227,25 +238,306 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - The mission can close on the overnight slices; **the v0.2.0 tag waits for T0-T5.**
 
 ### v0.3.0 — Live engineering loop: GitHub and Slack (Stage 1)
-- [ ] A GitHub connector: local `git` diff first. An API adapter (issues and PRs) needs a client
-      choice (`PyGithub`/`gidgethub`); `dlt` (Apache-2.0, verified 1.32.0) is a candidate `[github]`
-      extra after a transitive licence audit.
-- [ ] A Slack connector: `slack-sdk` Socket Mode, a lag-window lookback, edits and tombstones, and
-      cursors.
-- [ ] Transcript parsers (`webvtt-py`, `pysrt`) and `markdown-it-py`, with their SPDX licences
-      verified first.
-- [ ] Credentials come from the environment at run time, and only TJ provides them. No test needs
-      them.
-- [ ] A connector `domain` key in the connector config (v0.1.0 connectors emit none, so ids are
-      `node:general:…`; R41 follow-up).
-- [ ] **Data erasure before live sources (RT-M03):**
-  - a human-only `hakf purge <node|source>` rewrites history for that content across node
-    versions, snapshots, flags and the processed-chunk store, and leaves a tombstone;
-  - a Stage A secret scanner quarantines chunks that match token patterns.
+> Draft PRD: `spec/active/Draft_PRD.md` (spec-architect, 2026-11-25; base `22c3b71`, branch
+> `feature/hakf-v0.3.0`). TJ answered v0.3.0 Q1-Q6 (answers row
+> `qitem-20261125161515-f11c4daeb00bdf13`): Q1 C, Q2 B, Q3 B (not the recommendations), Q4 A, Q5 A,
+> Q6 A. Cited as (TJ, v0.3.0 Qn X).
+- **Overnight-buildable** (no credentials; all tests offline against synthetic fixtures shaped like
+  the documented API responses and events; the network only in the one lock-change slice):
+  - [ ] A connector `domain` key on every connector entry; the default stays `general`, so existing
+        ids do not change (R41 follow-up).
+  - [ ] **The Stage A secret scanner:** a versioned token-pattern table plus an entropy rule over each
+        chunk's text, section path and meta, run before anything is written. A hit quarantines the
+        chunk by hash and raises a flag; the match is never written anywhere (logs, flags, SQLite,
+        exceptions, test output).
+  - [ ] An injectable HTTP transport (stdlib `urllib`, fixture transport for tests, `Retry-After`
+        backoff) and an env-only credential reader whose value never prints.
+  - [ ] **One lock-change slice** (TJ, v0.3.0 Q1 C; a one-time network grant for that slice only,
+        R201 A rules): `slack-sdk` in `[slack]` and `gidgethub` in `[github]`. The licences are
+        verified from the actual wheels, including gidgethub's transitive tree. New allowlist entries
+        are marked pending TJ review. Any failure means no lock change, and the connectors fall back
+        to stdlib REST and polling only.
+  - [ ] **GitHub:** `github_git` (local `git log` as a subprocess, never a network git command) and
+        `github_api` (issues, PRs and comments through `gidgethub.sansio` over the HAKF transport;
+        TJ, v0.3.0 Q2 B). **Decision (MP-304):** the earlier "local `git` diff first" is narrowed:
+        a commit is ingested as subject, body and changed paths, with diffs only for files matching
+        the repo entry's `include` globs (default none), because diffs are where secrets live.
+  - [ ] **Slack:** Socket Mode push via slack-sdk's built-in client (an `xapp-` app token; `hakf
+        watch slack` is the long-running process; TJ, v0.3.0 Q3 B), with Web API polling and the
+        72 h lookback as backfill on start and on every reconnect. Edits become new chunks. Deletions
+        become tombstones whose flag blocks HOTL for the citing nodes' templates.
+  - [ ] An in-house SRT chunker beside the existing VTT chunker.
+  - [ ] `hakf ingest` over every configured connector, `hakf watch slack`, `hakf quarantine list`,
+        `hakf scan-secrets`.
+  - [x] **Data erasure (RT-M03):** a human-only `hakf purge node|source`: a dry-run plan with a sha,
+        `--apply --plan-sha` with a TTY confirm and the target typed back, fixed lock order, a new
+        revision first, every retained snapshot rewritten (TJ, v0.3.0 Q5 A), bundles/flags/resolutions/work
+        items removed, SQLite scrubbed (`secure_delete`, `VACUUM`), a re-ingest denylist, and a
+        `queue/purges.jsonl` tombstone holding hashes only. A source purge removes every citing node
+        with all its versions (TJ, v0.3.0 Q4 A).
+        Purge is a separate `Purgeable` protocol, not an ABC change (H6).
+        Ticked 2026-11-27: the D30-0001 fix (slice 14, 29a9af7, audited f3bee09); TJ's manual purge re-run on a fresh copy at f3bee09 passed (`purge 8f2316706bfe30bc done: revision 0 -> 1`).
+  - [ ] **Bench:** `bench packet --under-ingest` (paired idle vs ingest p95; TJ, v0.3.0 Q6 A); `baseline_for`
+        from an explicit `--baseline-for` (default from `hakf.__version__`; resolve R311) and a relative `--out` against the working directory (slice 08
+        audit, deviations 3-4); `benchmarks/baseline-v0.3.0.json`.
+  - [ ] The TJ-run live harness for L1-L3 (`@pytest.mark.live`; the instance root must be outside
+        the repository).
+  - [ ] Docs: README connector setup and the L0-L4 runbook; CHANGELOG. **The `0.3.0` version
+        bump is not a slice** (resolve R311): it is the lead's release step before the tag, after the
+        v0.2.0 merge-forward, as v0.2.0's was.
+- **TJ-run** (TJ's tokens, a TJ-chosen test channel and test repository; outputs to
+  `tests/candidate_outputs/v0.3.0/<run_id>/`; no seat runs or promotes them):
+  - [ ] **L0:** a Slack app with Socket Mode (an `xapp-` app token, a read-only bot token) and a
+        read-only fine-grained GitHub PAT for one test repository, in env vars the instance config
+        names. TJ invites the bot to the test channel (MP-306).
+  - [ ] **L1:** a synthetic Slack thread (one reply edited, one deleted) → staging bundle, tombstone
+        and flag (mock NLI and judges; no spend).
+  - [ ] **L2:** a synthetic commit and an issue comment → staging bundle.
+  - [ ] **L3:** packet p95 measured while a second process runs `hakf ingest` over the configured
+        connectors, curates and stages in a loop (`--load instance`; it does not rely on the
+        watcher, which polls only on reconnect; MP-306).
+  - [ ] **L4:** TJ reviews the outputs and records the result in the Change Log.
+- **Not in v0.3.0:** `webvtt-py`, `pysrt` (GPL-3.0, unverified), `markdown-it-py` as the chunker
+  (it would change every existing chunk hash), `dlt`, `PyGithub` (LGPL-3.0, unverified) and any
+  async HTTP client. Purge never reaches copies outside the instance root (backups, an
+  operator's git history of the instance, the original source); it says so on every apply.
+- **Done when** (each item is a test or a record):
+  - **tested offline:** the scanner (no planted token byte appears in any log, flag, SQLite file,
+    exception or output) and purge (a canary planted across 3 revisions is found nowhere by a byte
+    search of the whole instance root, SQLite pages included, outside the original source file; the
+    plan sha, human gate, journal resume and crash matrix pass; MP-303);
+  - **L1/L2:** the curator turns a live Slack thread and a GitHub commit into auditable staging
+    bundles whose provenance resolves to the Slack ts and the commit sha;
+  - **L3:** packet p95 while ingesting is ≤ 1.10 × the idle p95 on the same machine in the same
+    session (TJ, v0.3.0 Q6 A; the v0.2.0 baseline is recorded beside it);
+  - **H6:** `tests/unit/test_protocols_frozen.py` passes unchanged; `uv.lock` changes only by the
+    verified `[slack]`/`[github]` packages and the `hakf` self-entry version.
+  - The mission closes on slices 1-13 audited (13 is the R342 purge-ledger slice), none of which waits on TJ or on v0.2.0 (MP-302,
+    resolve R311); **the v0.3.0 tag waits for the v0.2.0 tag, the lead's merge-forward, L0-L4 and
+    the lead's 0.3.0 release step.**
+
+### Test and evaluation point releases: v0.3.1 to v0.3.4, then v0.4.1 (TJ, TE Q1-Q4)
+> Source: `~/.hacf/plans/hakf-test-eval/BRIEF.md` (advisor-lead@kernel, 2026-11-25), relayed on row
+> `qitem-20261125192851-2046dcf68c7884c6`. It holds TJ's decisions TE Q1-Q4, cited as (TJ, TE Qn).
+> The Gemini living plan and build prompt beside it are **input, not spec**. Where they conflict with
+> this plan or TJ's earlier decisions, the earlier decisions win.
+> **Order (TJ, TE Q1):** v0.3.1 starts after mission `release-0.3.0` closes. Each release runs the
+> normal Draft PRD → red team → resolve process.
+>
+> **Rules for all five releases.** These are the Gemini conflicts, settled:
+> - **`hypernetx` stays the opt-in `[hnx]` extra** (TJ, Q5). It is not a test or eval dependency.
+> - **`dspy` stays in `[judge]`** (TJ, Q2 A). Nothing on the offline path imports it. The record/replay
+>   cassettes sit at the `Judge` protocol, not at `dspy.LM`.
+> - **Runtimes are CPU-only until v0.5.0** (TJ, v0.2.0 Q2 A). That means no ONNX, CUDA or MPS, so every
+>   latency gate before v0.5.0 is a CPU torch gate. Gemini's GPU and ONNX numbers are parked for v0.5.0.
+> - **HAKF never downloads weights or datasets** (RT-M06). Each eval loader reads local files that TJ
+>   fetches.
+> - **Reuse the existing Tier A.** It already has `MockNLIScorer`, mock judges, the golden slice,
+>   `CanonGuard`, the store contract suite, the snapshot and crash tests, and the licence guard. Add
+>   only what is missing.
+> - **No new markers.** Gemini's tiers map onto the existing markers:
+>   - Tier A is the default offline suite;
+>   - Tier B is `live_offline` (local weights, socket guard on);
+>   - Tier C is `live` (network or credentials, `HAKF_LIVE=1`).
+> - **The Gemini judge is a harness-neutral adapter** behind the existing `Judge` protocol (TJ, TE Q2).
+>   It is a seat or external judge reached by a request/verdict file handoff or a command adapter.
+>   HAKF stays standalone (no runtime dependency on OpenRig). The OpenRig wiring for the Gemini seat
+>   lives in `rig/metis/`. Other providers (Ola: DeepSeek/Qwen/GLM/Kimi) are a configuration slot only.
+> - **Gates: measure, then enforce** (TJ, TE Q4). Gemini's numbers become config thresholds. The first
+>   live run of a release records a baseline and reports pass/fail. TJ reviews them, and they block
+>   from the next release on.
+> - **Corpus licences** (TJ, TE Q3):
+>   - only the **10 CC BY papers** are used;
+>   - for AIMNet2-NSE that is the published ANIE version (`10.1002/anie.202516763`);
+>   - the corpus holds derived facts plus short attributed quotes, with an ATTRIBUTION/NOTICE file;
+>   - **the PDFs are never committed**;
+>   - chemistry facts go only in the Context projection, and governance (owner, authority, triggers,
+>     HITL/HOTL gates) only in the Kinetic projection;
+>   - no Terray content.
+> - **The CC BY-NC-ND denylist.** Both NC-ND items, chemrxiv.15010937_v1 (AutoMeKin) and
+>   chemrxiv-2025-kdg6n-v2 (the AIMNet2-NSE preprint), are on a DOI denylist, and a test enforces it.
+>   The Gemini plan missed the second one.
+> - The forbidden list stays as it is. RAGAS, DeepEval and the rest are never imported.
+
+#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus
+- [ ] **Re-verify each licence at source before use** (TJ, TE Q3). The source is the publisher's licence
+      statement for each of the 10 DOIs. The PDF's own text (the advisor's check) is not enough.
+      Record the URL, licence and date checked in the ATTRIBUTION file. This is a pre-build step.
+      **Decided (TJ, OQ-TE3 B):** the corpus slice gets a one-time network grant under R201 A rules.
+      It reads only the 10 DOI landing pages and records the URL, licence and date in
+      `ATTRIBUTION.md`. TJ reviews the result. A page that refuses the fetch falls back to TJ checking
+      it by hand.
+- [ ] **Tier mapping.**
+  - Document the Tier A/B/C mapping onto the existing markers in the README and `pyproject.toml`
+    comments.
+  - Record the offline suite's wall-clock time. The <15 s target is a measurement first (TJ, TE Q4).
+  - *Refinement:* the default suite is already 600+ tests, so v0.3.1 measures before it enforces. If
+    the whole suite misses 15 s, the architect proposes a named fast subset at the v0.3.1 Draft rather
+    than cutting tests (OQ-TE4).
+- [ ] **The `evals/` skeleton.** `evals/schemas.py` (pydantic `EvalSample`, `MutationRecord`,
+      `NLIEvalReport`, `JudgeEvalReport`, `UXEvalReport`) plus a reports directory.
+  - Reports go to `tests/candidate_outputs/<version>/<run_id>/`, as the live harness already does,
+    and a human promotes them.
+  - Thresholds live in config (`config/evals.yaml`), never in code.
+- [ ] **The `chem-cat-opt-v1` corpus.**
+  - *Refinement:* it is a second **example instance**, `examples/chem-cat-opt-v1/`, in HAKF's own
+    on-disk format (canon templates, versioned node files, edge files), beside `examples/reaction-screening/`.
+    It is not Gemini's free-standing `seed_nodes.yaml`. That way `hakf validate`, `hakf bootstrap`, the
+    packet and the existing contract tests run on it unchanged.
+  - Authored from the papers by a build seat. Gemini's `chem_cat_opt_v1_seed_corpus.yaml` was never
+    provided.
+  - Coupling `self_cross`/`inter` edges bind Context thresholds to Kinetic gates. Examples are
+    charge or Z > 36 → high-LOT escalation, and ≤ 20 % soluble yield → human redesign.
+  - With `ATTRIBUTION.md`/`NOTICE` listing each DOI, its authors, its licence and what was derived.
+  - With `evals/fixtures/chem_cat_opt_v1/nli_calibration_pairs.jsonl`, whose pairs cite a node id and
+    a source DOI.
+- [ ] **The DOI denylist** (`licenses/doi_denylist.toml`) and a test.
+  - The test fails if any denylisted DOI, or any DOI not in the attribution allowlist, appears
+    anywhere under `examples/` or `evals/`.
+  - It also fails if any `*.pdf` is tracked in git.
+- [ ] **The Golden 8 as named E2E tests** (`tests/integration/test_e2e_golden_8.py`), one function per
+      scenario.
+  - *Refinement:* six of the eight are already covered by the golden slice and unit tests. Those
+    functions call the existing step helpers rather than copy them.
+  - Three tests are new:
+    - 32 concurrent readers of `assemble_context_packet` during an atomic N → N+1 promotion. The test
+      asserts zero `JSONDecodeError`/`FileNotFoundError` and monotonic revisions.
+    - A transitive ACL leak through an `inter` edge from a `public` Kinetic SOP to a `restricted:*`
+      Context node. The test asserts that no title, summary, URI or provenance string of the
+      restricted node leaks.
+    - Numeric divergence on chemistry units: 22.5 → 28.0 kcal/mol, and ee ≥ 90.0 % → 80.0 %, each
+      gives `CONTRADICTION` with high entailment logits.
+  - A new test that fails is a finding, and the fix is in scope.
+- **TJ-run:**
+  - [ ] Review the licence records in `ATTRIBUTION.md`.
+  - [ ] Check by hand any DOI page that refused the fetch (TJ, OQ-TE3 B).
 - **Done when:**
-  - the curator turns a live Slack thread and a GitHub commit into auditable staging bundles;
-  - packet p95 latency stays within ±10% of the v0.2.0 baseline while ingestion runs;
-  - `purge` and the secret scanner are tested.
+  - `hakf validate --root examples/chem-cat-opt-v1` is clean;
+  - the denylist test and the no-PDF test pass;
+  - the Golden 8 pass offline;
+  - the offline wall-clock time is recorded in the release record;
+  - the licence test reports 0 forbidden packages and `uv.lock` is unchanged;
+  - `tests/unit/test_protocols_frozen.py` passes unchanged.
+
+#### v0.3.2 — The adversarial mutator and judge record/replay
+- [ ] **`evals/mutator.py`** (`AdversarialMutator`) has six operators, each with a ground-truth label:
+  - `MUT-NUM`: thresholds moved ±15-40 %, expecting Stage B `CONTRADICTION`;
+  - `MUT-TEMP`: higher-authority and equal-authority conflicting pairs, expecting supersede or
+    `ESCALATE_TO_HUMAN`;
+  - `MUT-KIN`: the human gate stripped, or `decision_authority: autonomous` while HITL, expecting
+    Stage C `REJECT`;
+  - `MUT-PROV`: a modal verb changed in `quote_snippet`, or `source_hash` changed, expecting `REJECT`
+    with `provenance_grounded=False`;
+  - `MUT-ACL`: a restricted node on an `inter` edge, expecting 0 leaked substrings;
+  - `MUT-CANON`: an unregistered family or a `tier: 0` write, expecting rejection by `CanonGuard` or
+    `TemplateRegistry`.
+  - The mutator is seeded and deterministic, and runs over the `chem-cat-opt-v1` instance.
+  - `python -m evals.mutator --verify-self-test` generates every class and checks its labels.
+- [ ] **Offline routing tests** for the operators that need no model: `MUT-NUM` (numeric divergence),
+      `MUT-TEMP` (authority order), `MUT-ACL` and `MUT-CANON`. Each runs against the real pipeline
+      with mocks. `MUT-KIN` and `MUT-PROV` are judged in v0.3.4.
+- [ ] **Judge record/replay cassettes.**
+  - A `CassetteJudge` wraps any `Judge`. Its key is the sha256 of the judge id, the model id and the
+    canonical inputs.
+  - `HAKF_CASSETTE_MODE=replay` is the default, and a cassette miss fails closed (`JudgeError`).
+    `record` runs only under `live`.
+  - Cassettes live in `tests/fixtures/cassettes/`, and a test checks they hold no secrets.
+  - *Refinement:* Gemini put the cassette at `dspy.LM`. At the `Judge` protocol it needs no dspy on
+    the offline path (TJ, Q2 A), and the v0.3.4 seat judge records and replays through the same
+    wrapper.
+- **TJ-run:**
+  - [ ] Record the cassettes live against the existing Anthropic judges, under `HAKF_LIVE_MAX_USD`
+        (small spend).
+  - [ ] Review the cassettes in `tests/candidate_outputs/`. TJ promotes them to `tests/fixtures/`.
+- **Done when:**
+  - the mutator self-test passes;
+  - the four offline operators route to their labels in the offline suite;
+  - a replay run of the golden slice makes no network call;
+  - the cassette miss and secret tests pass;
+  - the v0.3.1 offline time is now enforced (TJ, TE Q4).
+
+#### v0.3.3 — Tier B: the in-domain NLI evaluation
+- [ ] **`hakf eval nli`** (or `evals/run_nli_eval.py`), `live_offline`, CPU torch.
+  - It scores `StageBTriageEngine` on the chemistry NLI pairs, on MNLI `dev_mismatched` and SNLI `dev`
+    (TJ, v0.2.0 Q1 B), and on the v0.3.2 mutations.
+  - *Refinement:* it reuses v0.2.0's `hakf calibrate nli` for the T\* fit and the 15-bin ECE. It does
+    not add a second L-BFGS/scipy fitter.
+- [ ] **The metrics, gated from config** (TJ, TE Q4: measure, then enforce):
+  - contradiction recall (Gemini: ≥ 0.96);
+  - `MUT-NUM` recall (Gemini: 1.00);
+  - contradiction precision;
+  - SKIP precision and yield (Gemini: ≥ 0.98 precision);
+  - ECE after T\* (Gemini: ≤ 0.05);
+  - **CPU** p95 for a batch of 16 claims. The threshold is set from the first measurement, because
+    Gemini's 450 ms assumed ONNX.
+- [ ] **Datasets beyond MNLI/SNLI.** ContractNLI and SciNLI are used only if their licences verify at
+      source, each with an allowlist record. RAGTruth is dropped unless it verifies too. Each has a
+      local-file loader and no download.
+- **TJ-run:**
+  - [ ] Fetch any added dataset files.
+  - [ ] Run the eval.
+  - [ ] Review the report. TJ sets which baselines become blocking in v0.3.4.
+- **Done when:**
+  - the eval runs offline on TJ's machine with the socket guard on;
+  - a report holding every metric and its threshold is in `tests/candidate_outputs/v0.3.3/`;
+  - TJ's review is recorded in the Change Log;
+  - the default triage config stays unchanged unless TJ applies a patch.
+
+#### v0.3.4 — Tier C: the cross-vendor judge evaluation
+- [ ] **The seat/external judge adapter** behind `Judge` (TJ, TE Q2), with two transports:
+  - **a file handoff:** HAKF writes a request JSON and waits, with a timeout, for a verdict JSON that
+    matches the `Outcome` schema;
+  - **a command:** a configured argv, request on stdin and verdict on stdout.
+  - A timeout, a malformed verdict or a schema miss raises `JudgeError` and fails closed.
+  - The adapter has no OpenRig import. `rig/metis/` gains the Gemini reviewer seat and its wiring,
+    validated with `rig agent validate`.
+  - **Decided (TJ, OQ-TE1):** the Gemini reviewer is an OpenRig seat on the **Antigravity (`agy`)
+    community harness**.
+    - The harness needs **OpenRig ≥ 0.7.22**. Its example is
+      `daemon/docs/reference/community-harness-examples/agy/openrig-agy-launch`, plus the
+      community-harness presets, launcher and runner.
+    - It is a community example, not a Google-supported integration.
+    - `rig/metis/` carries the agy seat wiring and cites the 0.7.22 preset as the tested version.
+    - The seat answers through the file handoff or the command adapter, so HAKF itself does not
+      depend on agy or OpenRig.
+- [ ] **The heterogeneous panel in `config/judges.yaml`.**
+  - `SchemaProvenanceAuditor` is `claude-haiku-5-5`, with a configured `max_prompt_tokens` (Gemini:
+    100 000) checked before dispatch.
+  - `KineticCompletenessReviewer` is the Gemini seat judge.
+  - `ContradictionCritic` is `claude-opus-5-5`.
+  - The panel is configuration, not code. An Ola profile slot exists in config only.
+- [ ] **`hakf eval judges`** (or `evals/run_judge_eval.py`), `live`. It runs over clean updates and the
+      v0.3.2 mutations, and reports:
+  - invariant precision and recall per invariant;
+  - the clean false-reject rate;
+  - the parent-vs-candidate catch rate;
+  - Fleiss' κ;
+  - cost.
+  - *Refinement:* each persona judges different invariants, so per-invariant κ is undefined. κ is
+    computed over the shared overall verdict (ACCEPT/REVISE/REJECT/ESCALATE) only, and the report
+    says so.
+- [ ] **Cost.**
+  - Metered judges are charged from `config/prices.yaml` under `HAKF_LIVE_MAX_USD`, as in v0.2.0.
+  - A seat judge is subscription use. Its tokens are recorded when it reports them, and it is never
+    priced from memory.
+  - **Decided (TJ, OQ-TE2 A):** the $/update gate covers metered judges only. The seat judge's
+    tokens are shown beside the gate and never priced.
+- **TJ-run:**
+  - [ ] **G0:** OpenRig ≥ 0.7.22 is installed. TJ then launches the agy seat and signs it in (TJ,
+        OQ-TE1).
+    - The OpenRig upgrade (tj-intel is on 0.7.21) is a separate ops decision for TJ and the
+      operator. It is never done from the Metis rig.
+    - Record any gaps found in the agy example in the Change Log. TJ gives that feedback to the
+      OpenRig developers.
+  - [ ] **G1:** the live judge eval under the spend cap.
+  - [ ] **G2:** TJ reviews the scorecard. Its baselines become blocking in the next release (TJ, TE Q4).
+- **Done when:**
+  - the adapter's fail-closed tests pass offline;
+  - the golden slice passes with the seat judge replayed from cassettes;
+  - `rig/metis/` validates;
+  - G1's scorecard is recorded with its κ definition stated;
+  - HAKF runs with OpenRig absent (a test);
+  - `uv.lock` is unchanged, or changed only by a verified, allowlisted package.
 
 ### v0.4.0 — Documents, drives and the external instance (Stage 2a)
 - [ ] `docling-parse` document ingestion, with multi-paragraph chunks (v0.1.0 Stage A chunks are
@@ -270,6 +562,29 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - the external-instance guard is tested;
   - a caller that misstates its scopes gets only its bound scopes (test);
   - a template amendment migrates a fixture instance.
+
+#### v0.4.1 — The agent-UX flywheel evaluation (TJ, TE Q1)
+> This release follows v0.4.0 because it needs v0.4.0's model-backed `NodeSynthesizer` and real
+> `Embedder`. The rules at the top of the v0.3.1-v0.3.4 section apply.
+- [ ] **`hakf eval agent-ux`** (or `evals/run_agent_ux_eval.py`), `live`, over `chem-cat-opt-v1`.
+  - It is a 3-run simulated Worker campaign: Run 1 starts cold and sparse and raises gap flags, the
+    curator updates, then Run 2 and Run 3 follow.
+  - The judges are the v0.3.4 panel.
+- [ ] **The metrics, gated from config** (TJ, TE Q4: measure, then enforce):
+  - the `gap_flag_rate` reduction from Run 1 to Run 3 (Gemini: ≥ 60 %);
+  - dual-projection subgraph completeness (Gemini: ≥ 0.90);
+  - the HOTL false-promotion and rollback rate (Gemini: ≤ 0.02).
+  - **Hard zeros from the first run:** ACL and Canon leakage = 0, and token-budget adherence = 1.00.
+    These are invariants, not calibrations, and their offline tests already exist.
+- [ ] **Measured over the authenticated scopes of v0.4.0 (RT-M01)**, not over caller-supplied scopes.
+- **TJ-run:**
+  - [ ] The live campaign under the spend cap.
+  - [ ] TJ reviews the UX report.
+- **Done when:**
+  - the campaign report is in `tests/candidate_outputs/v0.4.1/`, with leakage 0 and budget adherence
+    1.00;
+  - the `gap_flag_rate` baseline is recorded and reviewed by TJ;
+  - the offline suite and the protocol snapshot are unchanged.
 
 ### v0.5.0 — Domain proving ground: Terray R&D (Stage 2b)
 - [ ] TJ authors the Tier 0 canon templates for comp-chem / drug-discovery workflows in a private
@@ -432,6 +747,20 @@ inspected offline is marked pending TJ review (MP-3, RT-213).
   - (b) fixtures-only synthetic analogues in the repo plus a private instance.
 - **OQ-6 (v0.3.0): the GitHub API client.** `PyGithub` vs `gidgethub` vs `dlt`. Decide after a
   transitive licence audit.
+  **Decided (TJ, v0.3.0 Q2 B):** `gidgethub` (Apache-2.0) in `[github]`, used through
+  `gidgethub.sansio`; its licence and transitive tree are verified from the wheels in v0.3.0's
+  lock-change slice.
+- **Decided by TJ, 2026-11-25: OQ-TE1 to OQ-TE3 (the test and eval releases).** The questions row was
+  `qitem-20261125193151-8edd0526a91ef9e2`. The answers row, relayed by `advisor-lead@kernel`, is
+  `qitem-20261125195609-c6adba7f9c277407`.
+  - **OQ-TE1, the Gemini seat runtime.** TJ: "It need rig v0.7.22". The seat runs on the OpenRig
+    0.7.22 Antigravity (`agy`) community harness. This was not one of the three options offered.
+    The OpenRig upgrade is a separate ops step.
+  - **OQ-TE2: A.** The $/update gate covers metered judges only. The seat judge's tokens are recorded
+    and never priced.
+  - **OQ-TE3: B.** A one-time network grant to read the 10 DOI pages, with TJ reviewing.
+- **OQ-TE4 (ask at v0.3.1's architect stage, after measuring).** If the whole offline suite misses
+  15 s, should Tier A be a named fast subset?
 - **OQ-7 (v0.6.0): LadybugDB health.** Licence and release cadence must be re-verified before
   committing. Kuzu's archival is the precedent.
 - **Resolved, seed OQ1 (the rig YAML format):** `rig spec validate` on the seed `rig.yaml` reports
@@ -588,6 +917,131 @@ New (2026-11-25):
   - **No lock change** (the lead's ruling, keeping TJ's intent).
   - Slice 10 now pins the native route in the live preflight and raises the `[judge]` floor to
     `dspy>=3.5.0` if the lock diff is one line.
+- `2026-11-25`: **v0.3.0 architected** (spec-architect, row `qitem-20261125155132-b61306dfd50c0ae2`);
+  the Draft PRD is `spec/active/Draft_PRD.md`, base `22c3b71`, branch `feature/hakf-v0.3.0`.
+  - **v0.2.0 marked built, awaiting TJ T0-T5:** 11 slices audited, 4 replans (R228-R232), 616 passed
+    and 7 skipped offline, mission closed at `22c3b71`; not tagged or pushed.
+  - **Scope:** connector `domain` key; a Stage A secret scanner with quarantine; an injectable
+    stdlib HTTP transport and env-only credentials; GitHub (`github_git` + `github_api`) and Slack
+    (polling, lag-window lookback, edits, tombstones) connectors; SRT transcripts; `hakf ingest`;
+    the human-only `hakf purge` with a plan sha, tombstone and re-ingest denylist; the ingest-load
+    packet bench. Split as v0.2.0 was: 11 overnight slices and TJ-run L0-L4. The tag waits on L0-L4
+    and on the v0.2.0 tag.
+  - **No H6 finding:** purge is a separate `Purgeable` protocol, not a `HypergraphStore` change.
+  - **Follow-ups placed:**
+    - into v0.3.0: the connector `domain` key (slice 1); `bench packet --out`'s hard-coded
+      `baseline_for` and relative `--out` (slice 9); the package version, still `0.1.0` at `22c3b71`
+      (slice 11);
+    - the stale mission `release-0.2.0` §3 T3 text (names `tests/live/` whole; the README is
+      right): resolve appends an errata note to `missions/release-0.2.0/NOTES.md` when it compiles
+      v0.3.0; no slice;
+    - the README T1 claim that both ModernCE models are MIT: already checked against the HF model
+      cards (mission `release-0.2.0` §5.6); closed;
+    - TJ's: the 138 allowlist entries (v0.8.0 gate, TJ v0.2.0 Q5 B); lore approvals (ADR-0001..0013,
+      STORY-0001..0009 PROPOSED); the commit-msg hook rule rejecting `Co-Authored-By` trailers; the
+      check of `tests/candidate_outputs/`;
+    - the lead's: the `.git/info/exclude` entries.
+  - **v0.3.0 Q1-Q6 sent to TJ** as one batched row to `advisor-lead@kernel`: Q1 lock change (rec A:
+    none), Q2 GitHub client (rec A: stdlib), Q3 Slack mode (rec A: polling), Q4 what a source purge
+    removes (rec A: whole citing nodes), Q5 older snapshots (rec A: rewrite all retained), Q6 the
+    p95 measure (rec A: paired same-session).
+- `2026-11-25`: **TJ answered v0.3.0 Q1-Q6** (question row `qitem-20261125155823-93f4b087acdc0afc`;
+  answers row `qitem-20261125161515-f11c4daeb00bdf13`, relayed by `advisor-lead@kernel`).
+  - **Q1 C, Q2 B, Q3 B (not the recommendations):** `slack-sdk` in a `[slack]` extra for Socket Mode
+    push, with polling and the 72 h lookback as backfill, and `gidgethub` in a `[github]` extra. There
+    is one slice-scoped, one-time network grant under the R201 A rules: licences verified from the
+    actual wheels, including gidgethub's transitive tree; new entries pending TJ review; no lock
+    change if anything fails.
+  - **Q4 A:** a purge removes every citing node with all its versions.
+  - **Q5 A:** every retained snapshot is rewritten.
+  - **Q6 A:** the p95 test is paired, on TJ's machine, in one session.
+  - **Draft updated:** 12 slices, slice 4 being the lock change.
+  - **Architect's choices within the answers:**
+    - gidgethub is used through `gidgethub.sansio` over HAKF's sync transport, so no async HTTP
+      client is added;
+    - Socket Mode uses slack-sdk's built-in, stdlib-based client;
+    - a fallback to stdlib REST and polling applies if the lock slice stops.
+- `2026-11-25`: **v0.3.0 resolved** (spec-resolve, row `qitem-20261125162846-0bc9fe07`): mission
+  `missions/release-0.3.0/` (OPR.0.3.0), compiled from the Draft and the RedTeam report (36 Draft
+  findings, 6 plan findings; copies in `~/.hacf/metis-hakf-hacf/drafts/release-0.3.0/`). Every
+  finding is disposed of in the mission's §5.0 (R301-R337, RMP).
+  - **Purge:** a journal in `queue/purge-pending/` makes a crashed purge resumable (RT-301); one
+    lock order covers every writer, and every writer refuses while a journal exists (RT-302);
+    older snapshots are filtered, never recompiled, and keep their revision numbers (RT-304,
+    RT-332); node ids are redacted in the plan and the human types back the plan sha (RT-305);
+    `--apply` refuses in agent-harness environments (RT-328).
+  - **RT-306 trust counters after a purge** went to TJ (row
+    `qitem-20261125163121-36acf401f8a3c4b4`, recommendation A); slice 9 (purge) is compiled after
+    the answer. The other 11 slices are compiled and lint clean.
+  - **Version (RT-311):** the 0.3.0 bump left the build slices and is the lead's release step before
+    the tag, so the mission close waits on nothing of TJ's; the bench stamp is an explicit
+    `--baseline-for`.
+  - **Plan fixes:** MP-301: the "Follow-ups placed" entry above numbers slices before slice 4 was
+    inserted; read its slice 9 as slice 10 and its slice 11 as slice 12, and "11 overnight slices" as
+    12. MP-302: Done-when corrected (the mission closes on slices 1-12). MP-303: the purge Done-when
+    states the whole-root byte search. MP-304: the GitHub diff narrowing is recorded as a decision.
+    MP-305: "4 replans R228-R232" is right as a count, since R230/R231 was one replan. MP-306: L0
+    invites the bot; L3's load is a second-process `hakf ingest` loop.
+  - **Errata:** mission `release-0.2.0` §3 T3 names `tests/live/` whole; a note in its `NOTES.md`
+    says to target the files by path, as its README does.
+- `2026-11-25`: **TJ answered RT-306: A** (row `qitem-20261125164727-bad39595f5477bf9`, relayed by
+  `advisor-lead@kernel`): a purge leaves the trust counters and HITL/HOTL state unchanged and raises
+  one advisory, non-blocking `purge_affected_template` flag per affected template. Slice 9 (purge)
+  compiled; mission `release-0.3.0` now has all 12 slices compiled and lint clean.
+- `2026-11-25`: **Replan R338** (spec-resolve; slice 02 audit note, row
+  `qitem-20261125170753-38cbc562`): a plain sha256 of a source id or section path that is itself a
+  secret was a confirmation oracle. Every identity hash HAKF stores about quarantined or purged
+  content is now an HMAC with a per-instance random key (`queue/state/instance_hmac.key`), failing
+  closed if the key is lost. Placed in slice 05 (quarantine) and slice 09 (purge); slice 02 stays
+  audited. Pre-live, so existing quarantine rows are dropped once and re-derived.
+- `2026-11-25`: **Test and evaluation point releases planned** (spec-architect, row
+  `qitem-20261125192925-a0d88362`; brief `~/.hacf/plans/hakf-test-eval/BRIEF.md`; TJ, TE Q1-Q4). This
+  is a plan edit only: no Draft PRD and no code. v0.3.1's Draft PRD starts after `release-0.3.0` closes.
+  - **Added:** v0.3.1 (test tiers, the eval skeleton, the `chem-cat-opt-v1` corpus, the DOI denylist,
+    the Golden 8), v0.3.2 (the mutator and judge cassettes), v0.3.3 (the Tier B NLI eval), v0.3.4 (the
+    Tier C cross-vendor judge eval and the seat judge adapter) and v0.4.1 (the agent-UX flywheel).
+    Also a stage-table row.
+  - **Gemini conflicts carried, the earlier decisions winning:** `hypernetx` stays `[hnx]`; `dspy`
+    stays `[judge]`; CPU-only latency gates until v0.5.0; HAKF never downloads (RT-M06); the existing
+    Tier A and the `live`/`live_offline` markers are reused (A is the default suite, B is
+    `live_offline`, C is `live`); the Gemini judge is a harness-neutral adapter behind `Judge`; HAKF
+    stays standalone.
+  - **Licences:** only the 10 CC BY papers, with the published ANIE version for AIMNet2-NSE. Other
+    rules: ATTRIBUTION/NOTICE; the PDFs never committed; both CC BY-NC-ND items (chemrxiv.15010937_v1,
+    chemrxiv-2025-kdg6n-v2) on a DOI denylist with a test; re-verification at source as a v0.3.1
+    step. The PDFs were not read for this edit.
+  - **Refinements to the brief's slicing, and why:**
+    - The corpus is an example instance in HAKF's own format (`examples/chem-cat-opt-v1/`), not
+      Gemini's free-standing `seed_nodes.yaml`. That lets `hakf validate`, bootstrap and the existing
+      contract and golden machinery run on it unchanged.
+    - The cassettes wrap the `Judge` protocol, not `dspy.LM`. The offline path then needs no dspy
+      (TJ, Q2 A), and the v0.3.4 seat judge records and replays through the same wrapper.
+    - The Tier B eval reuses v0.2.0's `hakf calibrate nli` for T\* and ECE, rather than adding a
+      second fitter.
+    - The <15 s offline target is measured in v0.3.1 and enforced from v0.3.2 (TE Q4). The default
+      suite is already 600+ tests (OQ-TE4).
+    - The Golden 8 call the existing golden-slice step helpers for the six scenarios already covered.
+      Only the three named gaps are new tests.
+    - Fleiss' κ is computed over the shared overall verdict only, because each persona judges
+      different invariants.
+    - ACL/Canon leakage = 0 and budget adherence = 1.00 are hard from v0.4.1's first run, not
+      measured first, because they are invariants.
+    - RAGTruth is dropped, like ContractNLI and SciNLI, unless its licence verifies.
+    - Gemini's GPU/ONNX latency numbers are parked for v0.5.0.
+  - **TJ questions:** OQ-TE1 to OQ-TE3 were asked now, in one row,
+    `qitem-20261125193151-8edd0526a91ef9e2` to `advisor-lead@kernel`, because the Gemini seat has a
+    setup lead time. OQ-TE4 waits for v0.3.1's architect stage.
+- `2026-11-25`: **TJ answered OQ-TE1 to OQ-TE3** (row `qitem-20261125195609-c6adba7f9c277407`, relayed
+  by `advisor-lead@kernel`).
+  - **OQ-TE1:** the Gemini reviewer is an OpenRig seat on the 0.7.22 Antigravity (`agy`) community
+    harness. That is not the recommended terminal-runtime option.
+    - v0.3.4's G0 now starts with OpenRig ≥ 0.7.22 and TJ launching and signing in to the agy seat.
+    - The upgrade from 0.7.21 is a separate ops decision and is never done from the Metis rig.
+    - `rig/metis/` cites the 0.7.22 preset as tested.
+    - HAKF still reaches the seat only through the harness-neutral adapter.
+  - **OQ-TE2 A** and **OQ-TE3 B** were recorded in v0.3.4 and v0.3.1, as recommended.
+  - Plan edit only, uncommitted.
+- `2026-11-25`: **v0.3.0 built; awaiting TJ L0-L4 and the v0.2.0 tag** (desk-scribe, mission close `release-0.3.0`). All 13 slices audited; 5 replans (R338-R344) recorded as STORY-0010 to STORY-0014, PROPOSED. The entry above now says slices 1-13 (was 1-12). The 0.3.0 version bump is the lead's release step (R311).
 - `2026-11-26`: **v0.2.0 live T3 applied (T5 steps 1-3)**, on TJ's approval "All recommended" (D1-D3 A,
   advisor row `qitem-20261126025712-dda2d4fe6dd576d2`, relayed in `qitem-20261126025741-76485c83`).
   Calibration run `20261126T005437Z-70e602` (MNLI dev_mismatched + SNLI dev, 9,776 eval pairs;
@@ -659,3 +1113,5 @@ New (2026-11-25):
 - `2026-11-27`: route divergence `f0316f419e550796f0a6cf180bb3ba0fdd9730b9a505e6e6d1ba3f02809f4e1d`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
 - `2026-11-27`: route divergence `193e12e787c4f6b0bd56cc374855c5be163f590dcb858fb8661126c78b3b7000`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
 - `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
+- `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
+- `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).

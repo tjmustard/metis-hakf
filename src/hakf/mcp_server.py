@@ -24,6 +24,7 @@ from hakf.core.models import ContextPacket, GapFlag, Node, PacketError
 from hakf.core.templates import TemplateRegistry
 from hakf.curate.retrieval import HybridNodeIndex
 from hakf.queue.flags import RateLimited, append_flag
+from hakf.queue.purge_pending import PurgeInProgress
 from hakf.store.base import HypergraphStore, SnapshotView
 from hakf.store.git_markdown import GitMarkdownStore
 
@@ -421,6 +422,8 @@ class Surface:
             append_flag(self.root, flag, clock=self.clock)
         except RateLimited:
             return FlagResult(accepted=False, reason="rate_limited", **base)
+        except PurgeInProgress:  # no purge id is shown to an agent
+            return FlagResult(accepted=False, reason="purge_in_progress", **base)
         except (ValidationError, ValueError):
             return FlagResult(accepted=False, reason="invalid_or_too_large", **base)
         return FlagResult(accepted=True, flag_id=flag_id, **base)

@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8"
+  },
+  "body": [
+    {
+      "id": 201,
+      "pull_request_url": "https://api.github.com/repos/octo/demo/pulls/2",
+      "body": "Please cite the source table.",
+      "path": "screen.csv",
+      "updated_at": "2026-11-23T13:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "bad_ts": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b09",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "text": "x",
+        "ts": "../../etc/passwd",
+        "type": "message",
+        "user": "U0ALICE"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "bot": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b05",
+    "payload": {
+      "event": {
+        "bot_id": "B0BOT",
+        "channel": "C0CHAN",
+        "subtype": "bot_message",
+        "text": "build passed",
+        "ts": "1795601500.000001",
+        "type": "message"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "delete_reply": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b04",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "deleted_ts": "1795600900.000001",
+        "previous_message": {
+          "text": "agreed, order 40 units",
+          "thread_ts": "1795600800.000001",
+          "ts": "1795600900.000001",
+          "type": "message",
+          "user": "U0BOB"
+        },
+        "subtype": "message_deleted",
+        "ts": "1795601300.000001",
+        "type": "message"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "edit_reply": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b03",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "message": {
+          "text": "agreed, order 50 units",
+          "thread_ts": "1795600800.000001",
+          "ts": "1795600900.000001",
+          "type": "message",
+          "user": "U0BOB"
+        },
+        "previous_message": {
+          "text": "agreed, order 40 units",
+          "thread_ts": "1795600800.000001",
+          "ts": "1795600900.000001",
+          "type": "message",
+          "user": "U0BOB"
+        },
+        "subtype": "message_changed",
+        "ts": "1795601200.000001",
+        "type": "message"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "join": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b06",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "subtype": "channel_join",
+        "text": "<@U0CAROL> has joined the channel",
+        "ts": "1795601400.000001",
+        "type": "message",
+        "user": "U0CAROL"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "malformed": {
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b0a",
+    "payload": {
+      "event": "not-an-object"
+    },
+    "type": "events_api"
+  },
+  "new_reply": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b02",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "text": "agreed, order 40 units",
+        "thread_ts": "1795600800.000001",
+        "ts": "1795600900.000001",
+        "type": "message",
+        "user": "U0BOB"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "new_root": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b01",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "channel_type": "channel",
+        "text": "decision: use the blue supplier",
+        "ts": "1795600800.000001",
+        "type": "message",
+        "user": "U0ALICE"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "other_channel": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b07",
+    "payload": {
+      "event": {
+        "channel": "C0OTHER",
+        "text": "not configured",
+        "ts": "1795601600.000001",
+        "type": "message",
+        "user": "U0ALICE"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  },
+  "reaction": {
+    "accepts_response_payload": false,
+    "envelope_id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4b08",
+    "payload": {
+      "event": {
+        "channel": "C0CHAN",
+        "reaction": "eyes",
+        "type": "reaction_added",
+        "user": "U0ALICE"
+      },
+      "team_id": "T0TEAM",
+      "type": "event_callback"
+    },
+    "type": "events_api"
+  }
+}

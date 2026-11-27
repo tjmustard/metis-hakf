@@ -7,7 +7,7 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, and v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 (unreleased) adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
@@ -27,6 +27,10 @@
 - [📦 Install and run](#-install-and-run)
 - [🧪 Running the tests](#-running-the-tests)
 - [🔬 Live run (TJ only)](#-live-run-tj-only)
+- [🔌 Connectors (v0.3.0)](#-connectors-v030)
+- [🛡️ Secret scanner and quarantine](#️-secret-scanner-and-quarantine)
+- [🧹 Purge: erase content](#-purge-erase-content-hakf-purge)
+- [🔬 Live run: v0.3.0 (TJ only)](#-live-run-v030-tj-only)
 - [📜 Licence & clean-room rules](#-licence--clean-room-rules)
 - [🙏 Acknowledgements](#-acknowledgements)
 
@@ -98,7 +102,9 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
+**Current state: v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
+
+**v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
 ([mission `release-0.2.0`](missions/release-0.2.0/SPEC.md), OPR.0.2.0) adds per-model NLI config, a
 calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness. The offline suite passes (615 passed, 10 skipped, at the v0.2.0 release commit).
@@ -113,7 +119,7 @@ in `lore/STORIES/`. The living plan is [`HAKF_Living_Master_Plan.md`](HAKF_Livin
 |---|---|
 | **v0.1.0** | Local core engine and a golden vertical slice, offline. The slice is a synthetic reaction-screening fidelity escalation. Judges are mocks; the NLI scorer was a cross-encoder by default, and `mock` became the default in v0.2.0. Built. |
 | **v0.2.0** | Real NLI models and live judges, calibrated. Built; the tag waits on the TJ-run live steps T0-T5. |
-| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. |
+| **v0.3.0** | Live engineering loop: GitHub and Slack connectors, data erasure (`hakf purge`) and a secret scanner. Released; L0-L4 run by TJ, the purge confirmation fixed on a real terminal (D30-0001) before the tag. |
 | **v0.4.0** | Documents and drives, an external instance root, and authenticated scopes. |
 | **v0.5.0** | Domain proving ground, with a first recurring workflow run in HOTL. |
 | **v0.6.0** | Embedded store: LadybugDB, with an SQLite fallback if LadybugDB is unhealthy. |
@@ -128,7 +134,7 @@ Requires Python 3.10 or later and [uv](https://docs.astral.sh/uv/). Dependencies
 
 ```bash
 uv sync                      # core dependencies, from uv.lock
-uv run hakf --help           # the CLI: version, init, bootstrap, validate, compile, triage, curate, judge, approve, discard, status, serve, ratify, bench, calibrate, flag
+uv run hakf --help           # the CLI: version, init, bootstrap, validate, compile, triage, curate, judge, approve, discard, status, serve, ratify, bench, calibrate, flag, ingest, watch, quarantine, scan-secrets, purge
 ```
 
 Optional extras:
@@ -138,6 +144,8 @@ Optional extras:
 | `triage` | `sentence-transformers`, `torch` (CPU wheels) | `--scorer cross-encoder`, `hakf calibrate nli`, and the live T3/T4 runs |
 | `judge` | `dspy` (`>=3.5.0`) | a DSPy judge backend (`backend: dspy`); the default backend is mock. dspy routes `anthropic/` natively, so no provider package is added |
 | `connectors` | `watchfiles` | watching the local file connector for changes |
+| `slack` | `slack-sdk` (MIT) | the Slack connector and `hakf watch slack` (Socket Mode push) |
+| `github` | `gidgethub` (Apache-2.0) | the `github_api` connector |
 | `mcp` | `mcp` | `hakf serve`, the seven tools over MCP stdio |
 | `hnx` | `hypernetx` | the optional HyperNetX store (see the GPL notice below for `igraph`) |
 
@@ -153,13 +161,26 @@ uv run hakf status --root examples/reaction-screening
 > offline with no extra. `--scorer cross-encoder` is opt-in: it needs the `triage` extra and model
 > weights already on disk, and it never downloads.
 
+### CLI reference (v0.3.0 additions)
+
+| Command | What it does |
+|---|---|
+| `hakf ingest [--connector <id>] [--root R]` | Runs every configured connector (or one) and prints `<id>: new= quarantined= tombstoned=` counts, never text. |
+| `hakf watch slack [--root R]` | Holds the Slack Socket Mode connection open until SIGINT or SIGTERM. Exit 2 missing extra, config or token variable; 1 another watcher is running. |
+| `hakf quarantine list [--json]` | Counts chunks the secret scanner withheld, by connector and pattern id. |
+| `hakf scan-secrets [--root R]` | Scans the instance for secrets and prints locations, pattern ids and counts. Exit 0 clean, 3 on a match. |
+| `hakf purge node\|source <id> [--target-file F] [--apply --plan-sha S] [--reason T]` | Human-only erasure: plan first, then apply. See [Purge](#-purge-erase-content-hakf-purge). |
+| `hakf bench packet --under-ingest [--load fixture\|instance] [--blocks N] [--warmup N] [--per-block N] [--baseline-for V]` | Also times packets in idle and ingest-load blocks. `--out` is now resolved against the working directory. |
+
+`hakf triage` and `hakf curate` run every configured connector, so with `github` or `slack` configured and a token exported they use the network.
+
 ### CLI reference (v0.2.0 additions)
 
 | Command | What it does |
 |---|---|
 | `hakf calibrate nli --dev <file> [--dev <file>…] --model <id> --out <dir> [--root R]` | Fits a temperature `T*` for one model in `nli.models` from NYU-format JSONL dev files, and writes `report.json` and `report.md` to `--out` with a proposed config patch. It never writes config. Exit 0 ok; 2 bad input (unknown model, unreadable dev file, no usable rows); 3 the configured `label_order` looks wrong (no patch). |
 | `hakf bench triage [--scorer S] [--iterations N] [--out P] [--root R]` | Times Stage B per claim and merges the result under `triage` in `benchmarks/baseline-v0.2.0.json` (or `--out`). Scorer defaults to `mock`. |
-| `hakf bench packet [--iterations N] [--scopes S] [--out P] [--root R]` | Times packet assembly and Stage A. With no `--out` it writes `benchmarks/baseline-v0.1.0.json`; with `--out` it writes that path instead. |
+| `hakf bench packet [--iterations N] [--scopes S] [--out P] [--root R]` | Times packet assembly and Stage A. With no `--out` it writes `benchmarks/baseline-v0.1.0.json` under the root; with `--out` it writes that path instead (v0.3.0: a relative path is resolved against the working directory, not the root). |
 | `hakf discard <bundle> --reason <text> [--root R]` | A human verb: records a staged bundle as discarded in `queue/bundles/discarded.jsonl`. A bundle with demotions is refused. |
 | `hakf triage` / `hakf curate` `--scorer mock\|cross-encoder` | The default is `mock` (TJ, Q3 A). |
 
@@ -320,6 +341,282 @@ cache first, run `uv sync --frozen --extra triage --extra judge` once, before th
 With the real NLI scorer, a novel claim that shares no sentence with a retrieved node can route CONTRADICTION against it (an escalation at equal authority, a supersede candidate at higher authority) until the v0.5.0 routing work.
 
 Recorded from T4 run `20261127T184118Z-d580c2`: all 59 divergences are `NOVEL_EXTENSION` -> `CONTRADICTION` in golden steps 11-12, with no aligned sentence. Cause: the forward `contra_threshold` branch in `src/hakf/curate/triage.py`. Disposition `threshold-v0.5.0` (TJ, 2026-11-27); each divergence has a Change Log line in `HAKF_Living_Master_Plan.md`.
+
+## 🔌 Connectors (v0.3.0)
+
+An instance reads live sources through `config/connectors.yaml`: local file roots, GitHub and Slack.
+`hakf ingest` runs **every** configured connector and prints counts only, never text. `hakf triage`
+and `hakf curate` also run every configured connector first. **With `github` or `slack` configured
+and the token exported, those two commands use the network.** `github_api` is skipped, with a one-line note
+naming what is missing (never a value), when the `[github]` extra is not installed or its token variable
+is unset. Slack polling is skipped only when the bot `token_env` variable is unset: it needs no extra
+and no `app_token_env`. The `[slack]` extra and the app-level token are needed only by `hakf watch slack`.
+`hakf ingest --connector <id>` runs one (`local_fs`, `github_git`, `github_api` or `slack`) and fails
+instead of skipping.
+
+```yaml
+# <instance>/config/connectors.yaml  (every id below is invented)
+roots:                          # local files (unchanged since v0.1.0)
+- path: sources/docs
+  source_type: doc
+  acl_scopes: [public]
+  domain: chem-lab              # optional; one lowercase slug. Unset = the default domain, no id changes
+github:
+  token_env: GITHUB_TOKEN       # the NAME of an environment variable, never a value
+  repos:
+  - owner: example-org
+    repo: example-repo
+    path: /home/you/clones/example-repo   # a local clone: turns on github_git (commits)
+    acl_scopes: [engineering]             # required: a live entry has no default
+    include: ["docs/**"]                  # globs whose diffs are ingested; none by default
+    rescan_days: 30
+slack:
+  team_id: T0EXAMPLE
+  token_env: SLACK_BOT_TOKEN              # bot token name (Web API reads)
+  app_token_env: SLACK_APP_TOKEN          # app-level token name (Socket Mode push)
+  lag_window_hours: 72                    # backfill looks this far back
+  max_inferred_deletions: 5               # more than this in one run raises a flag, no tombstones
+  channels:
+  - id: C0EXAMPLE1
+    acl_scopes: [engineering]             # required
+    domain: chem-lab
+```
+
+- **`acl_scopes` is required** on every GitHub repository and Slack channel; there is no default, so a
+  live entry fails closed. Root entries keep the `instance` default.
+- **Tokens come only from the environment.** `token_env` and `app_token_env` hold variable **names**.
+  HAKF reads the value from the environment when a connector needs it, wraps it so it never prints, and sends it only as the HTTP `Authorization`
+  header. It never reads a token file, and no log, flag, exception or output carries a value.
+- `git` must be on `PATH`: `github_git` runs it with a minimal environment (`PATH`, `HOME`, `LANG`),
+  no shell and no network verb. `github_api` reads issues, pull requests and issue and pull-request
+  review comments. It has no deletion feed, so a deleted GitHub comment is not tombstoned in v0.3.0.
+- **Extras.** Slack and GitHub need `uv sync --extra slack` and `uv sync --extra github`
+  (`slack-sdk` for Socket Mode, `gidgethub` for the GitHub API). They are separate from the offline
+  suite: CI and the plain `uv run --frozen pytest` never install them. Their tests are marked `extras`
+  and run in a second environment:
+
+  ```bash
+  UV_PROJECT_ENVIRONMENT=.venv-extras uv sync --frozen --extra slack --extra github   # once
+  UV_OFFLINE=1 UV_PROJECT_ENVIRONMENT=.venv-extras uv run --frozen \
+    --extra slack --extra github pytest -q -m extras
+  ```
+
+  `.venv-extras/` is git-ignored. The new entries in `licenses/allowlist.toml` are marked
+  `pending TJ review`.
+- **Push and polling.** `hakf watch slack` holds the Socket Mode connection open until SIGINT or
+  SIGTERM, stores a content-free intent for each event and acks only after it is stored. The Slack
+  worker fetches the thread behind each intent. A polling backfill (`conversations.history` over
+  the last `lag_window_hours`, plus `conversations.replies` for every thread active in that window)
+  covers what push missed; both paths share one dedup table. `hakf watch slack` exits 2 without the
+  extra, the `slack:` section with channels, or a token variable; 1 when another watcher holds
+  `queue/state/.watch.lock`; 0 after a signal.
+- **Limit (R313).** In polling-only operation, a new reply on a thread older than the lag window that
+  push never saw is missed. A deletion is inferred only from a complete, error-free read of a thread,
+  or from an explicit `message_deleted` event.
+
+### L0: set up Slack and GitHub (TJ only)
+
+Use one **test** channel and one **test** repository.
+
+1. **Slack app.** Create an app for the test workspace. Turn **Socket Mode** on.
+2. **App-level token.** Create one with the scope `connections:write`. Its name goes in `app_token_env`.
+3. **Events.** Subscribe to `message.channels`, plus `message.groups` only if the channel is private.
+4. **Bot token.** Read scopes only: `channels:history` and `channels:read`, plus `groups:history` only
+   if the channel is private. Its name goes in `token_env`.
+5. **Invite the bot to the test channel** (`/invite @<your app>`). Without that, the bot sees nothing.
+6. **GitHub.** Create a **read-only fine-grained personal access token** for the one test repository
+   (permissions derived from the endpoints `github_api` calls; not verified in GitHub's UI, so grant read-only access and nothing more). Clone the repository locally and put the
+   clone's path in `path:`. The token's name goes in `github.token_env`.
+7. Put the three variables in your own shell only. Never write a value into a file, a note or a
+   command line you keep:
+
+   ```bash
+   export SLACK_BOT_TOKEN SLACK_APP_TOKEN GITHUB_TOKEN   # set each value in your shell, not in a file
+   ```
+
+8. Create the instance **outside this repository** (`hakf init <dir>`), add the connectors file above
+   and set `HAKF_ROOT` to it. The live tests refuse an instance inside the repository.
+
+## 🛡️ Secret scanner and quarantine
+
+Every chunk is scanned before it is stored, with a pure, bounded pattern table (Slack, GitHub,
+GitLab, Anthropic, OpenAI-style, Stripe, Hugging Face, AWS, Google, npm and PyPI tokens, private-key
+headers and PEM bodies, JWTs, credentials in URLs, and a keyword-plus-high-entropy rule for hex and
+base64). It scans the chunk text, its section path, its source id and its metadata. A field over 1 MiB
+is quarantined unscanned.
+
+- A chunk that matches is **never stored and never ingested.** What is recorded is a keyed hash of the
+  chunk, the source id and the section path, the pattern id and the scanner version. The matched text,
+  and its offsets, are written nowhere: not a log, a flag, an exception or a test message.
+- One content-free `secret_quarantined` flag is raised per source and scanner version. It carries a
+  count and pattern ids.
+- The hashes are `HMAC-SHA256` under an instance key, `queue/state/instance_hmac.key` (32 random bytes,
+  mode 0600, created on the first keyed use, which includes a purge plan). `queue/state/` is never copied
+  into outputs. It is git-ignored only under this repository's `.gitignore`: `hakf init` writes no
+  `.gitignore`, so if you put an instance under git, keep `queue/state/` out of it yourself.
+  A lost key is never replaced silently, because a new key would re-admit quarantined and purged
+  content: ingest refuses until you restore the key from a backup.
+- `hakf quarantine list [--json]` counts withheld chunks by connector and pattern id (no text, no
+  hashes).
+- `hakf scan-secrets` scans the whole instance (snapshots, staging, the flag, resolution and discard
+  logs, queued work items). It prints location, pattern id and count, never a match. Exit 0 clean, 3 on any
+  match.
+- **There is no allow verb.** A quarantined chunk is re-scanned on every ingest. It is re-admitted
+  only when the source changes or when the scanner table changes with a `SCANNER_VERSION` bump.
+- Placeholders in this repository's docs are written `<xoxb token>`; a test runs the scanner over this
+  README and the CHANGELOG.
+
+## 🧹 Purge: erase content (`hakf purge`)
+
+`hakf purge node <id>` removes one node with all its versions. `hakf purge source <id>` removes every
+node that cites a source. It also removes their edges, bundles, flags, resolutions and chunk rows, and
+rewrites every retained snapshot (the retention count is kept). A purge is a **human-only** verb.
+
+```bash
+NODE_ID=...   # the node id to erase (set it in your shell; a bare <placeholder> would be read as a redirection)
+PLAN_SHA=...  # the 64-hex sha the plan printed
+hakf purge node "$NODE_ID" --root "$HAKF_ROOT"            # 1. the plan: prints counts and a 64-hex sha
+hakf purge node "$NODE_ID" --root "$HAKF_ROOT" --apply --plan-sha "$PLAN_SHA" --reason "why"
+hakf purge source --root "$HAKF_ROOT" --target-file ./target.txt   # the id is in the file: give the argument or the file, not both
+```
+
+- **Plan, then apply.** Without `--apply`, the command prints the content-free plan and its sha. The plan
+  runs anywhere and writes nothing, except creating the instance key if it is absent. `--apply`
+  needs `--plan-sha`, recomputes the plan and refuses if it changed.
+- **A real terminal.** The confirmation is read from `/dev/tty`, never from stdin. You type back the
+  **first 12 hex characters** of the plan sha. There is no bypass flag.
+- **`--apply` is refused in an agent harness.** It refuses to run when `OPENRIG_SESSION_NAME`, `CLAUDECODE` or
+  `CLAUDE_CODE_ENTRYPOINT` is set, and while `hakf watch slack` holds the watch lock. `hakf compile` takes the
+  store lock and refuses during a purge.
+- **Resume.** Each step is marked in a journal under the instance. After a crash, rerun the same
+  `--apply --plan-sha` command and the purge resumes. Only one purge can be pending.
+- **`--reason`** is kept in the tombstone (up to 200 characters, scanned): describe the request, never
+  restate the content.
+- **A purged chunk is never re-ingested:** its keyed hash goes on a denylist.
+- **Node purge versus source purge (R341).** A node purge removes only the chunk rows that node was
+  built from, and the plan reports `chunk_unrelated` for rows of the same sources that stay. A source
+  purge removes every chunk row of the source.
+- **Trust counters.** Purge leaves the trust counters and HITL/HOTL state as they are and raises one
+  advisory, non-blocking `purge_affected_template` flag per affected template (template id and the
+  count of removed bundles, no content).
+
+**Stated limits** (every apply prints a short form of these four; in full):
+
+- A TTY confirmation is not proof that a human typed it. Only the absence of an agent harness in the
+  environment is checked.
+- The hashes in the plan, journal, tombstone and denylist are **pseudonymous**: they hide the target from
+  anyone without the instance key, not from the key's holder.
+- A purge also scrubs the reason text of old trust-ledger approvals it cannot attribute to a retained
+  revision, because their bundle was pruned (R342). The plan discloses the count as
+  `ledger_rows_unattributable`. Counters and HITL/HOTL state are unchanged.
+- HAKF cannot reach copies **outside the instance root**: backups, clones, exports, the git history of
+  an instance you committed (it prints the tracked paths and says history is not rewritten),
+  `tests/candidate_outputs/` and the original source (a Slack message, a commit, a file). HAKF never
+  deletes the original.
+
+**TJ: before the v0.3.0 tag, do one manual `--apply` on a fresh `cp -a` scratch copy.** The confirmation
+is tested on a real pseudo-terminal (D30-0001, fixed in this release).
+
+## 🔬 Live run: v0.3.0 (TJ only)
+
+v0.3.0's live steps are L0 to L4. No seat runs them, sets a token or reads `tests/candidate_outputs/`.
+They need real Slack and GitHub accounts, so only TJ runs them. **L0-L4 gate the v0.3.0 tag, and the
+v0.2.0 tag comes first** (its T0-T5 steps are in [Live run (TJ only)](#-live-run-tj-only)). After
+that the lead merges `feature/hakf-v0.2.0` forward and runs the 0.3.0 release step.
+
+**Rules for every step**
+
+- **Name the live test file.** Never run `HAKF_LIVE=1` on all of `tests/live/`: that also runs
+  `tests/live/test_licence_refresh.py`, which needs the network.
+- **Tokens are environment variable names** (`SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `GITHUB_TOKEN`,
+  or whatever your `connectors.yaml` names). Export them in your shell; never put a value in a file.
+- **`HAKF_ROOT`** is the instance, **outside** this repository. A path inside it is refused (R325).
+- Without `HAKF_LIVE=1` the live tests skip. With it, a missing input fails with a named reason before
+  any call: `HAKF_ROOT`, a token variable, a missing section, the extra, or `git` not on `PATH`.
+- NLI and the judges are mocks in L1-L2. **Outputs** go to
+  `tests/candidate_outputs/v0.3.0/<run_id>/` (git-ignored; the run id is UTC `YYYYMMDDTHHMMSSZ`, a dash and six
+  hex characters). Only TJ promotes anything out of it.
+- The extras environment is `UV_PROJECT_ENVIRONMENT=.venv-extras` with `--extra slack --extra github`.
+  Run each command below from the repository root.
+
+After each test run its `run.json` records ids and counts only, and the run scans every output for
+the configured token values and for the instance key, and fails if one appears. It reports file names.
+
+### L1: live Slack (push and backfill)
+
+1. In one terminal, start the watcher:
+
+   ```bash
+   UV_PROJECT_ENVIRONMENT=.venv-extras uv run --frozen --extra slack --extra github \
+     hakf watch slack --root "$HAKF_ROOT"
+   ```
+
+2. In the test channel, post a known synthetic thread: a decision plus replies. **Edit one reply and
+   delete one reply.** Wait a few seconds, then stop the watcher with Ctrl-C (exit 0).
+3. Run the test, by file name:
+
+   ```bash
+   HAKF_LIVE=1 HAKF_ROOT="$HAKF_ROOT" UV_PROJECT_ENVIRONMENT=.venv-extras \
+     uv run --frozen --extra slack pytest -q tests/live/test_slack_live.py
+   ```
+
+It asserts that intents exist in `slack_inbox` (pushed by the running watcher), that all of them are
+processed with `work_items > 0`, that a backfill adds no new work items, and that a tombstone and a
+`source_tombstoned` flag exist for the deleted reply. It curates with mock NLI and judges and records
+the bundle, the tombstone ids and the flag ids.
+Outputs: `slack_bundle.json`, `tombstones.json`, `quarantine.json`, `run.json`.
+
+### L2: live GitHub
+
+Make one synthetic commit in the cloned test repository (push it), and one issue with a comment on
+GitHub. Then:
+
+```bash
+HAKF_LIVE=1 HAKF_ROOT="$HAKF_ROOT" UV_PROJECT_ENVIRONMENT=.venv-extras \
+  uv run --frozen --extra github pytest -q tests/live/test_github_live.py
+```
+
+The `github_git` leg reads the local clone with no network. The `github_api` leg is the only one that
+reaches `api.github.com`. Outputs: `github_bundle.json`, `run.json`.
+
+### L3: ingest-load benchmark (the paired p95)
+
+```bash
+RUN_ID=...   # a directory name you choose; the L1 run's own directory name is fine
+UV_PROJECT_ENVIRONMENT=.venv-extras uv run --frozen --extra slack --extra github \
+  hakf bench packet --root "$HAKF_ROOT" --under-ingest --load instance --baseline-for v0.3.0 \
+  --out "tests/candidate_outputs/v0.3.0/$RUN_ID/bench_packet_ingest.json"
+```
+
+- `--out` is resolved **against the working directory** (v0.3.0 behaviour change), so run it from the
+  repository root. The directory is created. `--baseline-for v0.3.0` stamps the record with the version
+  under test, which the installed package does not yet carry.
+- **Not covered by the automatic scan.** The post-run secret scan belongs to the L1 and L2 tests. It does
+  not scan `bench_packet_ingest.json`, which holds timings only. Open the file and check by hand that it
+  holds numbers and ids and no text from your sources before you keep it. `hakf scan-secrets` (L4 step 3)
+  scans the instance, not this file.
+- It times packet assembly in alternating idle and load blocks (A-B-A-B): `--blocks 4`, `--warmup 20`
+  and `--per-block 200` by default. `--load instance` runs `hakf ingest`, curate and stage against
+  your instance in a second process each loop and **never promotes**. With the connectors configured
+  and the tokens exported, that load uses the network. It does not depend on the watcher.
+  `--load fixture` (the default) ingests synthetic sources into a temporary copy instead.
+- The record's `under_ingest` section holds `idle` and `ingest` summaries, `ratio_p95`, `gate_met`
+  (`p95_ingest <= 1.10 * p95_idle`), `load_loops`, `load_errors` and `reference_baseline` (the v0.2.0 packet p95
+  from `benchmarks/baseline-v0.2.0.json`, kept for reference, not gated).
+- `--baseline-for <version>` sets the version stamp written with `--out`; the default is `v` plus the
+  installed package version.
+
+### L4: review
+
+Review the outputs yourself:
+
+1. Both bundles are auditable: each node's provenance resolves to a Slack `ts` or a commit sha.
+2. `quarantine.json` is empty, or explained.
+3. The post-run secret scan was clean (each test asserted it), and `hakf scan-secrets --root "$HAKF_ROOT"` exits 0.
+4. `under_ingest.ratio_p95 <= 1.10` (`gate_met` is true).
+5. Record the run id and the result in the Change Log of `HAKF_Living_Master_Plan.md`, and promote the
+   baseline from the run directory into `benchmarks/` yourself if you want it.
+
 
 ## 📜 Licence & clean-room rules
 

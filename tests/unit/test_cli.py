@@ -680,8 +680,9 @@ def test_bench_triage_on_a_revision_zero_instance_seeds_a_copy(tmp_path):
 def test_bench_triage_merges_under_the_packet_numbers(tmp_path):
     inst, store, _ = make_instance(tmp_path)
     publish(store, [make_node()])
-    out = V020.as_posix()
-    assert hakf("bench", "packet", "--root", inst, "--iterations", "2", "--out", out).exit_code == 0
+    out = (inst / V020).as_posix()  # absolute: a relative --out is against the working directory
+    packet = ["bench", "packet", "--root", inst, "--iterations", "2", "--out", out]
+    assert hakf(*packet, "--baseline-for", "v0.2.0").exit_code == 0
     assert hakf("bench", "triage", "--root", inst, "--iterations", "2").exit_code == 0
     record = json.loads((inst / V020).read_text())
     assert record["baseline_for"] == "v0.2.0" and "hakf_version" in record
@@ -780,3 +781,309 @@ def test_validate_fails_placeholder_prices_under_dspy(tmp_path):
     out = CliRunner().invoke(cli.app, ["validate", "--root", str(tmp_path)])
     assert "FAIL config/prices.yaml" in out.output
     assert JUDGE_DEFAULTS[0]["model"] in out.output
+
+
+# ---- OPR.0.3.0.8: _build_connectors and `hakf ingest` ------------------------------------------
+
+from hakf.connectors.http import ConnectorError  # noqa: E402
+from tests.unit import test_slack as slack_fx  # noqa: E402
+from tests.unit.test_github import _commit, _repo  # noqa: E402
+
+
+def write_connectors(inst: Path, **sections) -> None:
+    (inst / "config").mkdir(parents=True, exist_ok=True)
+    (inst / "config" / "connectors.yaml").write_text(yaml.safe_dump(sections))
+
+
+def local_instance(tmp_path: Path, text: str = "A short note about the blue supplier.\n") -> Path:
+    inst = tmp_path / "inst"
+    (inst / "src").mkdir(parents=True)
+    (inst / "src" / "note.md").write_text(text)
+    write_connectors(inst, roots=[{"path": "src", "source_type": "doc"}])
+    return inst
+
+
+def _mk(path: Path) -> Path:
+    path.mkdir(parents=True)
+    return path
+
+
+def slack_section() -> dict:
+    return {
+        "team_id": slack_fx.TEAM,
+        "token_env": "HAKF_TEST_SLACK_BOT",
+        "app_token_env": "HAKF_TEST_SLACK_APP",
+        "channels": [{"id": slack_fx.CHAN, "acl_scopes": ["team"], "domain": "ops"}],
+    }
+
+
+def installed(monkeypatch, **flags: bool) -> None:
+    """Pretend the named modules are (un)installed: ``installed(m, gidgethub=False)``."""
+    monkeypatch.setattr(cli, "_module_installed", lambda name: flags.get(name, True))
+
+
+def ids(entries) -> list[str]:
+    return [e.id for e in entries if e.skip is None]
+
+
+def test_build_connectors_defaults_to_local_fs_and_orders_the_rest(tmp_path, monkeypatch):
+    installed(monkeypatch)
+    inst = local_instance(tmp_path)
+    assert ids(cli._build_connectors(inst)) == ["local_fs"]
+    repo = _repo(tmp_path)
+    write_connectors(
+        inst,
+        roots=[{"path": "src", "source_type": "doc"}],
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "o", "repo": "r", "path": str(repo), "acl_scopes": ["team"]}],
+        },
+        slack=slack_section(),
+    )
+    monkeypatch.setenv("HAKF_TEST_GH", "gh-value-not-a-token")
+    monkeypatch.setenv("HAKF_TEST_SLACK_BOT", "bot-value-not-a-token")
+    entries = cli._build_connectors(inst)
+    assert ids(entries) == ["local_fs", "github_git", "github_api", "slack"]
+
+
+def test_build_connectors_skips_a_missing_extra_with_one_named_line(tmp_path, monkeypatch):
+    installed(monkeypatch, gidgethub=False)
+    monkeypatch.setenv("HAKF_TEST_GH", "gh-value-not-a-token")
+    inst = local_instance(tmp_path)
+    write_connectors(
+        inst,
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "o", "repo": "r", "acl_scopes": ["team"]}],
+        },
+    )
+    entries = cli._build_connectors(inst)
+    assert ids(entries) == ["local_fs"]
+    [skipped] = [e for e in entries if e.skip]
+    assert skipped.id == "github_api" and "[github]" in skipped.skip and "\n" not in skipped.skip
+
+
+def test_build_connectors_skips_a_connector_whose_token_is_unset_naming_the_variable(
+    tmp_path, monkeypatch
+):
+    installed(monkeypatch)
+    monkeypatch.delenv("HAKF_TEST_GH", raising=False)
+    inst = local_instance(tmp_path)
+    write_connectors(
+        inst,
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "o", "repo": "r", "acl_scopes": ["team"]}],
+        },
+    )
+    [skipped] = [e for e in cli._build_connectors(inst) if e.skip]
+    assert "HAKF_TEST_GH" in skipped.skip
+
+
+def test_build_connectors_only_selects_by_id_and_rejects_an_unknown_id(tmp_path, monkeypatch):
+    installed(monkeypatch)
+    inst = local_instance(tmp_path)
+    assert ids(cli._build_connectors(inst, only="local_fs")) == ["local_fs"]
+    with pytest.raises(cli.typer.Exit) as ei:
+        cli._build_connectors(inst, only="nope")
+    assert ei.value.exit_code == 2
+
+
+def test_ingest_prints_counts_per_connector_and_never_text(tmp_path):
+    inst = local_instance(tmp_path)
+    first = hakf("ingest", "--root", inst)
+    assert first.exit_code == 0, first.output
+    assert "local_fs: new=1 quarantined=0 tombstoned=0" in first.output
+    assert "blue supplier" not in first.output
+    again = hakf("ingest", "--root", inst)
+    assert again.exit_code == 0 and "local_fs: new=0 quarantined=0 tombstoned=0" in again.output
+
+
+def test_ingest_counts_a_quarantined_chunk_and_prints_no_byte_of_it(
+    tmp_path, fake_tokens, caplog, capsys, assert_no_leak
+):
+    token = fake_tokens["github_token"]
+    inst = local_instance(tmp_path, f"deploy with {token} today\n")
+    result = hakf("ingest", "--root", inst)
+    assert result.exit_code == 0, result.output
+    assert "quarantined=1" in result.output and "new=0" in result.output
+    assert token not in result.output
+    # the source file itself holds the token; the instance state must not
+    assert_no_leak(inst / "queue", token, caplog, capsys)
+
+
+def test_ingest_connector_option_runs_one_connector(tmp_path):
+    inst = local_instance(tmp_path)
+    out = hakf("ingest", "--root", inst, "--connector", "local_fs")
+    assert out.exit_code == 0 and out.output.count(": new=") == 1
+    bad = hakf("ingest", "--root", inst, "--connector", "nope")
+    assert bad.exit_code == 2 and "nope" in bad.output
+
+
+def test_ingest_through_the_slack_backfill_with_a_fixture_transport(tmp_path, monkeypatch):
+    inst = local_instance(tmp_path)
+    write_connectors(inst, slack=slack_section())
+    monkeypatch.setenv("HAKF_TEST_SLACK_BOT", "bot-value-not-a-token")
+    env = slack_fx.make_env(_mk(tmp_path / "other"))
+    slack_fx.standard_thread(env)
+    monkeypatch.setattr(cli, "_make_transport", lambda connector_id: env.api)
+    monkeypatch.setattr(cli, "SystemClock", lambda: env.clock)
+    out = hakf("ingest", "--root", inst, "--connector", "slack")
+    assert out.exit_code == 0, out.output
+    assert "slack: new=4 quarantined=0 tombstoned=0" in out.output
+    assert "supplier" not in out.output
+
+
+def test_ingest_through_github_git_reads_the_local_clone(tmp_path, monkeypatch):
+    installed(monkeypatch)
+    repo = _repo(tmp_path)
+    _commit(repo, "first change", "why it matters")
+    _commit(repo, "second change")
+    inst = local_instance(tmp_path)
+    write_connectors(
+        inst,
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "o", "repo": "r", "path": str(repo), "acl_scopes": ["team"]}],
+        },
+    )
+    monkeypatch.setenv("HAKF_TEST_GH", "gh-value-not-a-token")
+    out = hakf("ingest", "--root", inst, "--connector", "github_git")
+    assert out.exit_code == 0, out.output
+    assert "github_git: new=2 quarantined=0 tombstoned=0" in out.output
+
+
+@pytest.mark.extras
+def test_ingest_through_github_api_with_fixtures(tmp_path, monkeypatch):
+    from hakf.connectors.http import FixtureTransport
+    from tests.unit.test_github import FIXTURES
+
+    inst = local_instance(tmp_path)
+    write_connectors(
+        inst,
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "octo", "repo": "demo", "acl_scopes": ["team"]}],
+        },
+    )
+    monkeypatch.setenv("HAKF_TEST_GH", "gh-value-not-a-token")
+    monkeypatch.setattr(cli, "_make_transport", lambda cid: FixtureTransport(FIXTURES))
+    out = hakf("ingest", "--root", inst, "--connector", "github_api")
+    assert out.exit_code == 0, out.output
+    assert "github_api: new=" in out.output and "new=0 " not in out.output
+
+
+def test_ingest_prints_one_skip_line_and_exits_0_without_the_github_extra(tmp_path, monkeypatch):
+    installed(monkeypatch, gidgethub=False)
+    monkeypatch.setenv("HAKF_TEST_GH", "gh-value-not-a-token")
+    inst = local_instance(tmp_path)
+    write_connectors(
+        inst,
+        roots=[{"path": "src", "source_type": "doc"}],
+        github={
+            "token_env": "HAKF_TEST_GH",
+            "repos": [{"owner": "o", "repo": "r", "acl_scopes": ["team"]}],
+        },
+    )
+    out = hakf("ingest", "--root", inst)
+    assert out.exit_code == 0, out.output
+    assert out.output.count("github_api") == 1 and "[github]" in out.output
+    assert "local_fs: new=1" in out.output
+    explicit = hakf("ingest", "--root", inst, "--connector", "github_api")
+    assert explicit.exit_code == 2 and "[github]" in explicit.output
+
+
+def test_a_connector_error_exits_1_with_its_id_only_message(tmp_path, monkeypatch):
+    inst = local_instance(tmp_path)
+
+    def boom():
+        raise ConnectorError("github_git", "https://api.example.invalid/repos/o/r?token=X", 500)
+
+    entry = cli._Entry("github_git", None, lambda store: boom)
+    monkeypatch.setattr(cli, "_build_connectors", lambda *a, **k: [entry])
+    out = hakf("ingest", "--root", inst)
+    assert out.exit_code == 1
+    assert "github_git" in out.output and "token=X" not in out.output
+
+
+def test_triage_and_curate_ingest_every_configured_connector(tmp_path, monkeypatch):
+    seen: list[str] = []
+    real = cli._build_connectors
+
+    def spy(*a, **k):
+        entries = real(*a, **k)
+        seen.extend(e.id for e in entries)
+        return entries
+
+    monkeypatch.setattr(cli, "_build_connectors", spy)
+    inst, _store, _ = make_instance(tmp_path)
+    assert hakf("triage", "--root", inst, "--scorer", "mock").exit_code == 0
+    assert "local_fs" in seen
+
+
+# -- slice 13: compile honours a purge (R343) --------------------------------------------------
+
+
+def _journal(root, purge_id="0123456789abcdef"):
+    path = root / "queue" / "purge-pending" / f"{purge_id}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}", encoding="utf-8")
+    return path
+
+
+def test_compile_refuses_while_a_purge_journal_exists_and_writes_nothing(root):
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "elsewhere" / "g.json"
+    _journal(root)
+    result = hakf("compile", "--root", root, "--out", out)
+    assert result.exit_code == 1
+    assert "PurgeInProgress" in result.output and "0123456789abcdef" in result.output
+    assert not out.exists() and not out.parent.exists()
+    assert not (root / "graph" / ".compiled" / "hypergraph.json").exists()
+
+
+def test_compile_takes_the_store_lock(root):
+    import threading
+
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "g.json"
+    done = threading.Event()
+    seen: list[int] = []
+
+    def compile_it() -> None:
+        seen.append(hakf("compile", "--root", root, "--out", out).exit_code)
+        done.set()
+
+    worker = threading.Thread(target=compile_it)
+    with store._locked():
+        worker.start()
+        assert not done.wait(0.5)  # blocked on graph/.lock while another writer holds it
+        assert not out.exists()
+    assert done.wait(10)
+    worker.join()
+    assert seen == [0] and out.exists()
+
+
+def test_compile_waits_for_a_purge_then_refuses_on_its_journal(root):
+    import threading
+
+    store = open_store(root)
+    publish(store, [make_node()])
+    out = root / "g.json"
+    done = threading.Event()
+    seen: list[int] = []
+
+    def compile_it() -> None:
+        seen.append(hakf("compile", "--root", root, "--out", out).exit_code)
+        done.set()
+
+    worker = threading.Thread(target=compile_it)
+    with store._locked():
+        _journal(root)  # a purge, holding the lock, has published its journal
+        worker.start()
+        assert not done.wait(0.5)
+    assert done.wait(10)
+    worker.join()
+    assert seen == [1] and not out.exists()

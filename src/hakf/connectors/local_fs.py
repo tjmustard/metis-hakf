@@ -181,4 +181,5 @@ class LocalFsConnector(SourceConnector):
             text=text,
             sha256=sha,
             fetched_at=self.clock.now(),
+            domain=root_cfg.domain,
         )

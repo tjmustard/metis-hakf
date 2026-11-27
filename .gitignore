@@ -1,9 +1,12 @@
 .venv/
+.venv-extras/
 __pycache__/
 .ruff_cache/
 .pytest_cache/
 dist/
 tests/candidate_outputs/
+# the instance state (the quarantine, and the HMAC key for it) never goes into git (R338)
+**/queue/state/
 
 # BEGIN HACF MANAGED BLOCK: gitignore
 .agents/state/

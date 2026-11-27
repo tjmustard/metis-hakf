@@ -22,7 +22,7 @@ ALLOWLIST = tomllib.loads((ROOT / "licenses/allowlist.toml").read_text(encoding=
 POLICY = ALLOWLIST["policy"]
 ENTRIES = ALLOWLIST["package"]
 OK_IDS = set(POLICY["allowed"]) | set(POLICY["dependency_only"])
-EXTRAS = ["triage", "judge", "connectors", "mcp", "hnx"]
+EXTRAS = ["triage", "judge", "connectors", "mcp", "hnx", "slack", "github"]
 
 
 def _entry_key(entry):
@@ -102,6 +102,13 @@ def test_no_forbidden_package_is_locked():
 def test_no_nvidia_package_is_locked():
     hit = sorted({n for n, _ in _locked() if n.startswith("nvidia-")})
     assert not hit, f"nvidia-* packages in uv.lock (CPU-only torch, TJ Q6 A): {hit}"
+
+
+def test_no_async_http_or_websocket_distribution_is_locked():
+    """The sync Slack/GitHub paths pull no aiohttp, httpx, tornado, websockets (R320, R335)."""
+    banned = {"aiohttp", "httpx", "tornado", "websockets", "websocket-client"}
+    hit = sorted({n for n, _ in _locked() if n in banned})
+    assert not hit, f"async HTTP/websocket distributions in uv.lock: {hit}"
 
 
 def test_spdx_evaluator_semantics():

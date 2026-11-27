@@ -191,6 +191,7 @@ class SourceEnvelope(_Strict):
     text: str
     sha256: str
     fetched_at: AwareDatetime
+    domain: str | None = None
 
 
 class GapFlag(_Strict):
@@ -198,7 +199,16 @@ class GapFlag(_Strict):
 
     flag_id: str
     ts: AwareDatetime
-    kind: Literal["gap", "patch", "contradiction_rejected", "ratification_missing"]
+    kind: Literal[
+        "gap",
+        "patch",
+        "contradiction_rejected",
+        "ratification_missing",
+        "secret_quarantined",
+        "source_tombstoned",
+        "suspicious_mass_deletion",
+        "purge_affected_template",
+    ]
     effective_scopes: list[str]
     intent: str
     node_refs: list[str] = Field(default_factory=list)

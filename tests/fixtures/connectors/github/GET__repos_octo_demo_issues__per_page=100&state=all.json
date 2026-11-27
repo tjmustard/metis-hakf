@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json; charset=utf-8",
+    "ETag": "W/\"issues-1\"",
+    "Link": "<https://api.github.com/repos/octo/demo/issues?page=2&per_page=100&state=all>; rel=\"next\", <https://api.github.com/repos/octo/demo/issues?page=2&per_page=100&state=all>; rel=\"last\""
+  },
+  "body": [
+    {
+      "number": 1,
+      "title": "Reaction yields drop at scale",
+      "body": "Yields fall from 91 to 74 percent above 10 g.",
+      "state": "open",
+      "updated_at": "2026-11-20T10:00:00Z",
+      "user": {
+        "login": "octocat"
+      }
+    },
+    {
+      "number": 2,
+      "title": "Add the solvent screen",
+      "body": "Adds the screening table.",
+      "state": "open",
+      "updated_at": "2026-11-21T09:00:00Z",
+      "pull_request": {
+        "url": "https://api.github.com/repos/octo/demo/pulls/2"
+      }
+    }
+  ]
+}

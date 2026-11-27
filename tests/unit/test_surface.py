@@ -268,3 +268,385 @@ def test_the_core_modules_do_not_import_mcp():
         "assert 'mcp' not in sys.modules, 'mcp was imported'\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+# ---- OPR.0.3.0.8: `hakf watch slack` ------------------------------------------------------------
+
+import fcntl  # noqa: E402
+import logging  # noqa: E402
+import os  # noqa: E402
+import signal  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+import textwrap  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import yaml  # noqa: E402
+from typer.testing import CliRunner  # noqa: E402
+
+import hakf.cli as cli  # noqa: E402
+from tests.unit import test_slack as slack_fx  # noqa: E402
+from tests.unit.test_slack_socket import FakeClient  # noqa: E402
+
+runner = CliRunner()
+LOCK = Path("queue") / "state" / ".watch.lock"
+
+
+def hakf(*args, **kw):
+    return runner.invoke(cli.app, [str(a) for a in args], **kw)
+
+
+def write_slack_config(root: Path) -> None:
+    (root / "config").mkdir(exist_ok=True)
+    (root / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "slack": {
+                    "team_id": slack_fx.TEAM,
+                    "token_env": "HAKF_TEST_SLACK_BOT",
+                    "app_token_env": "HAKF_TEST_SLACK_APP",
+                    "channels": [{"id": slack_fx.CHAN, "acl_scopes": ["team"]}],
+                }
+            }
+        )
+    )
+
+
+def watch_env(tmp_path, monkeypatch):
+    """A Slack instance on disk, tokens in the environment, the transport and clock faked."""
+    env = slack_fx.make_env(tmp_path)
+    write_slack_config(env.root)
+    slack_fx.standard_thread(env)
+    monkeypatch.setenv("HAKF_TEST_SLACK_BOT", "bot-value-not-a-token")
+    monkeypatch.setenv("HAKF_TEST_SLACK_APP", "app-value-not-a-token")
+    monkeypatch.setattr(cli, "_module_installed", lambda name: True)
+    monkeypatch.setattr(cli, "_make_transport", lambda connector_id: env.api)
+    monkeypatch.setattr(cli, "SystemClock", lambda: env.clock)
+    monkeypatch.setattr(cli, "WATCH_POLL_S", 0)
+    return env
+
+
+def use_client(monkeypatch, client: FakeClient) -> list:
+    seen: list = []
+
+    def factory(app):
+        seen.append(app)
+        return client
+
+    monkeypatch.setattr(cli, "_socket_client_factory", lambda: factory)
+    return seen
+
+
+def lock_is_held(root: Path) -> bool:
+    fd = os.open(root / LOCK, os.O_RDWR | os.O_CREAT)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
+    return False
+
+
+def test_watch_refuses_without_the_slack_extra_naming_it(tmp_path, monkeypatch):
+    env = watch_env(tmp_path, monkeypatch)
+    monkeypatch.setattr(cli, "_module_installed", lambda name: name != "slack_sdk")
+    out = hakf("watch", "slack", "--root", env.root)
+    assert out.exit_code == 2 and "[slack]" in out.output
+    assert not (env.root / LOCK).exists()
+
+
+@pytest.mark.parametrize("missing", ["HAKF_TEST_SLACK_APP", "HAKF_TEST_SLACK_BOT"])
+def test_watch_refuses_without_a_token_variable_naming_it_only(tmp_path, monkeypatch, missing):
+    env = watch_env(tmp_path, monkeypatch)
+    monkeypatch.delenv(missing)
+    client = FakeClient()
+    use_client(monkeypatch, client)
+    out = hakf("watch", "slack", "--root", env.root)
+    assert out.exit_code == 2 and missing in out.output
+    assert "bot-value" not in out.output and "app-value" not in out.output
+    assert not client.connected and not (env.root / LOCK).exists()
+
+
+def test_watch_refuses_without_a_slack_section(tmp_path, monkeypatch):
+    env = watch_env(tmp_path, monkeypatch)
+    (env.root / "config" / "connectors.yaml").write_text("roots: []\n")
+    out = hakf("watch", "slack", "--root", env.root)
+    assert out.exit_code == 2 and "slack" in out.output
+
+
+def test_a_second_watcher_refuses_while_the_lock_is_held(tmp_path, monkeypatch):
+    env = watch_env(tmp_path, monkeypatch)
+    client = FakeClient()
+    use_client(monkeypatch, client)
+    (env.root / LOCK).parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(env.root / LOCK, os.O_RDWR | os.O_CREAT)
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    try:
+        out = hakf("watch", "slack", "--root", env.root)
+    finally:
+        os.close(fd)
+    assert out.exit_code == 1 and "watch lock" in out.output
+    assert not client.connected
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM])
+def test_a_signal_stops_the_watcher_closes_the_client_and_exits_0(tmp_path, monkeypatch, sig):
+    env = watch_env(tmp_path, monkeypatch)
+    client = FakeClient()
+    seen = use_client(monkeypatch, client)
+    held: list[bool] = []
+    previous = signal.getsignal(sig)
+
+    def tick() -> None:
+        if client.ticks == 3:
+            held.append(lock_is_held(env.root))
+            os.kill(os.getpid(), sig)
+        assert client.ticks < 50, "the signal did not stop the watcher"
+
+    client.on_tick = tick
+    out = hakf("watch", "slack", "--root", env.root)
+    assert out.exit_code == 0, out.output
+    assert client.connected and client.closed
+    assert held == [True]  # the lock is held while it runs ...
+    assert not lock_is_held(env.root)  # ... and released on exit
+    assert signal.getsignal(sig) is previous  # the handler is put back
+    assert len(seen) == 1 and repr(seen[0]) == "***"
+    assert len(env.work_items()) == 4  # the connect-time backfill ran
+    assert "bot-value" not in out.output and "app-value" not in out.output
+
+
+_CHILD = """
+import sys
+import hakf.cli as cli
+from tests.unit.test_slack_socket import FakeClient
+
+class Client(FakeClient):
+    def connect(self):
+        super().connect()
+        print("ready", flush=True)
+
+class Api:
+    def request(self, *a, **k):
+        import json
+        from hakf.connectors.http import HttpResponse
+        body = {"ok": True, "messages": [], "has_more": False}
+        return HttpResponse(200, {}, json.dumps(body).encode())
+
+cli._module_installed = lambda name: True
+cli._socket_client_factory = lambda: (lambda app: Client())
+cli._make_transport = lambda connector_id: Api()
+cli.WATCH_POLL_S = 0.05
+sys.argv = ["hakf", "watch", "slack", "--root", sys.argv[1]]
+cli.app()
+"""
+
+
+def test_sigterm_to_a_real_process_exits_0(tmp_path):
+    root = tmp_path / "inst"
+    root.mkdir()
+    write_slack_config(root)
+    env = {**os.environ, "HAKF_TEST_SLACK_BOT": "b-not-a-token", "HAKF_TEST_SLACK_APP": "a-not"}
+    repo = Path(__file__).resolve().parents[2]
+    env["PYTHONPATH"] = os.pathsep.join([str(repo), env.get("PYTHONPATH", "")])
+    proc = subprocess.Popen(
+        [sys.executable, "-c", textwrap.dedent(_CHILD), str(root)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        cwd=repo,
+    )
+    try:
+        assert proc.stdout is not None
+        # connect() prints "ready" once the signal handlers are installed
+        assert proc.stdout.readline().strip() == "ready", proc.stderr.read() if proc.stderr else ""
+        proc.send_signal(signal.SIGTERM)
+        out, err = proc.communicate(timeout=60)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+    assert proc.returncode == 0, err
+
+
+# ---- OPR.0.3.0.8: `hakf quarantine list` and `hakf scan-secrets` --------------------------------
+
+import json as _json  # noqa: E402
+import sqlite3  # noqa: E402
+
+from tests.unit.test_git_store import open_store as _open_store  # noqa: E402
+
+
+def planted_instance(tmp_path: Path, token: str | None = None) -> Path:
+    """An instance with revision 0, and (when ``token``) the token in every scanned location."""
+    root = tmp_path / "inst"
+    root.mkdir()
+    _open_store(root)
+    (root / "queue" / "state").mkdir(parents=True, exist_ok=True)
+    if token is None:
+        return root
+    snap = root / "graph" / ".snapshots" / "0" / "nodes"
+    snap.mkdir(parents=True, exist_ok=True)
+    (snap / "n1.md").write_text(f"---\nid: n1\n---\nnote {token}\n")
+    staged = root / "graph" / ".staging" / "b1"
+    (staged / "nodes").mkdir(parents=True)
+    (staged / "nodes" / "n2.md").write_text(f"staged {token}\n")
+    (staged / "bundle.json").write_text("{}")
+    for rel in (
+        "queue/flags/flags.jsonl",
+        "queue/flags/resolutions.jsonl",
+        "queue/bundles/discarded.jsonl",
+    ):
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_json.dumps({"detail": f"see {token}"}) + "\n")
+    db = sqlite3.connect(root / "queue" / "state" / "connector_state.sqlite")
+    from hakf.connectors.base import StateStore
+
+    StateStore(root).close()  # create the tables
+    db.execute(
+        "INSERT INTO work_items (id, chunk_hash, payload, state, created_at)"
+        " VALUES ('wi:1', 'h1', ?, 'pending', 't')",
+        (_json.dumps({"text": f"payload {token}"}),),
+    )
+    db.commit()
+    db.close()
+    return root
+
+
+def test_quarantine_list_counts_by_connector_and_pattern_and_prints_no_text_or_hash(
+    tmp_path, fake_tokens
+):
+    inst = local_surface_instance(tmp_path, fake_tokens)
+    out = hakf("quarantine", "list", "--root", inst)
+    assert out.exit_code == 0, out.output
+    assert "local_fs" in out.output and "github_token" in out.output and "2" in out.output
+    db = sqlite3.connect(inst / "queue" / "state" / "connector_state.sqlite")
+    hashes = [h for (h,) in db.execute("SELECT chunk_hash FROM quarantined_chunks")]
+    db.close()
+    assert hashes and not any(h in out.output for h in hashes)
+    for token in (fake_tokens["github_token"], fake_tokens["slack_token"]):
+        assert token not in out.output
+    as_json = hakf("quarantine", "list", "--root", inst, "--json")
+    rows = _json.loads(as_json.stdout)
+    assert {"connector_id": "local_fs", "pattern_id": "github_token", "count": 2} in rows
+    assert all(set(r) == {"connector_id", "pattern_id", "count"} for r in rows)
+
+
+def test_quarantine_list_on_a_fresh_instance_is_empty_and_creates_nothing(tmp_path):
+    inst = planted_instance(tmp_path)
+    out = hakf("quarantine", "list", "--root", inst)
+    assert out.exit_code == 0 and "no quarantined chunks" in out.output
+    assert not (inst / "queue" / "state" / "connector_state.sqlite").exists()
+    assert _json.loads(hakf("quarantine", "list", "--root", inst, "--json").stdout) == []
+
+
+def local_surface_instance(tmp_path: Path, fake_tokens: dict[str, str]) -> Path:
+    inst = tmp_path / "inst"
+    (inst / "src").mkdir(parents=True)
+    gh = fake_tokens["github_token"]
+    (inst / "src" / "a.md").write_text(f"first {gh}\n")
+    (inst / "src" / "b.md").write_text(f"second {gh}\n")
+    (inst / "src" / "c.md").write_text("clean text here\n")
+    (inst / "config").mkdir()
+    (inst / "config" / "connectors.yaml").write_text(
+        yaml.safe_dump({"roots": [{"path": "src", "source_type": "doc"}]})
+    )
+    assert hakf("ingest", "--root", inst).exit_code == 0
+    return inst
+
+
+def test_scan_secrets_is_clean_on_a_clean_instance(tmp_path):
+    inst = planted_instance(tmp_path)
+    out = hakf("scan-secrets", "--root", inst)
+    assert out.exit_code == 0 and "clean" in out.output
+
+
+@pytest.mark.parametrize(
+    "pattern_id", ["github_token", "slack_app_token", "private_key", "url_credentials", "jwt"]
+)
+def test_scan_secrets_finds_a_planted_token_everywhere_and_prints_no_byte_of_it(
+    tmp_path, fake_tokens, caplog, capsys, assert_no_leak, pattern_id
+):
+    token = fake_tokens[pattern_id]
+    inst = planted_instance(tmp_path, token)
+    before = {p: p.read_bytes() for p in sorted(inst.rglob("*")) if p.is_file()}
+    with caplog.at_level(logging.DEBUG):
+        out = hakf("scan-secrets", "--root", inst)
+    assert out.exit_code == 3, out.output
+    locations = [
+        "graph/.snapshots/0/nodes/n1.md",
+        "graph/.staging/b1/nodes/n2.md",
+        "queue/flags/flags.jsonl",
+        "queue/flags/resolutions.jsonl",
+        "queue/bundles/discarded.jsonl",
+        "work_items:1",
+    ]
+    for location in locations:
+        line = next(ln for ln in out.output.splitlines() if ln.startswith(location))
+        assert f"{pattern_id}=" in line
+    # the scan never prints or logs a match, and it writes nothing into the instance
+    (tmp_path / "empty").mkdir()
+    assert_no_leak(tmp_path / "empty", token, caplog, capsys)
+    # (a read-only open of a WAL database may add -shm/-wal side files; nothing else changes)
+    after = {p: p.read_bytes() for p in sorted(inst.rglob("*")) if p.is_file()}
+    assert {p: b for p, b in after.items() if p in before} == before
+    assert {p.name for p in after if p not in before} <= {
+        "connector_state.sqlite-shm",
+        "connector_state.sqlite-wal",
+    }
+    assert token not in out.output and token[: len(token) // 2] not in out.output
+
+
+def test_scan_secrets_covers_every_retained_snapshot(tmp_path, fake_tokens):
+    token = fake_tokens["github_token"]
+    inst = planted_instance(tmp_path)
+    for rev in ("0", "1"):
+        nodes = inst / "graph" / ".snapshots" / rev / "nodes"
+        nodes.mkdir(parents=True, exist_ok=True)
+        (nodes / "n.md").write_text(f"x {token}\n")
+    out = hakf("scan-secrets", "--root", inst)
+    assert out.exit_code == 3
+    assert "graph/.snapshots/0/nodes/n.md" in out.output
+    assert "graph/.snapshots/1/nodes/n.md" in out.output
+
+
+def test_the_new_verbs_never_print_a_token_a_key_or_a_secret_in_help_or_errors(
+    tmp_path, monkeypatch, fake_tokens
+):
+    from hakf.connectors.keyed import instance_key
+
+    monkeypatch.setenv("HAKF_TEST_SLACK_BOT", fake_tokens["slack_token"])
+    monkeypatch.setenv("HAKF_TEST_SLACK_APP", fake_tokens["slack_app_token"])
+    inst = local_surface_instance(tmp_path, fake_tokens)
+    key = instance_key(inst, create=False)
+    seen = []
+    for args in (
+        ("ingest", "--help"),
+        ("watch", "slack", "--help"),
+        ("quarantine", "list", "--help"),
+        ("scan-secrets", "--help"),
+        ("ingest", "--root", inst, "--connector", "nope"),
+        ("watch", "slack", "--root", inst),  # no slack section: an error path
+        ("quarantine", "list", "--root", inst),
+        ("scan-secrets", "--root", inst),
+    ):
+        out = hakf(*args)
+        seen.append(out.output)
+    blob = "\n".join(seen)
+    for secret in (
+        fake_tokens["github_token"],
+        fake_tokens["slack_token"],
+        fake_tokens["slack_app_token"],
+        key.hex(),
+        "instance_hmac",
+    ):
+        assert secret not in blob
+
+
+def test_no_new_verb_is_exposed_through_the_mcp_server():
+    from hakf import mcp_server
+
+    exposed = {name for name in dir(mcp_server.Surface) if not name.startswith("_")}
+    for word in ("ingest", "watch", "quarantine", "scan", "secrets"):
+        assert not any(word in name for name in exposed)
