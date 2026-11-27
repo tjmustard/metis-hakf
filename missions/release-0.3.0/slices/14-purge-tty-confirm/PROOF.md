@@ -6,10 +6,23 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Builder's mapping; the audit judges it. Code is at 29a9af7.
+
+| Proof contract item | Evidence |
+|---|---|
+| Case (a) fails on the base `purge.py`, passes after | `proof/14-guard.md` |
+| Cases (a)-(f), equal fd counts in (a)-(e), clean skip | `tests/unit/test_purge_tty.py`; `proof/14-guard.md` |
+| Req 7's three tests, req 8's guard and pin; other tests unchanged | `tests/unit/test_purge.py`, `tests/conftest.py`; `proof/14-guard.md` |
+| Req 9 and req 10 | `test_the_cli_applies_a_purge_confirmed_on_a_real_terminal`; `proof/14-binary.md` |
+| `src/` scope | `proof/14-guard.md` |
+| Oracle exits 0 | `proof/14-guard.md` |
 
 ## Artifacts
 
+- proof/14-guard.md - guard CLEAR: right-answer pty case: NotInteractive on old code, passes after; scope PASS; suite 1271 passed exit 0
+- proof/14-binary.md - guard CLEAR: uv run hakf purge --apply on a real pty: typed 12 hex, exit 0, done revision 3 -> 4
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No test forces `io.FileIO` or `io.TextIOWrapper` construction to fail, or hangs the pty up mid-read.
+The `.venv-extras/bin/hakf` fallback was not tested. TJ's manual re-run is mission tag condition 5.

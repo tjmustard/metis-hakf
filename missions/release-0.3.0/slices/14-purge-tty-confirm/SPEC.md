@@ -210,8 +210,8 @@ child's life, so a kernel difference fails a test with a message rather than han
 - [x] Task 2: req 6 harness and cases (a)-(f); run (a) against `<base>`'s `purge.py` and record the failure.
 - [x] Task 3: the fix (reqs 1-5); req 7's socketpair and masking tests; `test_purge.py` and
   `test_purge_tty.py` green.
-- [ ] Task 4: req 9 if it runs cleanly; req 10 by hand; req 11 README; req 12 NOTES.
-- [ ] Task 5: the slice command, then the oracle.
+- [x] Task 4: req 9 if it runs cleanly; req 10 by hand; req 11 README; req 12 NOTES.
+- [x] Task 5: the slice command, then the oracle.
 
 ## 4. The Negative Space (Constraints)
 
