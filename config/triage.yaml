@@ -1,4 +1,5 @@
-# Stage B triage defaults. Mirrors hakf.defaults.TRIAGE_DEFAULTS.
+# Stage B triage config. It starts from the code defaults (hakf.defaults.TRIAGE_DEFAULTS) and holds
+# TJ's calibrated values (temperatures, revisions and the calibrated blocks), applied at T5.
 retrieval:
   k: 5
   min_retrieval: 0.0

@@ -4,9 +4,9 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
-### v0.2.0 (unreleased)
+## [0.2.0] - 2026-11-27
 
-The version number is not bumped here; that is TJ's call. Mission `release-0.2.0` (OPR.0.2.0).
+Version 0.2.0 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.2.0` (OPR.0.2.0).
 
 **Added**
 - **Protocol freeze (slice 01):** `tests/unit/test_protocols_frozen.py` pins every protocol frozen at v0.1.0 against `tests/unit/protocols_v0.1.0.json`.
@@ -33,7 +33,12 @@ The version number is not bumped here; that is TJ's call. Mission `release-0.2.0
 
 **Protocols (H6):** no frozen protocol changed; see `tests/unit/test_protocols_frozen.py`.
 
-**Owed before the v0.2.0 tag (TJ-run, see the README runbook):** T0 real positive prices in `config/prices.yaml`; T1 the NLI weights; T2 the MNLI and SNLI dev files; T3 calibration and the live triage benchmark; T4 the shadow-mode live golden rerun; T5 review, apply `T*`, promote the triage baseline and triage each route divergence. The 138 pending allowlist entries are reviewed by TJ before the v0.8.0 release candidate (Q5 B).
+**Live steps (TJ-run):** T4 live golden rerun (shadow mode, run `20261127T184118Z-d580c2`: 1 passed, $0.284436 of the $5 cap) and T5 triage, both recorded in `HAKF_Living_Master_Plan.md`. `calibrated.model_revision` is null in `config/triage.yaml`: the scorer reported no commit hash, and TJ accepted that at D1-D3.
+
+**Known issues**
+- With the real NLI scorer, a novel claim that shares no sentence with a retrieved node can route CONTRADICTION against it (an escalation at equal authority, a supersede candidate at higher authority) until the v0.5.0 routing work.
+  All 59 divergences of T4 run `20261127T184118Z-d580c2` are `NOVEL_EXTENSION` -> `CONTRADICTION` in golden steps 11-12. Cause: `src/hakf/curate/triage.py:231`. Disposition `threshold-v0.5.0` (TJ).
+
 
 ## [0.1.0] - 2026-11-25
 

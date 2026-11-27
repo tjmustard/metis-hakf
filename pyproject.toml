@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hakf"
-version = "0.1.0"
+version = "0.2.0"
 description = "HAKF (Metis): a knowledge factory whose claims are gated before agents act on them."
 readme = "README.md"
 license = "MIT"

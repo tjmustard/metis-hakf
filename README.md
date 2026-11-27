@@ -101,7 +101,7 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 **Current state: v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
 ([mission `release-0.2.0`](missions/release-0.2.0/SPEC.md), OPR.0.2.0) adds per-model NLI config, a
-calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness. The offline suite passes (616 passed, 7 skipped).
+calibration harness, metered and capped judge spend, a triage benchmark and a shadow-mode live harness. The offline suite passes (615 passed, 10 skipped, at the v0.2.0 release commit).
 The TJ-run live steps T0-T5 are recorded in [Live run (TJ only)](#-live-run-tj-only); one known issue is recorded there.
 
 **v0.1.0:** all 17 slices of mission
