@@ -74,5 +74,7 @@ R328 is a stated limit, not proof of a human (README "Stated limits").
 
 ## Lore capture
 
-- replans: 5
-- stories: STORY-0010, STORY-0011, STORY-0012, STORY-0013, STORY-0014
+- replans: 6
+- stories: STORY-0010, STORY-0011, STORY-0012, STORY-0013, STORY-0014, STORY-0018
+
+STORY-0018 (the slice 14 replan) is proposed on feature/hakf-v0.3.2, because lore ids are minted per branch and the v0.3.0 branch's next STORY id (0015) is taken on v0.3.1. It reaches main with v0.3.2.

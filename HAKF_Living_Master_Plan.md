@@ -269,13 +269,14 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [ ] An in-house SRT chunker beside the existing VTT chunker.
   - [ ] `hakf ingest` over every configured connector, `hakf watch slack`, `hakf quarantine list`,
         `hakf scan-secrets`.
-  - [ ] **Data erasure (RT-M03):** a human-only `hakf purge node|source`: a dry-run plan with a sha,
+  - [x] **Data erasure (RT-M03):** a human-only `hakf purge node|source`: a dry-run plan with a sha,
         `--apply --plan-sha` with a TTY confirm and the target typed back, fixed lock order, a new
         revision first, every retained snapshot rewritten (TJ, v0.3.0 Q5 A), bundles/flags/resolutions/work
         items removed, SQLite scrubbed (`secure_delete`, `VACUUM`), a re-ingest denylist, and a
         `queue/purges.jsonl` tombstone holding hashes only. A source purge removes every citing node
         with all its versions (TJ, v0.3.0 Q4 A).
         Purge is a separate `Purgeable` protocol, not an ABC change (H6).
+        Ticked 2026-11-27: the D30-0001 fix (slice 14, 29a9af7, audited f3bee09); TJ's manual purge re-run on a fresh copy at f3bee09 passed (`purge 8f2316706bfe30bc done: revision 0 -> 1`).
   - [ ] **Bench:** `bench packet --under-ingest` (paired idle vs ingest p95; TJ, v0.3.0 Q6 A); `baseline_for`
         from an explicit `--baseline-for` (default from `hakf.__version__`; resolve R311) and a relative `--out` against the working directory (slice 08
         audit, deviations 3-4); `benchmarks/baseline-v0.3.0.json`.
@@ -1113,3 +1114,4 @@ New (2026-11-25):
 - `2026-11-27`: route divergence `193e12e787c4f6b0bd56cc374855c5be163f590dcb858fb8661126c78b3b7000`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
 - `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
 - `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
+- `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).
