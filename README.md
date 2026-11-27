@@ -514,8 +514,8 @@ hakf purge source --root "$HAKF_ROOT" --target-file ./target.txt   # the id is i
   `tests/candidate_outputs/` and the original source (a Slack message, a commit, a file). HAKF never
   deletes the original.
 
-**TJ: before the v0.3.0 tag, do one manual `--apply` on a scratch instance.** No seat could drive a real
-TTY, so the confirmation has been tested only through a replaced confirmer.
+**TJ: before the v0.3.0 tag, do one manual `--apply` on a fresh `cp -a` scratch copy.** The confirmation
+is tested on a real pseudo-terminal (D30-0001, fixed in this release).
 
 ## 🔬 Live run: v0.3.0 (TJ only)
 
