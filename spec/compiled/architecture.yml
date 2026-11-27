@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: hakf_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -65,12 +65,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
-    summary: patched description
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
+    summary: reviewed; nothing patched
 - id: hakf_core_models
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/__init__.py
   - src/hakf/core/clock.py
@@ -122,12 +122,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/canon/**
   - src/hakf/core/templates.py
@@ -183,12 +183,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/compiler.py
   - src/hakf/store/__init__.py
@@ -239,12 +239,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/store/base.py
   - src/hakf/store/git_markdown.py
@@ -316,12 +316,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/connectors/**
   - src/hakf/curate/__init__.py
@@ -431,12 +431,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/curate/retrieval.py
   - src/hakf/curate/claims.py
@@ -457,23 +457,24 @@ nodes:
     (store.base.VectorIndex), HybridNodeIndex over title + context_projection.summary
     + sections fused by RRF 1/(60+rank). curate/claims.py: decompose(text) -> Claim
     on sentence ends, ';' and list items, dropping claims under 3 tokens. curate/quantities.py:
-    extract_quantities (unit table; skips ordinals, years, versions), numeric_divergence.
-    curate/nli.py: NLIScorer protocol (raw logits), MockNLIScorer, reorder_logits,
-    pair_key, CrossEncoderNLIScorer importing sentence_transformers lazily (MissingExtra('triage'))
-    and calling CrossEncoder(model, device, local_files_only, token=False, trust_remote_code=False,
-    revision, max_length); model_revision = the loaded config's _commit_hash. curate/triage.py:
-    StageBTriageEngine (temperature softmax, numeric check, thresholds, reverse veto,
-    CONTRADICTION > SKIP > NOVEL_EXTENSION, R41 matched_ref); TriageConfigError; load_triage_config
+    extract_quantities, numeric_divergence. curate/nli.py: NLIScorer protocol (raw
+    logits), MockNLIScorer, reorder_logits, pair_key, CrossEncoderNLIScorer importing
+    sentence_transformers lazily (MissingExtra('triage')) and calling CrossEncoder(model,
+    device, local_files_only, token=False, trust_remote_code=False, revision, max_length);
+    model_revision = the loaded config's _commit_hash. curate/triage.py: StageBTriageEngine
+    (temperature softmax, numeric check, thresholds, reverse veto, CONTRADICTION >
+    SKIP > NOVEL_EXTENSION, R41 matched_ref); TriageConfigError; load_triage_config
     applies R218 (nli.models replaces defaults; v0.1.0 top-level temperature/label_order
     fill the selected entry) -> TriageConfig; load_nli_models returns per-model {temperature,
     label_order, revision}. defaults.py alone holds model ids, JUDGE_PROVIDER_PREFIX
     and TRIAGE_DEFAULTS. calibrate.py (numpy only, writes no file): nll; fit_temperature
-    golden-section on log T in [0.05, 20]; ece 15 equal-width bins; split_half = int(pair_key,16)%2;
-    read_dev NYU JSONL ('-' skipped, sha256); dedupe by pair_key (conflicting gold
-    dropped, n_conflicts); run_calibration checks 6 label permutations (suspect at
-    >= 0.05 gap: no proposed_patch), fits T* on the fit half, reports pooled and per_dev
-    ECE on the eval half, and returns the §5.4 record with a YAML patch for nli.models.<id>.{temperature,
-    calibrated}; report_markdown; CalibrationError.
+    golden-section; ece 15 bins; split_half = int(pair_key,16)%2; read_dev NYU JSONL
+    ('-' skipped, sha256); dedupe by pair_key (conflicting gold dropped, n_conflicts);
+    run_calibration checks 6 label permutations (suspect at >= 0.05 gap: no proposed_patch),
+    fits T* on the fit half, reports pooled and per_dev ECE on the eval half, and
+    returns the §5.4 record with a YAML patch for nli.models.<id>.{temperature, calibrated};
+    report_markdown; CalibrationError. config/triage.yaml: T5 calibration (base T
+    1.405, large T 1.149, pinned revisions).
   inputs:
   - data_type: node_models_and_version_refs
     source_id: hakf_core_models
@@ -503,12 +504,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
+    summary: patched description
 - id: hakf_gates_judge
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/gates/__init__.py
   - src/hakf/gates/provenance.py
@@ -520,6 +521,7 @@ nodes:
   - src/hakf/gates/budget.py
   - config/prices.yaml
   - tests/unit/test_budget.py
+  - config/judges.yaml
   description: >-
     Stage C gates (R6, R19, R202-R204, R215, R216, R221, R230; US-011, US-012, US-206-208,
     US-219, US-226). provenance.py: check(node, sources, registry) -> ProvenanceResult
@@ -538,13 +540,14 @@ nodes:
     -> empty, invalid -> PriceConfigError); cost = round((in*input + out*output)/1e6,
     6); BudgetMeter(cap) strict parse (finite > 0 else BudgetConfigError), check/charge/report
     keeping every charge row (cost_usd); get_budget_meter builds once from HAKF_LIVE_MAX_USD,
-    else judges.yaml budget_usd, else 5.0; redact masks sk- keys and 8+ char substrings
-    of *KEY*/*TOKEN*/*SECRET* env values, truncates to 300. judge_dspy.py: DspyJudge
-    imports dspy lazily; refuses unpriced and non-positive prices (unpriced_model;
-    no env admits them, R230), unverified ones unless HAKF_ACCEPT_UNVERIFIED_PRICES=1,
-    and over-cap calls, all before any LM; calls LM under context(track_usage=True);
-    charges usage, or a ceiling when usage is missing or negative or predict raises;
-    redacts every detail.
+    else judges.yaml budget_usd, else 5.0; redact masks sk- keys and secret env values,
+    truncates to 300. judge_dspy.py: DspyJudge imports dspy lazily; refuses unpriced
+    and non-positive prices (unpriced_model; no env admits them, R230), unverified
+    ones unless HAKF_ACCEPT_UNVERIFIED_PRICES=1, and over-cap calls, all before any
+    LM; calls LM under context(track_usage=True); charges usage, or a ceiling when
+    usage is missing or negative or predict raises; redacts every detail. T0 (v0.2.0):
+    judges.yaml backend dspy, default panel; prices.yaml verified base prices, as_of
+    2026-11-25.
   inputs:
   - data_type: node_and_verdict_models
     source_id: hakf_core_models
@@ -582,12 +585,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
+    summary: patched description, files
 - id: hakf_gates_trust
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/gates/trust.py
   - tests/unit/test_trust.py
@@ -641,12 +644,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/synth.py
   - src/hakf/curate/curator.py
@@ -718,12 +721,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/curate/bootstrap.py
   - tests/unit/test_bootstrap.py
@@ -795,12 +798,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/core/context.py
   - tests/unit/test_context_packets.py
@@ -855,12 +858,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/mcp_server.py
   - src/hakf/mcp_stdio.py
@@ -950,12 +953,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/hakf/_data/rig/**
   - tests/integration/test_rig_metis.py
@@ -994,12 +997,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - examples/**
   - tests/unit/test_example_instance.py
@@ -1026,12 +1029,12 @@ nodes:
     test_cli_smoke.py runs hakf init/validate/status via CliRunner and approve without
     a TTY fails. benchmarks/baseline-v0.1.0.json is the hakf bench packet baseline
     on the example (sha256 pinned by tests/unit/test_bench.py); benchmarks/baseline-v0.2.0.json
-    holds the v0.2.0 packet, Stage A and mock-scorer triage numbers on the example
-    (staged_seed nodes), not a real-model measurement. benchmarks/baseline-v0.3.0.json
-    (baseline_for v0.3.0, hakf_version 0.1.0) adds an under_ingest fixture-load section;
-    the v0.2.0 file must match 22c3b71 (test). World has an optional injected judge
-    ensemble (World.ensemble; None builds the configured mock panel), used by the
-    live shadow replay; no golden assertion depends on it.
+    holds the v0.2.0 packet and Stage A numbers and, since T5, cross-encoder triage
+    numbers on the example (staged_seed nodes); not pinned (R312). benchmarks/baseline-v0.3.0.json
+    (baseline_for v0.3.0, hakf_version 0.1.0) adds an under_ingest fixture-load section.
+    World has an optional injected judge ensemble (World.ensemble; None builds the
+    configured mock panel), used by the live shadow replay; no golden assertion depends
+    on it.
   inputs:
   - data_type: example_instance_sources
     external: examples_reaction_screening
@@ -1047,12 +1050,12 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
+    summary: patched description
 - id: hakf_live
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/hakf/live/**
   - tests/unit/test_live_*.py
@@ -1101,6 +1104,6 @@ nodes:
   provenance:
     last_slice: OPR.0.3.0.12
   review:
-    reviewed_at: '2026-11-25T20:27:15+00:00'
-    reviewed_by: audit:OPR.0.3.0.12
+    reviewed_at: '2026-11-27T19:24:40+00:00'
+    reviewed_by: audit:R337-merge-3582362
     summary: reviewed; nothing patched
