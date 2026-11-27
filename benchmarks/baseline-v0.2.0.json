@@ -15,18 +15,18 @@
   },
   "triage": {
     "claim_ms": {
-      "p50": 0.2888,
-      "p95": 0.3713
+      "p50": 1790.0626,
+      "p95": 36892.0467
     },
     "claims": 14,
-    "iterations": 200,
+    "iterations": 5,
     "node_source": "staged_seed",
     "nodes": 6,
     "routes": {
-      "CONTRADICTION": 2,
+      "CONTRADICTION": 4,
       "NOVEL_EXTENSION": 0,
-      "SKIP": 12
+      "SKIP": 10
     },
-    "scorer": "mock"
+    "scorer": "cross-encoder"
   }
 }

@@ -167,4 +167,4 @@ def test_inside_repo():
     assert inside_repo(REPO)
     assert not inside_repo(Path("/tmp/elsewhere/dev.jsonl"))
     assert not inside_repo(REPO.parent / "other")
-    assert inside_repo(REPO / ".." / "hakf" / "tests")
+    assert inside_repo(REPO / ".." / REPO.name / "tests")

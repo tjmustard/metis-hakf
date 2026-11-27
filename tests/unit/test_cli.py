@@ -762,9 +762,14 @@ def test_a_bad_triage_file_fails_both_commands_with_its_message(tmp_path, verb):
 # ---- R230: validate fails a non-positive price under the dspy backend ----
 
 
-def test_validate_fails_the_shipped_placeholder_prices_under_dspy(tmp_path):
-    import shutil
+def _write_placeholder_prices(root, models):
+    entry = {"input": 0.0, "output": 0.0, "source": None, "as_of": None, "unverified": True}
+    (root / "config" / "prices.yaml").write_text(
+        yaml.safe_dump({"models": {m: dict(entry) for m in models}})
+    )
 
+
+def test_validate_fails_placeholder_prices_under_dspy(tmp_path):
     from hakf.defaults import JUDGE_DEFAULTS
 
     open_store(tmp_path)
@@ -772,10 +777,7 @@ def test_validate_fails_the_shipped_placeholder_prices_under_dspy(tmp_path):
     (tmp_path / "config" / "judges.yaml").write_text(
         yaml.safe_dump({"backend": "dspy", "judges": JUDGE_DEFAULTS})
     )
-    shutil.copyfile(
-        Path(__file__).resolve().parents[2] / "config" / "prices.yaml",
-        tmp_path / "config" / "prices.yaml",
-    )
+    _write_placeholder_prices(tmp_path, [d["model"] for d in JUDGE_DEFAULTS])
     out = CliRunner().invoke(cli.app, ["validate", "--root", str(tmp_path)])
     assert "FAIL config/prices.yaml" in out.output
     assert JUDGE_DEFAULTS[0]["model"] in out.output

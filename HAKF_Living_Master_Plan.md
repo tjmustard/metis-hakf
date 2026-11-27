@@ -201,20 +201,20 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - [x] **Docs:** restore the README's source-authority list, a live-run runbook, and the CHANGELOG.
 - **TJ-run** (TJ's environment and credentials; no seat runs or promotes these). The exact commands are in
   mission `release-0.2.0` §3 and the README runbook:
-  - [ ] **T0:** enter real, positive prices for the three judge models in `config/prices.yaml`
+  - [x] **T0:** (done, f886b07, 2026-11-26) enter real, positive prices for the three judge models in `config/prices.yaml`
         before any live run (the build seats write `0.0` placeholders marked `unverified`; no
         price comes from a model's memory). `HAKF_ACCEPT_UNVERIFIED_PRICES=1` only waives the
         missing source citation; a zero or negative price is always refused before spend
         (mission R230).
-  - [ ] **T1:** `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
+  - [x] **T1:** (done by TJ, 2026-11-26) `hf download` ModernCE `-base-nli` and `-large-nli`. Both run on the CPU torch already
         locked; ONNX and GPU move to v0.5.0 (TJ, v0.2.0 Q2 A).
-  - [ ] **T2:** fetch the MNLI `dev_mismatched` and SNLI `dev` files.
-  - [ ] **T3:** the live calibration and triage bench.
-  - [ ] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
+  - [x] **T2:** (done by TJ, 2026-11-26) fetch the MNLI `dev_mismatched` and SNLI `dev` files.
+  - [x] **T3:** (done, run 20261126T005437Z-70e602, 2026-11-26, 2 passed; applied in eb18223) the live calibration and triage bench.
+  - [x] **T4:** the live golden rerun in **shadow mode**: mocks drive all 12 steps, while real NLI and
         real judges see the same inputs and are recorded; step 11 shadows NLI only. The locked dspy
         3.5.0 reaches Anthropic natively (its vendored `lm15`), so no provider package is added
         (mission R232). T4 stays on the v0.2.0 tag gate (TJ, R201 A).
-  - [ ] **T5:** TJ reviews `tests/candidate_outputs/`, applies T\* and the baseline, and triages each
+  - [x] **T5:** TJ reviews `tests/candidate_outputs/`, applies T\* and the baseline, and triages each
         route divergence in the Change Log.
 - [ ] **Credentials (RT-M06):**
   - the live run is **TJ-run**;
@@ -222,10 +222,14 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - HAKF never downloads weights or datasets.
 - **Not in v0.2.0:**
   - the model-backed `NodeSynthesizer` moves to v0.4.0 (TJ, v0.2.0 Q7 A);
-  - routing-threshold retuning moves to v0.5.0.
+  - routing-threshold retuning moves to v0.5.0, and carries the rule that an `nli` CONTRADICTION needs an
+    aligned sentence (or a retrieval floor). Test it against the 59 claim hashes of v0.2.0 T4 run
+    `20261127T184118Z-d580c2`.
 - **Done when** (MP-2: each item is a test or a record):
   - **T\* fitted:** a TJ-applied T\* for `-base` is in `config/triage.yaml`, with
-    `calibrated.model_revision` set, `ece_after ≤ ece_before` and `label_order_suspect: false`;
+    `calibrated.model_revision` set, `ece_after ≤ ece_before` and `label_order_suspect: false`
+    (record: `calibrated.model_revision` is **null**; the scorer reported no commit hash, TJ accepted
+    null at D1-D3, eb18223, and the value is not changed);
   - **live run recorded** (T4; TJ, R201 A): shadow mode completed all 12 steps,
     every started judge call was charged, spend ≤ the cap, and the secret scan is clean;
   - **triaged:** each `route_diff.json` row with `diverged: true` has a Change Log line naming its
@@ -616,7 +620,8 @@ Each milestone has a "done when". Seed Stage → version mapping:
       instance.
 - [ ] Tier 1 seeding with `hakf bootstrap` over Terray sources.
 - [ ] Calibrate T\* on 200+ in-domain pairs, and retune the routing thresholds from the v0.2.0 route
-      divergences.
+      divergences. An `nli` CONTRADICTION needs an aligned sentence (or a retrieval floor); test it
+      against the 59 claim hashes of v0.2.0 T4 run `20261127T184118Z-d580c2`.
 - [ ] The ONNX and GPU NLI runtimes, if in-domain throughput needs them (TJ, v0.2.0 Q2 A).
 - [ ] Graduate a proven template to HOTL.
 - **Done when:**
@@ -1095,4 +1100,75 @@ New (2026-11-25):
   1435 passed, 57 skipped); Tier A-fast median 3.31 s (min 3.28, 266 passed), Golden 8 file excluded. Measured
   in a held-quiet window (load1 10.77 residual at start, 2.54 at end, 20 cores). Nothing enforced (TE Q4);
   detail and an earlier contaminated run in `missions/release-0.3.1/NOTES.md` "Slice 07 timing baseline". For TJ's T3.
+- `2026-11-26`: **v0.2.0 live T3 applied (T5 steps 1-3)**, on TJ's approval "All recommended" (D1-D3 A,
+  advisor row `qitem-20261126025712-dda2d4fe6dd576d2`, relayed in `qitem-20261126025741-76485c83`).
+  Calibration run `20261126T005437Z-70e602` (MNLI dev_mismatched + SNLI dev, 9,776 eval pairs;
+  SNLI from the HF `stanfordnlp/snli` fallback, TJ's A, because nlp.stanford.edu refused connections).
+  - `dleemiller/ModernCE-base-nli`: T* 1.405, ECE 0.0381 -> 0.0053, label_order not suspect;
+    revision pinned to `0aa042c69d22274d7354f23005fb2da1709434af` (the T1 download, D2).
+  - `dleemiller/ModernCE-large-nli`: T* 1.149, ECE 0.0114 -> 0.0038, label_order not suspect;
+    revision pinned to `3108638018c4386f9edf92fa31519f16cee7b7a5` (the T1 download, D2).
+  - `calibrated.model_revision` is null for both: the scorer reported no commit hash.
+  - Live cross-encoder triage baseline promoted into `benchmarks/baseline-v0.2.0.json` under
+    `triage` (D3): p50 1,790 ms, p95 36,892 ms per claim, 14 claims x 5 iterations, on a shared host.
 - `2026-11-26`: **v0.3.1 built; awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags** (desk-scribe, mission close `release-0.3.1`). All 8 slices audited (58b1454); 2 replans (R31-27..R31-33, R31-34) recorded as STORY-0015 and STORY-0016, PROPOSED. The entry above is marked built; the v0.3.2 section is untouched.
+- `2026-11-27`: route divergence `faab539389ee6535354f4fe615ce75ecb25c5e62d4d9d496c899f69cf91738c9`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `92df676e503c8dd7d131b1ac12a1a0e619c29cb83a6120e13da06d04b8ade065`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `dc0b679a5f4a702a1dd7095e38459f34f5d468ac28c194f78e7d177010315494`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `24be5db76c741842cd7d3d33ccaf04132109b40af9dc93f9b3f5482fc17b71b2`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `75cd0aa4362c0232b17e1dcf6740049f3a5b784e293c932f9d599ccbf1c2ac2b`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `ea930a8412e576b156e6cc71ed3010b3f87796fcfabc9ee1bf23a0370f838504`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `cc887d6c142b8d367dfe231b90971cd2eefff968c6d0678306a7619b875d887a`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `1fc88d66223812d43487f2d46bc10dd3d77a769163ccbb5ba3b323da1db3290c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `0f0c9e851f1ee0d61c0a3ba95e95a4876e3a3aa4eca092a7794d3192fc81349e`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `02428b4376334191daad768f41da2a8361ea62ccd24c9480cd469ac055d7251f`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `f01eae9e8be69f98f0b756354e1daa0403b03972ac6a71f30b2a4ca098dc4acf`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `9baac814540c8ef6cbe6643e17eece2035956411c8636094c9cd13e358d2d79c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `741faf1bf8a3128704cd0c8e2bd4d84120a08d2f500aa402408e91352430a14e`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `a3348a78ca03e871338af53d5bf38555abd14d4ec540a6b64d64d85c2ef4a843`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `e726912b677462cffc16656a6f67d0b998ef23fc5a124765947a3f23372482f6`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `6ca69d669088f187bc730add1895bfec4111b2c69ec07a7873b8fcf125a7a70e`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `40be4111cd3d327ba983ba413824013ee3f04f1c2a318ff9529e129cc7fe680c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `64e42702687b0a1457e29de8ddde59ec286d5b1e6b3546e97a5ed935e6519f96`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `a178a01a243a06716d794ec1bc9e6aa88d8bf79a5262e2e999bae8cf6b07d879`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `2afd35d266515377d7eb466d3c4518e9551298f748fdc40663863bac5a541fef`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `7f11d4e3791e44fe513efb2cfd05c9b61c6d4958182e235d017f48702df84e7c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `386266eb3697e2c9f7bb1fc75a1f4be0c677d723395a64f8374c497aa55a9a52`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `f4c69db54cf789965d2d5709a973487f46ee6e419081df6347951ff6a3edd885`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `86dfa75a868ee8f75e92870c42576639b8f279e1e54f704689ca3676adc682bf`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `4eb2c549fa2ab4e373969b9d56e744542ff5a193fbb26d6d10fced13d3191b3a`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `7881ebb795d5a98f0ab9731d6e7862beff8190c6d6146a3c736513a660cda52d`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `01cf99d2a3158f3ee6a8a745cdf00696f248f40fbbca4d760939e8345999b19c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `d00d0962d9bce79ac46e87436930f319ec91315678d7ecc2ff0a398c93939998`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `3c3729b80c203093c23798a6e11ead7b92875682413c0cbdff7d281555a4e8fc`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `b40344d05ed4ae4de1acb111bd9f942776b76fcb4f036fc8e03986e3b80a5ddb`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `d5139ad44d566868c754d631835fc0ea2e29f332c672d94784feb39d4d6a03b4`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `7cb635204bf6d9bf6fb54345f06691258069150ad6952cfaaa2c0455247dd29e`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `8b1d167b1749886a4f7265d76db8aa8174261dbd97db176bc98f6890a5b59e20`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `fbbe6b99ed917b330f795b187962667a0f95fcdfcdda2c8499ede4c94237a400`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `079908ada39ac86e80d370ed8e06904e8ba811dcf7cd3f18d5e9e1467d91ccc9`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `602b56e64c70fa1338ce52fe1a6eace3d84b0bd149553aca90feb17149adae91`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `e068b6a207ef73863deb8fe0a8c0d3c61caa1ddf1de4baa713ce75f9fce03502`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `1ad11679bb4d35f11beeec3410171244e0eac6c1fb9c9d644276f5a650b1b8d1`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `948924bc2993c781eb9981fd1e49cdd6720025fb9ee49dc884f9887f2f784d4c`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `164233f251030f31ded28f0125306574cdec5ee70728dbc2bb16a3deeca2d5af`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `f8c9be8bca85ab7b1fe926cbc20c52f23f2da69155e82dfccd90f113d4702d17`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `b369af57e1a992141657f0a3666d06c2c11775e50a4b5449ffcdae24bb4decab`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `235ce1e23ca8acc2116ac767ee58472bae7d118707a76d4c9d397bd10571bfc0`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `a91505b4f3ea60c8203cafa1b0acb6c776ef88d599c0e3d016e1b1a3706be146`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `bf4a18b52c910295d77f5cb1fecd19e3408d5aef96255de94cae8cd88065d01a`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `1d5dd037b1af68ed7c07f6bfec3d356dc687cec3e221e87688d1c043ee9c830b`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `5ebd242f6e214a3b29238b02f6e9c769fa80dedf0e5ba8574fb1728f3f46a712`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `262cfb25f02ad59d555e42963d666d02c6a0e4fe0c59925474c88827663acb19`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `b27964f166372237208896cf16632feb3e36bbd0c8294fe8463ab8f36f426ad0`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `71451cc081101833e6fec5fb25b5794a35382903b18dbf115aeaa0e161e34fb4`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `48c67c5c842be1b28f975f3629bb446c108f8d22334831efafc48651d4b06e24`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `f3cee594c85ed0bd949dd0078f4eaf30a41c4795dd638ba4f529168aa3abbcc8`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `db9cfa07e8936eda5f91810c0a69536d421798febad91ab4a80235c09b210d2b`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `5ae51be52cfb0828f4d72b80527ef6e7064cf85a0970d8b62b0ae817dba98418`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `11254d337e41dd9604570196058df151655b567c17e2357cfb71935f175f1cce`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `bf6c589e28dbd4e5af3edea2c0a4bc0c8762b341d24a71ab602ea024fddabf07`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `ae0851b32e63e8f2f933e06cb45a899ffa92315978fdee57f055d4921c4658e4`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `f0316f419e550796f0a6cf180bb3ba0fdd9730b9a505e6e6d1ba3f02809f4e1d`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: route divergence `193e12e787c4f6b0bd56cc374855c5be163f590dcb858fb8661126c78b3b7000`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
+- `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
