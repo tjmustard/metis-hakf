@@ -3,8 +3,9 @@
 The paper-fact sources under `sources/papers/` restate facts from the ten publications below and quote
 short passages of them verbatim. Each publication is used under its own Creative Commons Attribution
 licence. No endorsement by the authors or publishers is implied. The landing-page check records were
-made by an agent and are pending review by the repository owner (`checked_by`); a `refused` record
-means the publisher blocked the automated read and the licence is unconfirmed until a person checks it.
+made by an agent and were reviewed by the repository owner on 2026-12-04 (`checked_by` = `tj-reviewed`). Nine
+publisher pages had blocked the automated read (`status` = `tj-verified`); the owner opened each one and confirmed
+the licence, title, first author and published version.
 
 ## 10.1038/s41467-026-77230-8
 
@@ -20,7 +21,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: xu-units-gen.md
-- landing-page check: final URL https://www.nature.com/articles/s41467-026-77230-8; HTTP status 200; status verified; matched licence JSON-LD license http://creativecommons.org/licenses/by/4.0/ (CC BY 4.0); checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://www.nature.com/articles/s41467-026-77230-8; HTTP status 200; status verified; matched licence JSON-LD license http://creativecommons.org/licenses/by/4.0/ (CC BY 4.0); checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1002/anie.202516763
 
@@ -36,7 +37,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: kalita-aimnet2-nse.md
-- landing-page check: final URL https://onlinelibrary.wiley.com/doi/10.1002/anie.202516763; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://onlinelibrary.wiley.com/doi/10.1002/anie.202516763; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1021/acscatal.6c02583
 
@@ -52,7 +53,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: dalmau-descriptors.md, dalmau-descriptor-limits.md
-- landing-page check: final URL https://pubs.acs.org/doi/10.1021/acscatal.6c02583; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.acs.org/doi/10.1021/acscatal.6c02583; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d5dd00543d
 
@@ -68,7 +69,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: monreal-energetic-span-doe.md
-- landing-page check: final URL https://pubs.rsc.org/dd/article/5/4/1447-1459/1230041; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/dd/article/5/4/1447-1459/1230041; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d6dd00315j
 
@@ -84,7 +85,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: pennel-bax.md
-- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00315J; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00315J; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d6dd00426a
 
@@ -100,7 +101,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: dahl-kinetic-validation.md
-- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00426A; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00426A; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d6dd00527f
 
@@ -116,7 +117,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: chen-tl-chembo.md
-- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00527F; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00527F; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d6sc06865k
 
@@ -132,7 +133,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: sims-agent-dodh.md
-- landing-page check: final URL https://pubs.rsc.org/SC/article-lookup/doi/10.1039/D6SC06865K; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/SC/article-lookup/doi/10.1039/D6SC06865K; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1021/jacs.5c17786
 
@@ -148,7 +149,7 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: vogiatzis-ai-catalysis.md
-- landing-page check: final URL https://pubs.acs.org/jacsat/article/148/9/9143/5085633/Boosting-Computational-Catalysis-and-Chemical; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.acs.org/jacsat/article/148/9/9143/5085633/Boosting-Computational-Catalysis-and-Chemical; HTTP status 403; status tj-verified; matched licence CC BY 4.0, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed
 
 ## 10.1039/d5dd00220f
 
@@ -164,4 +165,4 @@ means the publisher blocked the automated read and the licence is unconfirmed un
 - warranty: No warranties are given; see the licence.
 - adaptation: Adapted: facts restated, quotes verbatim.
 - sources: gee-qtaim-tmqm.md
-- landing-page check: final URL https://pubs.rsc.org/dd/article/4/11/3378-3388/889101; HTTP status 403; status refused; matched licence none: Cloudflare challenge page (Just a moment), no article-level metadata; checked at 2026-11-25T21:29:18Z; checked_by agent:build-execute (pending TJ review)
+- landing-page check: final URL https://pubs.rsc.org/dd/article/4/11/3378-3388/889101; HTTP status 403; status tj-verified; matched licence CC BY 3.0 Unported, confirmed by TJ on the landing page; checked at 2026-11-25T21:29:18Z; checked_by tj-reviewed

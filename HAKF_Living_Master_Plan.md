@@ -359,7 +359,7 @@ Each milestone has a "done when". Seed Stage → version mapping:
 >   The Gemini plan missed the second one.
 > - The forbidden list stays as it is. RAGAS, DeepEval and the rest are never imported.
 
-#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — BUILT, awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags
+#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — RELEASED (0.3.1, 2026-12-04; tag pending the lead's release step)
 
 > Built on `feature/hakf-v0.3.1`: 8 slices audited (01-07 and the G6 replan slice 08, R31-34), 2 replans (R31-27..R31-33, R31-34), PROPOSED as STORY-0015 and STORY-0016. Offline suite 1435 passed, 57 skipped (`58b1454`).
 - [ ] **Re-verify each licence at source before use** (TJ, TE Q3). The source is the publisher's licence
@@ -437,11 +437,9 @@ Each milestone has a "done when". Seed Stage → version mapping:
     the defect id, repro in NOTES) and the lead replans a separate fix slice. No v0.3.1 slice changes
     `src/`.
 - **TJ-run:**
-  - [ ] Review the licence records in `ATTRIBUTION.md`.
-  - [ ] Check by hand any DOI page that refused the fetch (TJ, OQ-TE3 B).
-  - [ ] T3: review the Tier A and Tier A-fast baselines and set v0.3.2's full-suite budget (TE Q4).
-        *Budget decision taken at the v0.3.2 Draft* (TJ, Q3 A, `qitem-20261126032908-4041f17289d94561`:
-        "Tier A-fast <= 15 s and Tier A full <= 120 s both enforce"); the baseline review remains.
+  - [x] Review the licence records in `ATTRIBUTION.md`. (TJ 2026-12-04: all ten Confirmed CC BY; `checked_by = tj-reviewed`.)
+  - [x] Check by hand any DOI page that refused the fetch (TJ, OQ-TE3 B). (TJ 2026-12-04: nine refused pages confirmed CC BY; status `tj-verified`.)
+  - [x] T3: review the Tier A and Tier A-fast baselines and set v0.3.2's full-suite budget (TE Q4). (TJ 2026-12-04: approved; Tier A ≤ 120 s, Tier A-fast ≤ 15 s.)
 - **Done when:**
   - the instance ships `hakf init` output at revision 0 (R21), and `hakf validate` on a copy of the
     instance prints `valid` (MP-01);
@@ -1216,3 +1214,4 @@ New (2026-11-25):
 - `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
 - `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
 - `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).
+- `2026-12-04`: v0.3.1 TJ-run T1-T3 recorded (TJ, advisor row `qitem-20261204194148-7209526fee9d236c`, sign-off export sha256 6bb64d35f848b6ea9f20a0c520e6ae63c3e2c5ae3c714c184f8bd17d2ad00b6d): T1 approved the ten `licenses/corpus_sources.toml` and `ATTRIBUTION.md` records (`checked_by = tj-reviewed`); T2 hand-checked the nine refused DOI pages, all Confirmed CC BY (`status = tj-verified`; Xu stays `verified`); T3 approved the slice 07 baselines (Tier A median 91.26 s, Tier A-fast 3.31 s) with limits Tier A ≤ 120 s and Tier A-fast ≤ 15 s.

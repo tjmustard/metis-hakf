@@ -7,7 +7,7 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 (unreleased) adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
@@ -106,7 +106,7 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 **Current state: v0.3.2 built, unreleased** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. The v0.3.2 tag waits on TJ's cassette record and promotion, a strict replay pass, a quiet-host time gate and the earlier tags.
 
-**v0.3.1 built, unreleased** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags.
+**v0.3.1 released.** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. TJ passed T1-T3 on 2026-12-04 (10/10 corpus licences CC BY); the tag is the lead's release step.
 
 **v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
 
