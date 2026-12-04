@@ -359,7 +359,7 @@ Each milestone has a "done when". Seed Stage → version mapping:
 >   The Gemini plan missed the second one.
 > - The forbidden list stays as it is. RAGAS, DeepEval and the rest are never imported.
 
-#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — BUILT, awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags
+#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — RELEASED (0.3.1, 2026-12-04; tag pending the lead's release step)
 
 > Built on `feature/hakf-v0.3.1`: 8 slices audited (01-07 and the G6 replan slice 08, R31-34), 2 replans (R31-27..R31-33, R31-34), PROPOSED as STORY-0015 and STORY-0016. Offline suite 1435 passed, 57 skipped (`58b1454`).
 - [ ] **Re-verify each licence at source before use** (TJ, TE Q3). The source is the publisher's licence

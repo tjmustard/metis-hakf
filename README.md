@@ -7,7 +7,7 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 (unreleased) adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
