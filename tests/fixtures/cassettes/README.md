@@ -13,8 +13,9 @@ Only these two, and only by TJ's review step (R2):
 - **`MANIFEST.json`:** written by `python -m evals.cassette manifest` over those files. It binds the
   promoting run, its git sha, the digest of the golden inputs and the sha256 of every cassette.
 
-This `README.md` is the only other file. **A seat never writes here**: no agent records, copies,
-edits or promotes a cassette, and no agent writes `MANIFEST.json`.
+This `README.md` is the only other file. **A seat writes here only to carry out TJ's explicit promote**, as in
+`aba9fd2`: no agent records, copies, edits or promotes a cassette on its own judgment, and no agent writes
+`MANIFEST.json` except as part of that promote.
 
 ## Threat model (R32-01)
 

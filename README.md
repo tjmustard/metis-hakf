@@ -104,7 +104,7 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.3.2 built, unreleased** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. The v0.3.2 tag waits on TJ's cassette record and promotion, a strict replay pass, a quiet-host time gate and the earlier tags.
+**v0.3.2 released.** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. TJ recorded and promoted the cassettes (R1, R2) and passed the quiet-host time gate on 2026-12-04; the tag is the lead's release step.
 
 **v0.3.1 released.** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. TJ passed T1-T3 on 2026-12-04 (10/10 corpus licences CC BY); the tag is the lead's release step.
 
@@ -692,7 +692,7 @@ Replaying cassettes tests the golden shadow replay with live-model verdicts, off
 
 - **Replay is the default and fails closed.** A missing, renamed or edited cassette is a judge error,
   and no model is called.
-- **Only TJ records and promotes** (R0-R2 below). No seat records, copies, promotes or reads a key.
+- **Only TJ records and promotes** (R0-R2 below). A seat copies or promotes only when TJ explicitly asks, as at `aba9fd2`. No seat records or reads a key.
 - **Committed cassettes** live in [`tests/fixtures/cassettes/`](tests/fixtures/cassettes/README.md),
   with a `MANIFEST.json`. That file states what may be committed, the threat model and the checks.
 - **The key covers only what `DspyJudge` sends** (candidate, parent, findings), plus the judge id, the
@@ -717,10 +717,10 @@ UV_OFFLINE=1 uv run --frozen pytest -rs tests/integration/test_cassette_replay.p
 
 ### R0: precondition, real prices
 
-R1 needs v0.2.0's T0 prices merged forward onto `feature/hakf-v0.3.2`. That merge happens after the
-v0.2.0 tag (R337) and is the lead's release step. **Why:** until then `config/prices.yaml` holds
+R1 needed v0.2.0's T0 prices merged forward onto `feature/hakf-v0.3.2`. That merge came after the
+v0.2.0 tag (R337) and was the lead's release step; it is done. **Why:** before it, `config/prices.yaml` held
 zeros. A zero price is refused before any spend (R230), because a $0 charge would never trip the cost
-cap. So no recording is possible before R0. Check that each of the three models has a non-zero
+cap. So no recording was possible before R0. Check that each of the three models has a non-zero
 `input` and `output`:
 
 ```bash
@@ -798,8 +798,8 @@ The `manifest` command writes `MANIFEST.json` only.
 
 ### Tag check
 
-The v0.3.2 tag waits on the v0.2.0, v0.3.0 and v0.3.1 tags, R1, R2 and this command over the committed
-cassettes:
+The v0.3.2 tag needed the v0.2.0, v0.3.0 and v0.3.1 tags, R1, R2 and this command over the committed
+cassettes (all met on 2026-12-04):
 
 ```bash
 HAKF_CASSETTE_STRICT=1 UV_OFFLINE=1 uv run --frozen pytest -v -rs tests/integration/test_cassette_replay.py
@@ -807,7 +807,7 @@ HAKF_CASSETTE_STRICT=1 UV_OFFLINE=1 uv run --frozen pytest -v -rs tests/integrat
 
 `test_promoted_cassettes_replay_offline` must show **PASSED**, not SKIPPED. The other tests in the file
 pass with or without promoted cassettes, so a green summary line alone proves nothing. The tag also
-needs `uv run python -m evals.time_gate` to exit 0.
+needed `uv run python -m evals.time_gate` to exit 0 (met on `bb88727`).
 
 ### Recomputing the golden pins
 

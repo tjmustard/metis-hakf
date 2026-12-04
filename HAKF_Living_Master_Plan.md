@@ -449,7 +449,7 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - the licence test reports 0 forbidden packages and `uv.lock` is unchanged;
   - `tests/unit/test_protocols_frozen.py` passes unchanged.
 
-#### v0.3.2 — The adversarial mutator and judge record/replay — BUILT, awaiting TJ R0-R2, ADR-0028 approval, the quiet time_gate and the earlier tags
+#### v0.3.2 — The adversarial mutator and judge record/replay — RELEASED (0.3.2, 2026-12-04; tag pending the lead's release step)
 
 > Built on `feature/hakf-v0.3.2`: 7 slices audited (last 860c735), 1 replan (53a4294, slice 07 for D32-0401 and D32-0402, under TJ's one-time exception to ADR-0023, recorded as ADR-0028, PROPOSED). Offline suite 1771 passed, 59 skipped. Tier A timing is at risk (113.76 s and 117.29 s against 120 s); `evals.time_gate` has not run on a quiet host.
 - [ ] **`evals/mutator.py`** (`AdversarialMutator`) has six operators, each with a ground-truth label:
@@ -499,12 +499,12 @@ Each milestone has a "done when". Seed Stage → version mapping:
     the offline path (TJ, Q2 A), and the v0.3.4 seat judge records and replays through the same
     wrapper.
 - **TJ-run:**
-  - [ ] R0: the v0.2.0 T0 prices are merged forward; recording cannot spend before that (R230).
-  - [ ] Record the cassettes live against the existing Anthropic judges (TJ, Q2 A: golden shadow replay
+  - [x] R0: the v0.2.0 T0 prices are merged forward; recording cannot spend before that (R230). (Met: non-zero prices in `config/prices.yaml`.)
+  - [x] Record the cassettes live against the existing Anthropic judges (TJ, Q2 A: golden shadow replay
         calls only, ~30, under `HAKF_LIVE_MAX_USD=5`; mutation cassettes in v0.3.4). The cap is per run;
         a re-run reuses an earlier run's valid cassettes via `HAKF_CASSETTE_PRIOR_RUN` and shows the
         chain's cumulative spend (MP-05, R32-02).
-  - [ ] Review the cassettes in `tests/candidate_outputs/`. TJ promotes them to `tests/fixtures/`.
+  - [x] Review the cassettes in `tests/candidate_outputs/`. TJ promotes them to `tests/fixtures/`. (R1 run `20261204T191236Z-69ab70`, 24 of 24 cassettes, $0.212351; R2 promoted at `aba9fd2`.)
 - **Done when:**
   - the mutator self-test passes;
   - the four offline operators route to their labels in the offline suite;
@@ -514,9 +514,11 @@ Each milestone has a "done when". Seed Stage → version mapping:
     non-finite threshold bounds are rejected. *Resolve (R32-29, MP-04):* the gate is `uv run python -m
     evals.time_gate` (`time_offline` stays stdlib-only); any pytest failure wins with its own code, else
     breach 10, unknown (host load) 11, pass 0; the load guard applies only to a breach and its threshold
-    lives in `config/evals.yaml`; unknown never satisfies mission close or the tag.
+    lives in `config/evals.yaml`; unknown never satisfies mission close or the tag. *Met 2026-12-04 on `bb88727`:
+    exit 0, Tier A median 114.64 s, Tier A-fast 3.26 s.*
   - Tag (TJ, Q4 A): the tag waits for TJ's record and promote plus a seat-run offline replay pass
-    (`HAKF_CASSETTE_STRICT=1`, passes not skips); tags go in order (v0.2.0, v0.3.0, v0.3.1 first).
+    (`HAKF_CASSETTE_STRICT=1`, passes not skips); tags go in order (v0.2.0, v0.3.0, v0.3.1 first). *Met 2026-12-04:
+    replay PASSED on `aba9fd2` and `bb88727`; v0.2.0, v0.3.0 and v0.3.1 tagged.*
 
 #### v0.3.3 — Tier B: the in-domain NLI evaluation
 - [ ] **`hakf eval nli`** (or `evals/run_nli_eval.py`), `live_offline`, CPU torch.
@@ -1215,3 +1217,4 @@ New (2026-11-25):
 - `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
 - `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).
 - `2026-12-04`: v0.3.1 TJ-run T1-T3 recorded (TJ, advisor row `qitem-20261204194148-7209526fee9d236c`, sign-off export sha256 6bb64d35f848b6ea9f20a0c520e6ae63c3e2c5ae3c714c184f8bd17d2ad00b6d): T1 approved the ten `licenses/corpus_sources.toml` and `ATTRIBUTION.md` records (`checked_by = tj-reviewed`); T2 hand-checked the nine refused DOI pages, all Confirmed CC BY (`status = tj-verified`; Xu stays `verified`); T3 approved the slice 07 baselines (Tier A median 91.26 s, Tier A-fast 3.31 s) with limits Tier A ≤ 120 s and Tier A-fast ≤ 15 s.
+- `2026-12-04`: **v0.3.2 released** (desk-scribe, release commit on `feature/hakf-v0.3.2`; no tag or push by the seat). TJ-run R1 recorded 24 of 24 cassettes (run `20261204T191236Z-69ab70`, $0.212351 of a $1 cap), R2 promoted them at `aba9fd2` with the strict replay PASSED, and `evals.time_gate` exited 0 on `bb88727` (Tier A median 114.64 s, Tier A-fast 3.26 s). ADR-0028 is CANON; STORY-0018 and ADR-0029 remain PROPOSED.
