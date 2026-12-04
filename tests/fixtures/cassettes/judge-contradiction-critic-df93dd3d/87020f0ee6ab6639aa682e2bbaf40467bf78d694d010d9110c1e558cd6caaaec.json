@@ -1,0 +1,30 @@
+{
+  "cassette_id": "87020f0ee6ab6639aa682e2bbaf40467bf78d694d010d9110c1e558cd6caaaec",
+  "cassette_schema": 1,
+  "dspy_version": "3.5.0",
+  "hakf_version": "0.3.0",
+  "inputs": {
+    "candidate": "{\"id\":\"node:general:leadership-budget\",\"title\":\"Leadership Budget\",\"tier\":1,\"node_family\":\"term\",\"dimensions\":[\"context\"],\"template_id\":\"tpl:domain_concept:v1\",\"acl_scopes\":[\"restricted:leadership\"],\"decay_rate\":\"medium\",\"trust_state\":\"HITL\",\"valid_from\":\"2026-11-25T09:14:00Z\",\"valid_to\":null,\"self_cross_relations\":[],\"context_projection\":{\"summary\":\"The leadership team reserves funds for the annual planning retreat.\",\"canonical_terms\":[],\"data_sources\":[]},\"kinetic_projection\":null,\"provenance\":[{\"source_id\":\"local_fs:<root>/sources/restricted/leadership-budget.md\",\"source_type\":\"doc\",\"source_hash\":\"97a19b4898d305379449e310118a9141bb0dbdb46aeb3bad481f3efdd2eac119\",\"section_path\":\"Leadership Budget\",\"quote_snippet\":\"The leadership team reserves funds for the annual planning retreat.\",\"snippet_hash\":\"sha256:78f0763787e32cbef67dfa61499498ad1a2f6fde330c26504c3251a00da4465e\",\"verified_by\":null,\"verified_at\":null}],\"version\":1,\"supersedes_version\":null,\"supersedes_dimension\":null,\"updated_at\":\"2026-11-25T09:14:00Z\",\"sections\":{\"Context Projection\":\"The leadership team reserves funds for the annual planning retreat.\"}}",
+    "findings": "{\"version_ref\": \"node:general:leadership-budget@v1\", \"canon_compliant\": true, \"provenance_grounded\": true, \"no_contradiction\": true, \"template_complete\": true}",
+    "parent": "null"
+  },
+  "judge_id": "judge:contradiction-critic",
+  "model": "claude-opus-5-5",
+  "outcome": {
+    "cost_usd": 0.012384,
+    "input_tokens": 1251,
+    "invariants": {
+      "canon_compliant": true,
+      "no_contradiction": true,
+      "provenance_grounded": true,
+      "template_complete": true
+    },
+    "judge_id": "judge:contradiction-critic",
+    "latency_ms": 3778,
+    "model": "claude-opus-5-5",
+    "output_tokens": 369,
+    "verdict": "CONFIDENT_ACCEPT"
+  },
+  "prompt_id": "177bcce9c96b4f3a34613f85e52f0d78814da1ac1b14710037a61370b5e16f28",
+  "recorded_at": "2026-12-04T19:13:17.640152+00:00"
+}

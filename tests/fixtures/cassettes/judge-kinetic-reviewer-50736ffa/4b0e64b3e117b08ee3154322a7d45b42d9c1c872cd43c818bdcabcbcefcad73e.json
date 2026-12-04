@@ -1,0 +1,30 @@
+{
+  "cassette_id": "4b0e64b3e117b08ee3154322a7d45b42d9c1c872cd43c818bdcabcbcefcad73e",
+  "cassette_schema": 1,
+  "dspy_version": "3.5.0",
+  "hakf_version": "0.3.0",
+  "inputs": {
+    "candidate": "{\"id\":\"node:general:fidelity-tiers\",\"title\":\"Fidelity Tiers\",\"tier\":1,\"node_family\":\"term\",\"dimensions\":[\"context\"],\"template_id\":\"tpl:domain_concept:v1\",\"acl_scopes\":[\"public\"],\"decay_rate\":\"medium\",\"trust_state\":\"HITL\",\"valid_from\":\"2026-11-25T09:12:00Z\",\"valid_to\":null,\"self_cross_relations\":[],\"context_projection\":{\"summary\":\"A fidelity tier names a level of computational accuracy and cost that a screening workflow can use for a reaction candidate.\",\"canonical_terms\":[],\"data_sources\":[]},\"kinetic_projection\":null,\"provenance\":[{\"source_id\":\"local_fs:<root>/sources/docs/fidelity-tiers.md\",\"source_type\":\"doc\",\"source_hash\":\"78d65b6079f0485f2f482287c7b4bf753772aeff176690c8c17bcac6fbfad24b\",\"section_path\":\"Fidelity Tiers\",\"quote_snippet\":\"A fidelity tier names a level of computational accuracy and cost that a screening workflow can use for a reaction candidate.\",\"snippet_hash\":\"sha256:4132db39df9936f997dacb4a13bb3f78756c80681504508fe3a95ad2b1572719\",\"verified_by\":null,\"verified_at\":null}],\"version\":1,\"supersedes_version\":null,\"supersedes_dimension\":null,\"updated_at\":\"2026-11-25T09:12:00Z\",\"sections\":{\"Context Projection\":\"A fidelity tier names a level of computational accuracy and cost that a screening workflow can use for a reaction candidate.\\nHigher tiers cost more compute and give more reliable energies.\"}}",
+    "findings": "{\"version_ref\": \"node:general:fidelity-tiers@v1\", \"canon_compliant\": true, \"provenance_grounded\": true, \"no_contradiction\": true, \"template_complete\": true}",
+    "parent": "null"
+  },
+  "judge_id": "judge:kinetic-reviewer",
+  "model": "claude-haiku-5-5",
+  "outcome": {
+    "cost_usd": 0.00027,
+    "input_tokens": 1329,
+    "invariants": {
+      "canon_compliant": true,
+      "no_contradiction": true,
+      "provenance_grounded": true,
+      "template_complete": true
+    },
+    "judge_id": "judge:kinetic-reviewer",
+    "latency_ms": 1737,
+    "model": "claude-haiku-5-5",
+    "output_tokens": 275,
+    "verdict": "ESCALATE_TO_HUMAN"
+  },
+  "prompt_id": "cf45fa750d70cbaef8b2ee8c23a236a2acac7d9073f36e253ac43df8adc9d7ca",
+  "recorded_at": "2026-12-04T19:13:12.839144+00:00"
+}

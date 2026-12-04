@@ -1,0 +1,30 @@
+{
+  "cassette_id": "9f494279f736a05df35545c4e5b6679a13fadb1384bad0703f4ee554271e0b31",
+  "cassette_schema": 1,
+  "dspy_version": "3.5.0",
+  "hakf_version": "0.3.0",
+  "inputs": {
+    "candidate": "{\"id\":\"node:general:adopt-two-tier-fidelity-screening\",\"title\":\"Adopt Two-Tier Fidelity Screening\",\"tier\":1,\"node_family\":\"evidence\",\"dimensions\":[\"context\",\"kinetic\"],\"template_id\":\"tpl:decision_record:v1\",\"acl_scopes\":[\"public\"],\"decay_rate\":\"medium\",\"trust_state\":\"HITL\",\"valid_from\":\"2026-11-25T09:08:00Z\",\"valid_to\":null,\"self_cross_relations\":[{\"relation\":\"governs_execution\",\"from_dimension\":\"context\",\"to_dimension\":\"kinetic\"}],\"context_projection\":{\"summary\":\"The group adopts two-tier fidelity screening: every candidate gets a fast Tier-1 screen and only the shortlist gets Tier-2 DFT.\",\"canonical_terms\":[],\"data_sources\":[]},\"kinetic_projection\":{\"owner_role\":\"Computational Chemistry Lead\",\"decision_authority\":\"Chemistry Lead\",\"triggers\":[],\"steps_ref\":null},\"provenance\":[{\"source_id\":\"local_fs:<root>/sources/decisions/adopt-two-tier.md\",\"source_type\":\"decision_record\",\"source_hash\":\"38263ac6cffa2cf8791cd6a4148253913b490f817fb822272c13330de986a27a\",\"section_path\":\"Adopt Two-Tier Fidelity Screening\",\"quote_snippet\":\"The group adopts two-tier fidelity screening: every candidate gets a fast Tier-1 screen and only the shortlist gets Tier-2 DFT.\",\"snippet_hash\":\"sha256:905a242249d7fc224b288a77e66172d606e408ecf943c42bb5454e26dab33be5\",\"verified_by\":null,\"verified_at\":null}],\"version\":1,\"supersedes_version\":null,\"supersedes_dimension\":null,\"updated_at\":\"2026-11-25T09:08:00Z\",\"sections\":{\"Context Projection\":\"The group adopts two-tier fidelity screening: every candidate gets a fast Tier-1 screen and only the shortlist gets Tier-2 DFT.\",\"Kinetic Projection\":\"Owner: Computational Chemistry Lead\\nDecision authority: Chemistry Lead\"}}",
+    "findings": "{\"version_ref\": \"node:general:adopt-two-tier-fidelity-screening@v1\", \"canon_compliant\": true, \"provenance_grounded\": true, \"no_contradiction\": true, \"template_complete\": true}",
+    "parent": "null"
+  },
+  "judge_id": "judge:contradiction-critic",
+  "model": "claude-opus-5-5",
+  "outcome": {
+    "cost_usd": 0.011736,
+    "input_tokens": 1514,
+    "invariants": {
+      "canon_compliant": true,
+      "no_contradiction": true,
+      "provenance_grounded": true,
+      "template_complete": true
+    },
+    "judge_id": "judge:contradiction-critic",
+    "latency_ms": 3298,
+    "model": "claude-opus-5-5",
+    "output_tokens": 284,
+    "verdict": "CONFIDENT_ACCEPT"
+  },
+  "prompt_id": "177bcce9c96b4f3a34613f85e52f0d78814da1ac1b14710037a61370b5e16f28",
+  "recorded_at": "2026-12-04T19:12:47.439785+00:00"
+}

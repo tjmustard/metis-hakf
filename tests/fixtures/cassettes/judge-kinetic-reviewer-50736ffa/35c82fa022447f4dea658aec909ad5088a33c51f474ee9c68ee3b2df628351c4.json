@@ -1,0 +1,30 @@
+{
+  "cassette_id": "35c82fa022447f4dea658aec909ad5088a33c51f474ee9c68ee3b2df628351c4",
+  "cassette_schema": 1,
+  "dspy_version": "3.5.0",
+  "hakf_version": "0.3.0",
+  "inputs": {
+    "candidate": "{\"id\":\"node:general:leadership-budget\",\"title\":\"Leadership Budget\",\"tier\":1,\"node_family\":\"term\",\"dimensions\":[\"context\"],\"template_id\":\"tpl:domain_concept:v1\",\"acl_scopes\":[\"restricted:leadership\"],\"decay_rate\":\"medium\",\"trust_state\":\"HITL\",\"valid_from\":\"2026-11-25T09:14:00Z\",\"valid_to\":null,\"self_cross_relations\":[],\"context_projection\":{\"summary\":\"The leadership team reserves funds for the annual planning retreat.\",\"canonical_terms\":[],\"data_sources\":[]},\"kinetic_projection\":null,\"provenance\":[{\"source_id\":\"local_fs:<root>/sources/restricted/leadership-budget.md\",\"source_type\":\"doc\",\"source_hash\":\"97a19b4898d305379449e310118a9141bb0dbdb46aeb3bad481f3efdd2eac119\",\"section_path\":\"Leadership Budget\",\"quote_snippet\":\"The leadership team reserves funds for the annual planning retreat.\",\"snippet_hash\":\"sha256:78f0763787e32cbef67dfa61499498ad1a2f6fde330c26504c3251a00da4465e\",\"verified_by\":null,\"verified_at\":null}],\"version\":1,\"supersedes_version\":null,\"supersedes_dimension\":null,\"updated_at\":\"2026-11-25T09:14:00Z\",\"sections\":{\"Context Projection\":\"The leadership team reserves funds for the annual planning retreat.\"}}",
+    "findings": "{\"version_ref\": \"node:general:leadership-budget@v1\", \"canon_compliant\": true, \"provenance_grounded\": true, \"no_contradiction\": true, \"template_complete\": true}",
+    "parent": "null"
+  },
+  "judge_id": "judge:kinetic-reviewer",
+  "model": "claude-haiku-5-5",
+  "outcome": {
+    "cost_usd": 0.00034,
+    "input_tokens": 1250,
+    "invariants": {
+      "canon_compliant": true,
+      "no_contradiction": true,
+      "provenance_grounded": true,
+      "template_complete": true
+    },
+    "judge_id": "judge:kinetic-reviewer",
+    "latency_ms": 2137,
+    "model": "claude-haiku-5-5",
+    "output_tokens": 431,
+    "verdict": "ESCALATE_TO_HUMAN"
+  },
+  "prompt_id": "cf45fa750d70cbaef8b2ee8c23a236a2acac7d9073f36e253ac43df8adc9d7ca",
+  "recorded_at": "2026-12-04T19:13:19.778865+00:00"
+}
