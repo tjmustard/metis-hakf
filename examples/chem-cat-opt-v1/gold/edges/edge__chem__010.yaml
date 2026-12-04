@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:tmqm-qtaim-evidence
+  role: out_of_domain_boundary
+- dimension: kinetic
+  node_id: node:chem:level-of-theory-escalation-sop
+  role: descriptor_level_rule
+id: edge:chem:010
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A transition-metal complex that carries a charge, or that contains an element beyond the Context boundary `out_of_domain_boundary_element`, must use the higher-level descriptor set.
+  section_path: Policy
+  snippet_hash: sha256:88b9e3982cd7732ea5a0e88e1e318b300bb9f8e39f800bb1f78b7709f7f2f08d
+  source_hash: sha256:7ddc3975f7780988e4ae01dea21c9ec676312d7c215c26ca66483d408434f67b
+  source_id: local_fs:sources/policy/level-of-theory-escalation-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: names_boundary_element_for

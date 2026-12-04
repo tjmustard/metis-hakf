@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:ofat-limitation-evidence
+  role: interaction_blind_spot_evidence
+- dimension: kinetic
+  node_id: node:chem:validation-standards-sop
+  role: design_rule
+id: edge:chem:013
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: An optimisation plan that changes one factor at a time must be rejected when the factors interact.
+  section_path: Policy
+  snippet_hash: sha256:553a158c87eb5eaead5b91e53a9c796514e595610816b1afcdc5baa94ce930e8
+  source_hash: sha256:fe7177f4fb91b1bafe6d30c3e69abaf3fd2d5821c0e8705ce4685a9b90a2a290
+  source_id: local_fs:sources/policy/validation-standards-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: grounds_design_rule_in

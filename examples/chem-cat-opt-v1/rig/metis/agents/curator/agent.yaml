@@ -1,0 +1,5 @@
+name: curator
+version: 0.1.0
+description: >-
+  Asynchronous knowledge factory curator. Runs the triage and judging pipeline over pending
+  passages and stages one bundle; it writes to staging only and never to Canon.

@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:xtb-descriptor-workflow-evidence
+  role: descriptor_provider
+- dimension: kinetic
+  node_id: node:chem:campaign-review-sop
+  role: surrogate_consumer
+id: edge:chem:002
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: a reasonable R2 threshold of 0.7 (gray line) was adopted to identify meaningful correlations
+  section_path: Quoted
+  snippet_hash: sha256:685b84bfbff30b05fd5349f066f78d93aa4ff94450cc66f85188caf0f9022e54
+  source_hash: sha256:179f44301c45f3a4961e62c53d6536d71e1588a6c6e100d0434863a0778d10e3
+  source_id: local_fs:sources/papers/dalmau-descriptors.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: supplies_descriptors_to

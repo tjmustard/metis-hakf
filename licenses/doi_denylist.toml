@@ -1,0 +1,18 @@
+# DOI denylist: papers whose licence (CC BY-NC-ND 4.0) forbids derivative use in the corpus.
+# Fail closed. tests/unit/test_corpus_guard.py scans examples/ and evals/ for each stem (prefix of
+# any DOI found) and each bare id (anywhere in the text, case-insensitive).
+# Edited only by a person or the build seat with evidence.
+
+[[deny]]
+stem = "10.26434/chemrxiv.15010937"
+ids = ["chemrxiv.15010937"]
+reason = "AutoMeKin preprint; CC BY-NC-ND 4.0 forbids derivative use (TE Q3)"
+licence = "CC BY-NC-ND 4.0"
+source = "advisor PDF licence check (hakf-test-eval BRIEF)"
+
+[[deny]]
+stem = "10.26434/chemrxiv-2025-kdg6n"
+ids = ["chemrxiv-2025-kdg6n"]
+reason = "AIMNet2-NSE preprint; CC BY-NC-ND 4.0 forbids derivative use (TE Q3); the published ANIE version is the allowed source"
+licence = "CC BY-NC-ND 4.0"
+source = "advisor PDF licence check (hakf-test-eval BRIEF)"

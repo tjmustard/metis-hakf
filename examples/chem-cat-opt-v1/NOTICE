@@ -1,0 +1,10 @@
+Third-party content notice
+
+The files under sources/papers/ restate facts from ten published papers and quote short passages
+verbatim. Each paper's authors and licence are listed in ATTRIBUTION.md; read that file for the
+credit, the licence name and link, and the record of what was changed.
+
+These third-party portions are under their own Creative Commons Attribution (CC BY) licences,
+as named in ATTRIBUTION.md. They are not under the MIT licence of this repository.
+
+No endorsement by the authors or publishers of those papers is implied.

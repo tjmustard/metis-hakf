@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:agent-assisted-search-evidence
+  role: human_gate_evidence
+- dimension: kinetic
+  node_id: node:chem:human-signoff-retained-decision
+  role: signoff_decision
+id: edge:chem:016
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: The group retains human sign-off for every mechanistic claim before the claim updates a shared protocol.
+  section_path: Decision log
+  snippet_hash: sha256:ff16afde591bf03fc8a8d497a1bb9cc04a494ecb14b4e1f29dfc800df26a2f1f
+  source_hash: sha256:85c08b4a595daf3dd92817a9d56b3f8d32a50cd82f5991304f93ef0142e258d8
+  source_id: local_fs:sources/policy/decision-log.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: informs_decision

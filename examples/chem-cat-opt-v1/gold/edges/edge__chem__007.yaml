@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:ts-generation-evidence
+  role: generator_quality_evidence
+- dimension: kinetic
+  node_id: node:chem:transition-state-signoff-sop
+  role: acceptance_rule
+id: edge:chem:007
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A candidate transition state proposed by a model must pass a frequency check and a reaction-path check before it enters the reaction network.
+  section_path: Policy
+  snippet_hash: sha256:1551ed676285db13b37d596fee434169df5b80f77b3b2e72ceb7c7788b6ad481
+  source_hash: sha256:4f8917fdfffec7923947c85e01245074a09d9225d46320071fdd39397ddc11f0
+  source_id: local_fs:sources/policy/transition-state-signoff-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: grounds_candidate_checks_in

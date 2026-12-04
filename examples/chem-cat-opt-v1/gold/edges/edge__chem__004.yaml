@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:aimnet2-nse-accuracy-evidence
+  role: coverage_provider
+- dimension: kinetic
+  node_id: node:chem:level-of-theory-escalation-sop
+  role: escalation_rule
+id: edge:chem:004
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A species that contains an element outside the Context list `supported_elements` must be escalated to a reference-level calculation, and a person must approve the escalation.
+  section_path: Policy
+  snippet_hash: sha256:a8fe79381c7df97e869834feafabe81d0188aabf2b532eb4c64f47d0db07ec24
+  source_hash: sha256:7ddc3975f7780988e4ae01dea21c9ec676312d7c215c26ca66483d408434f67b
+  source_id: local_fs:sources/policy/level-of-theory-escalation-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: bounds_applicability_of

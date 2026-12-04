@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:xtb-descriptor-workflow-evidence
+  role: agreement_line_provider
+- dimension: kinetic
+  node_id: node:chem:descriptor-reliability-sop
+  role: reliability_gate
+id: edge:chem:006
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A descriptor whose agreement with the reference is below the Context threshold `descriptor_r_squared_floor` must not be used for screening until a chemist has reviewed it.
+  section_path: Policy
+  snippet_hash: sha256:83b298f4d28501f5dbbbd5eda1c718782d4b41cbf6f5726b77527a255d9eee2f
+  source_hash: sha256:e2bded55dde5658bc9b4f5fbab109fad6cb39fbfdf45666c22656193e86d19e7
+  source_id: local_fs:sources/policy/descriptor-reliability-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: sets_reliability_line_for

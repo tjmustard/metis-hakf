@@ -1,0 +1,19 @@
+seat_name: judge_panel
+role: Heterogeneous Multi-Model Verification Panel
+permissions:
+  tier_0_canon: read
+  tier_1_graph: read_staging_and_published
+  tier_2_flags: read
+cli_entrypoint: hakf judge {bundle_id}
+judges:
+  - id: judge:schema-auditor
+    persona: SchemaProvenanceAuditor
+  - id: judge:contradiction-critic
+    persona: ContradictionCritic
+  - id: judge:kinetic-reviewer
+    persona: KineticCompletenessReviewer
+invariants:
+  - canon_compliant
+  - provenance_grounded
+  - no_contradiction
+  - template_complete

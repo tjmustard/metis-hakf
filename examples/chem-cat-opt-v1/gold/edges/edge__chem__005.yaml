@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:bax-hydrogenolysis-evidence
+  role: observed_intervention_run
+- dimension: kinetic
+  node_id: node:chem:campaign-review-sop
+  role: redesign_rule
+id: edge:chem:005
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A run whose soluble yield is at or below the Context threshold `intervention_soluble_yield_percent` while the rest of the product is gaseous must pause automated queries until a person has redesigned the search space.
+  section_path: Policy
+  snippet_hash: sha256:f81b9f0b5adc8a22cc6f586839dcbbdc9bcd8d4ee9b1bcda55fc3ac17ab6609f
+  source_hash: sha256:ab4f40a3b08b1103ba0091f3ff4d0aaebc1176bd2ece32a68d057663f4d000f5
+  source_id: local_fs:sources/policy/campaign-review-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: sets_intervention_reference_for

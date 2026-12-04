@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:agent-assisted-search-evidence
+  role: human_defined_criteria_evidence
+- dimension: kinetic
+  node_id: node:chem:transition-state-signoff-sop
+  role: signoff_rule
+id: edge:chem:008
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: The agent must not relax an acceptance criterion that a person has defined; only a person may change one.
+  section_path: Policy
+  snippet_hash: sha256:4ebc432c6f37f85577c1f246c9dc8b53c185e5f04d3fe1b44a9f0e5d81e93887
+  source_hash: sha256:4f8917fdfffec7923947c85e01245074a09d9225d46320071fdd39397ddc11f0
+  source_id: local_fs:sources/policy/transition-state-signoff-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: grounds_human_gates_in

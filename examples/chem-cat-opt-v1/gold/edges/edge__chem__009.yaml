@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:tl-chembo-transfer-evidence
+  role: studied_switch_counts
+- dimension: kinetic
+  node_id: node:chem:campaign-review-sop
+  role: switch_count_rule
+id: edge:chem:009
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: That count must be one of the Context counts `studied_switch_experiment_counts`.
+  section_path: Policy
+  snippet_hash: sha256:d55ad1f36d4a42ad9ce900f1c4d2f98a90cd096666e933aaab9717711a27228e
+  source_hash: sha256:ab4f40a3b08b1103ba0091f3ff4d0aaebc1176bd2ece32a68d057663f4d000f5
+  source_id: local_fs:sources/policy/campaign-review-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: names_switch_counts_for

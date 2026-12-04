@@ -4,6 +4,29 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+Version 0.3.1 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.1` (OPR.0.3.1). No `src/` change (R31-07).
+
+**Added**
+- **Evals skeleton (slice 01):** the top-level `evals/` package: versioned pydantic schemas, a thresholds loader that rejects missing, unknown or mistyped leaf names, and a report writer.
+- **Corpus guard (slice 02):** `licenses/doi_denylist.toml` (both CC BY-NC-ND items) and `licenses/corpus_sources.toml` (the ten CC BY DOIs), with `tests/unit/test_corpus_guard.py`. It fails on a denylisted or unlisted DOI under `examples/` or `evals/`, on any PDF, and on Terray content.
+- **Corpus sources (slice 03):** the DOI landing-page check, the paper-fact sources, `ATTRIBUTION.md` and `NOTICE`. One landing page was verified (Nature); nine publisher pages refused automated access (403 challenge), and TJ hand-checked all nine on 2026-12-04.
+- **`chem-cat-opt-v1` corpus (slice 04):** a synthetic instance with five connector roots, synthetic governance and restricted sources, and a 20-node, 16-edge gold graph that keeps chemistry (Context-only nodes citing papers) apart from governance (kinetic nodes citing policy). `evals/corpus.py` publishes the gold graph.
+- **NLI calibration pairs (slice 05):** 116 grounded rows with a fixture `NOTICE`. The seed labels map to `entailment`, `contradiction` and `neutral`.
+- **Golden 8 (slice 06):** eight offline end-to-end tests on `chem-cat-opt-v1` in `tests/integration/test_e2e_golden_8.py` (G1-G8), including 32-reader snapshot isolation and a transitive inter-edge ACL leak check.
+- **Test tiers and timing baseline (slice 07):** README "Test tiers" names Tier A, Tier A-fast, Tier B and Tier C over the existing markers and paths. `evals/time_offline.py` (standard library only) measures Tier A and Tier A-fast. Nothing is enforced yet.
+
+**Changed**
+- **G6 hang detection (slice 08, replan R31-34):** the 32-reader test no longer bounds total run time with `join(timeout=30)`. It fails only when no stage has completed for 120 s, and a failing thread aborts the barrier. The assertions are unchanged. The audit ran it 10 of 10 under all-core contention on the final code.
+
+**TJ-run, passed (2026-12-04):**
+- **T1 (licence records):** TJ approved the ten entries in `licenses/corpus_sources.toml` and `examples/chem-cat-opt-v1/ATTRIBUTION.md`; all ten read `checked_by = tj-reviewed`.
+- **T2 (hand check of the refused pages):** all nine refused publisher pages were confirmed CC BY (CC BY 4.0, Gee CC BY 3.0 Unported), with title, first author and published version matching; they are `status = tj-verified`. Xu stays `verified`. **10/10 CC BY.**
+- **T3 (timing baselines):** approved with Tier A ≤ 120 s and Tier A-fast ≤ 15 s (slice 07 medians: 91.26 s and 3.31 s).
+
+**Lore:** on this tree, ADR-0001 to ADR-0024 and STORY-0001 to STORY-0016 (40 nodes) read PROPOSED. TJ approved all of them to CANON on the v0.3.2 line (`0fc9ac8`, 2026-11-26), which is in that branch's history.
+
 ## [0.3.0] - 2026-11-27
 
 Version 0.3.0 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.0` (OPR.0.3.0).

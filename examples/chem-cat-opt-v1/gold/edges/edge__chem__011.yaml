@@ -1,0 +1,22 @@
+acl_scopes:
+- public
+endpoints:
+- dimension: context
+  node_id: node:chem:aimnet2-nse-peroxide-limit-evidence
+  role: weak_case_evidence
+- dimension: kinetic
+  node_id: node:chem:level-of-theory-escalation-sop
+  role: peroxide_bypass_rule
+id: edge:chem:011
+judge_verdicts: []
+projection_scope: inter
+provenance:
+- quote_snippet: A species that contains a peroxide group must bypass the machine-learned potential and go straight to a reference-level calculation.
+  section_path: Policy
+  snippet_hash: sha256:ce1396c0ebed1c5796354e1d79e9c8990427a131d5950fd134b07899c2947c2d
+  source_hash: sha256:7ddc3975f7780988e4ae01dea21c9ec676312d7c215c26ca66483d408434f67b
+  source_id: local_fs:sources/policy/level-of-theory-escalation-policy.md
+  source_type: doc
+  verified_at: null
+  verified_by: null
+relation: motivates_bypass_in

@@ -7,7 +7,7 @@
 <p align=center><img src=./media/banner/banner-1024x573.webp alt='Metis banner' width=100%/></p>
 
 <p align="center">
-    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 (unreleased) adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 (unreleased) adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
+    <strong>Metis is a domain-agnostic knowledge factory, the sibling of the Hypergraph Agentic Coding Framework (HACF). It keeps what is true and what to do as one dual-projection hypergraph, in three tiers. Incoming material passes through deterministic dedup, hybrid retrieval with NLI triage, invariant-first judges and a human gate before it reaches the graph. Agents then read a single cited, token-budgeted context packet. v0.1.0 is built and runs offline, v0.2.0 adds real-model scorers and live judges behind the same frozen protocols, and v0.3.0 adds GitHub and Slack connectors, a secret scanner and `hakf purge`; see [Status & Roadmap](#-status--roadmap) and [Install and run](#-install-and-run).</strong>
 </p>
 
 <p align="center">
@@ -26,6 +26,7 @@
 - [🧭 Status & Roadmap](#-status--roadmap)
 - [📦 Install and run](#-install-and-run)
 - [🧪 Running the tests](#-running-the-tests)
+- [🚦 Test tiers](#-test-tiers)
 - [🔬 Live run (TJ only)](#-live-run-tj-only)
 - [🔌 Connectors (v0.3.0)](#-connectors-v030)
 - [🛡️ Secret scanner and quarantine](#️-secret-scanner-and-quarantine)
@@ -102,7 +103,9 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**Current state: v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
+**v0.3.1 released.** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. TJ passed T1-T3 on 2026-12-04 (10/10 corpus licences CC BY); the tag is the lead's release step.
+
+**v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
 
 **v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
@@ -199,6 +202,41 @@ UV_OFFLINE=1 uv run --frozen pytest
 Tests marked `live` skip unless `HAKF_LIVE=1`. `python3 scripts/licence_refresh.py` (network
 allowed) proposes allowlist entries for locked packages that have none; it never writes the
 allowlist.
+
+## 🚦 Test tiers
+
+The tiers are names over the existing pytest markers and paths. Tier times are measured, and nothing
+enforces them in v0.3.1.
+
+| Tier | What runs | How |
+|---|---|---|
+| Tier A | The default offline suite | `UV_OFFLINE=1 uv run --frozen pytest` |
+| Tier A-fast | The named paths below, a subset of Tier A | `UV_OFFLINE=1 uv run --frozen pytest` followed by the paths |
+| Tier B | Tests marked `live_offline`: live inputs, no network, socket guard on | By file name with `HAKF_LIVE=1` (see T3) |
+| Tier C | Tests marked `live`: network or credentials | By file name with `HAKF_LIVE=1`; TJ only |
+
+`extras` belongs to no tier: those tests need the `[slack]` and `[github]` extras and run in
+`.venv-extras` with `-m extras`.
+
+Tier A-fast paths:
+
+- `tests/unit/test_corpus_guard.py`
+- `tests/unit/test_git_store.py`
+- `tests/unit/test_canon.py`
+- `tests/unit/test_context_packets.py`
+- `tests/unit/test_surface.py`
+- `tests/unit/test_triage.py`
+- `tests/unit/test_trust.py`
+- `tests/unit/test_stage_a.py`
+
+The Golden 8 file (under `tests/integration/`) is left out of Tier A-fast because it alone takes far
+longer than the 15 s target. It stays in Tier A.
+
+To time Tier A and Tier A-fast (three runs each, with the machine facts):
+
+```bash
+uv run python -m evals.time_offline
+```
 
 ## 🔬 Live run (TJ only)
 

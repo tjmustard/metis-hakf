@@ -1,0 +1,166 @@
+# Corpus source allowlist: the only DOIs that may appear under examples/ or evals/.
+# Fail closed. tests/unit/test_corpus_guard.py fails on any other DOI and on any entry whose
+# status is "mismatch" while its DOI still appears in scope. Slice 03 fills the check fields from
+# the publisher landing page (TJ's one-time grant); slice 03 recorded the outcomes below. TJ reviewed all ten on 2026-12-04 (row qitem-20261204194148-7209526fee9d236c):
+# checked_by = tj-reviewed for all ten; the nine refused publisher pages are now status tj-verified.
+# status: pending-source-check | verified | refused | mismatch | tj-verified (tj-verified is TJ's only).
+
+[[source]]
+doi = "10.1038/s41467-026-77230-8"
+citation = "Xu et al., Nat. Commun. 2026 (UniTS-Gen)"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1038/s41467-026-77230-8"
+final_url = "https://www.nature.com/articles/s41467-026-77230-8"
+status = "verified"
+http_status = 200
+matched_licence = "JSON-LD license http://creativecommons.org/licenses/by/4.0/ (CC BY 4.0)"
+title_match = "match"
+first_author_match = "match"
+version = "4.0"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1002/anie.202516763"
+citation = "Kalita, Isayev et al., Angew. Chem. Int. Ed. 2026 (AIMNet2-NSE, published version)"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1002/anie.202516763"
+final_url = "https://onlinelibrary.wiley.com/doi/10.1002/anie.202516763"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1021/acscatal.6c02583"
+citation = "Dalmau et al., ACS Catal. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1021/acscatal.6c02583"
+final_url = "https://pubs.acs.org/doi/10.1021/acscatal.6c02583"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d5dd00543d"
+citation = "Monreal-Corona, Pla-Quintana, Poater, Digit. Discov. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1039/d5dd00543d"
+final_url = "https://pubs.rsc.org/dd/article/5/4/1447-1459/1230041"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d6dd00315j"
+citation = "Pennel, Cargnello et al., Digit. Discov. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1039/d6dd00315j"
+final_url = "https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00315J"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d6dd00426a"
+citation = "Dahl and Jensen, Digit. Discov. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1039/d6dd00426a"
+final_url = "https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00426A"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d6dd00527f"
+citation = "Chen, Fleck, Stuyver et al., Digit. Discov. 2026 (TL-ChemBO)"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1039/d6dd00527f"
+final_url = "https://pubs.rsc.org/DD/article-lookup/doi/10.1039/D6DD00527F"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d6sc06865k"
+citation = "Sims and Harvey, Chem. Sci. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1039/d6sc06865k"
+final_url = "https://pubs.rsc.org/SC/article-lookup/doi/10.1039/D6SC06865K"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1021/jacs.5c17786"
+citation = "Vogiatzis, Reiher et al., J. Am. Chem. Soc. 2026"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+landing_url = "https://doi.org/10.1021/jacs.5c17786"
+final_url = "https://pubs.acs.org/jacsat/article/148/9/9143/5085633/Boosting-Computational-Catalysis-and-Chemical"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 4.0, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/4.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"
+
+[[source]]
+doi = "10.1039/d5dd00220f"
+citation = "Gee, Doyle, Vargas, Alexandrova, Digit. Discov. 2025 (tmQM+)"
+licence = "CC BY 3.0 Unported"
+licence_url = "https://creativecommons.org/licenses/by/3.0/"
+landing_url = "https://doi.org/10.1039/d5dd00220f"
+final_url = "https://pubs.rsc.org/dd/article/4/11/3378-3388/889101"
+status = "tj-verified"
+http_status = 403
+matched_licence = "CC BY 3.0 Unported, confirmed by TJ on the landing page (https://creativecommons.org/licenses/by/3.0/)"
+title_match = "match"
+first_author_match = "match"
+version = "published version (TJ-confirmed)"
+checked_at = "2026-11-25T21:29:18Z"
+checked_by = "tj-reviewed"

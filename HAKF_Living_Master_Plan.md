@@ -359,10 +359,13 @@ Each milestone has a "done when". Seed Stage → version mapping:
 >   The Gemini plan missed the second one.
 > - The forbidden list stays as it is. RAGAS, DeepEval and the rest are never imported.
 
-#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus
+#### v0.3.1 — Test tiers, eval skeleton and the `chem-cat-opt-v1` corpus — RELEASED (0.3.1, 2026-12-04; tag pending the lead's release step)
+
+> Built on `feature/hakf-v0.3.1`: 8 slices audited (01-07 and the G6 replan slice 08, R31-34), 2 replans (R31-27..R31-33, R31-34), PROPOSED as STORY-0015 and STORY-0016. Offline suite 1435 passed, 57 skipped (`58b1454`).
 - [ ] **Re-verify each licence at source before use** (TJ, TE Q3). The source is the publisher's licence
       statement for each of the 10 DOIs. The PDF's own text (the advisor's check) is not enough.
-      Record the URL, licence and date checked in the ATTRIBUTION file. This is a pre-build step.
+      Record the URL, licence and date checked in the ATTRIBUTION file. This is the first task of the
+      corpus slice, before any corpus file is written (MP-06).
       **Decided (TJ, OQ-TE3 B):** the corpus slice gets a one-time network grant under R201 A rules.
       It reads only the 10 DOI landing pages and records the URL, licence and date in
       `ATTRIBUTION.md`. TJ reviews the result. A page that refuses the fetch falls back to TJ checking
@@ -374,6 +377,13 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - *Refinement:* the default suite is already 600+ tests, so v0.3.1 measures before it enforces. If
     the whole suite misses 15 s, the architect proposes a named fast subset at the v0.3.1 Draft rather
     than cutting tests (OQ-TE4).
+  - **Settled at the v0.3.1 Draft (OQ-TE4, architect):** the full offline suite measured **60.0 s**
+    (1261 passed, 57 skipped, serial, 2026-11-25). Tier A stays the whole default suite. **Tier A-fast**
+    is a named, path-based subset (no new marker) printed by `uv run python -m evals.time_offline` (stdlib-only, R31-17) and quoted
+    in README. v0.3.1 records both times; TJ reviews them at the tag (T3); v0.3.2 enforces Tier A-fast
+    ≤ 15 s and a full-suite budget TJ sets. No `pytest-xdist` (it would change `uv.lock`).
+  - The `extras` marker belongs to none of the tiers: it runs separately in `.venv-extras` with
+    `-m extras` (MP-04).
 - [ ] **The `evals/` skeleton.** `evals/schemas.py` (pydantic `EvalSample`, `MutationRecord`,
       `NLIEvalReport`, `JudgeEvalReport`, `UXEvalReport`) plus a reports directory.
   - Reports go to `tests/candidate_outputs/<version>/<run_id>/`, as the live harness already does,
@@ -384,10 +394,23 @@ Each milestone has a "done when". Seed Stage → version mapping:
     on-disk format (canon templates, versioned node files, edge files), beside `examples/reaction-screening/`.
     It is not Gemini's free-standing `seed_nodes.yaml`. That way `hakf validate`, `hakf bootstrap`, the
     packet and the existing contract tests run on it unchanged.
+  - *Refinement (v0.3.1 Draft):* no production path authors hyperedges, so the instance ships a
+    `gold/` graph (`gold/nodes/*.md` versioned node files, `gold/edges/*.yaml` authored edges) that
+    `evals/corpus.py` stages and promotes through the store API, beside `sources/papers/` (derived
+    facts, quotes ≤ 40 words, ≤ 5 per paper) and `sources/policy/` (synthetic governance).
   - Authored from the papers by a build seat. Gemini's `chem_cat_opt_v1_seed_corpus.yaml` was never
     provided.
-  - Coupling `self_cross`/`inter` edges bind Context thresholds to Kinetic gates. Examples are
-    charge or Z > 36 → high-LOT escalation, and ≤ 20 % soluble yield → human redesign.
+  - Coupling `self_cross`/`inter` edges bind Context thresholds to Kinetic gates (instance policy,
+    never "the paper requires"; corrected at resolve, MP-03/R31-11): an element outside AIMNet2-NSE's 14
+    trained elements → escalate to DFT, HITL; ≤ 20 % soluble yield with mostly gaseous products → human
+    search-space redesign; a cheap-method descriptor below R² 0.7 against DFT → not used for screening
+    until reviewed.
+    - *Resolve (R31-05):* the split is at node level. Context-only nodes cite paper sources; every node
+      with a `kinetic` dimension cites only synthetic governance sources and has no digit in its Kinetic
+      fields or Context summary; the chemistry→governance link is only the `inter` edge.
+    - *Correction (v0.3.1 Draft):* Kinetic gates are the instance's own **synthetic** policy and are
+      never attributed to a paper. The "Z > 36 → escalate" rule is not in Gee 2025 (it is a train/test
+      split by charge and by elements beyond Kr); the 20 % soluble-yield intervention is in Pennel et al.
   - With `ATTRIBUTION.md`/`NOTICE` listing each DOI, its authors, its licence and what was derived.
   - With `evals/fixtures/chem_cat_opt_v1/nli_calibration_pairs.jsonl`, whose pairs cite a node id and
     a source DOI.
@@ -397,22 +420,29 @@ Each milestone has a "done when". Seed Stage → version mapping:
   - It also fails if any `*.pdf` is tracked in git.
 - [ ] **The Golden 8 as named E2E tests** (`tests/integration/test_e2e_golden_8.py`), one function per
       scenario.
-  - *Refinement:* six of the eight are already covered by the golden slice and unit tests. Those
-    functions call the existing step helpers rather than copy them.
+  - *Resolve (MP-02):* all eight run on `chem-cat-opt-v1` with their own setup through the existing
+    verbs (`make_world` gains an `example`). That is new coverage on a second instance rather than
+    duplication, and `test_golden_slice.py` and `tests/live/replay.py` stay byte-identical, so the
+    shadow replay is unaffected.
   - Three tests are new:
     - 32 concurrent readers of `assemble_context_packet` during an atomic N → N+1 promotion. The test
       asserts zero `JSONDecodeError`/`FileNotFoundError` and monotonic revisions.
     - A transitive ACL leak through an `inter` edge from a `public` Kinetic SOP to a `restricted:*`
       Context node. The test asserts that no title, summary, URI or provenance string of the
       restricted node leaks.
-    - Numeric divergence on chemistry units: 22.5 → 28.0 kcal/mol, and ee ≥ 90.0 % → 80.0 %, each
-      gives `CONTRADICTION` with high entailment logits.
-  - A new test that fails is a finding, and the fix is in scope.
+    - Numeric divergence on chemistry units: one kcal/mol and one % divergence taken from the corpus
+      values, plus Gemini's literal pairs (22.5 → 28.0 kcal/mol, ee ≥ 90.0 % → 80.0 %) as synthetic
+      in-test strings that cite no DOI; each gives `CONTRADICTION` with high entailment logits (MP-05).
+  - *Resolve (R31-07):* a new test that fails is a finding. The slice stops (`xfail(strict=True)` with
+    the defect id, repro in NOTES) and the lead replans a separate fix slice. No v0.3.1 slice changes
+    `src/`.
 - **TJ-run:**
-  - [ ] Review the licence records in `ATTRIBUTION.md`.
-  - [ ] Check by hand any DOI page that refused the fetch (TJ, OQ-TE3 B).
+  - [x] Review the licence records in `ATTRIBUTION.md`. (TJ 2026-12-04: all ten Confirmed CC BY; `checked_by = tj-reviewed`.)
+  - [x] Check by hand any DOI page that refused the fetch (TJ, OQ-TE3 B). (TJ 2026-12-04: nine refused pages confirmed CC BY; status `tj-verified`.)
+  - [x] T3: review the Tier A and Tier A-fast baselines and set v0.3.2's full-suite budget (TE Q4). (TJ 2026-12-04: approved; Tier A ≤ 120 s, Tier A-fast ≤ 15 s.)
 - **Done when:**
-  - `hakf validate --root examples/chem-cat-opt-v1` is clean;
+  - the instance ships `hakf init` output at revision 0 (R21), and `hakf validate` on a copy of the
+    instance prints `valid` (MP-01);
   - the denylist test and the no-PDF test pass;
   - the Golden 8 pass offline;
   - the offline wall-clock time is recorded in the release record;
@@ -1042,6 +1072,35 @@ New (2026-11-25):
   - **OQ-TE2 A** and **OQ-TE3 B** were recorded in v0.3.4 and v0.3.1, as recommended.
   - Plan edit only, uncommitted.
 - `2026-11-25`: **v0.3.0 built; awaiting TJ L0-L4 and the v0.2.0 tag** (desk-scribe, mission close `release-0.3.0`). All 13 slices audited; 5 replans (R338-R344) recorded as STORY-0010 to STORY-0014, PROPOSED. The entry above now says slices 1-13 (was 1-12). The 0.3.0 version bump is the lead's release step (R311).
+- `2026-11-25`: **v0.3.1 Draft PRD written** (spec-architect, row `qitem-20261125203306-e411113f7bd55d15`;
+  `spec/active/Draft_PRD.md`). No TJ question was needed.
+  - **OQ-TE4 settled:** full offline suite measured at 60.0 s (1261 passed, 57 skipped); Tier A-fast is a
+    named path subset, measured in v0.3.1, enforced from v0.3.2; TJ reviews both baselines at the tag (T3).
+  - **Corpus:** a `gold/` graph of node and edge files beside the paper and policy sources; Kinetic
+    governance is synthetic and never attributed to a paper (the "Z > 36 → escalate" rule is not in Gee
+    2025). The DOI landing-page grant belongs to the `chem-cat-opt-v1` slice only.
+  - Six slices: evals-skeleton, corpus-guard, chem-cat-opt-v1 (grant), nli-calibration-pairs, golden-8,
+    tier-map-and-timing. Plan edit only, uncommitted.
+- `2026-11-25`: **v0.3.1 resolved; mission `release-0.3.1` compiled** (spec-resolve, row
+  `qitem-20261125205029-22fd3caf`; `missions/release-0.3.1/`, trade-off log §5.0 R31-01..R31-26 + RMP).
+  No TJ question was needed: every finding was settled from the code, the papers and TJ's decisions.
+  - **Seven slices:** 01 evals-skeleton, 02 corpus-guard, 03 corpus-sources (**the only network
+    grant**: the 10 DOI landing pages, pinned procedure §5.7), 04 corpus-gold, 05 nli-calibration-pairs,
+    06 golden-8, 07 tier-map-and-timing. The Draft's slice 03 was split into 03 (grant, sources,
+    ATTRIBUTION) and 04 (instance, gold graph); 04 waits until no DOI is `pending-source-check`.
+  - **Critical:** the instance ships `hakf init` revision 0 because `validate` fails without it and is
+    read-only (R31-01, MP-01); gold provenance carries root-relative source ids that `publish_gold`
+    rewrites, and a test asserts no id is skipped (R31-02).
+  - **No `src/` change in v0.3.1** (R31-07): a failing new test stops the slice for a lead replan.
+  - **Tag gate:** slices 01-07 audited; TJ T1 (ATTRIBUTION review, `checked_by = tj-reviewed`), T2
+    (hand check of `refused` pages), T3 (timing baselines, v0.3.2 budget); v0.2.0 and v0.3.0 tagged first.
+  - **Plan edits (MP-01..MP-06):** validate rationale and done-when; the Golden 8 sentence; the
+    "Z > 36" example replaced by the corrected couplings; `extras` outside the tiers; numeric divergence
+    from corpus values plus synthetic literals; "pre-build step" reworded; the R31-07 stop rule.
+- **2026-11-25, v0.3.1 slice 07 (OPR.0.3.1.7), offline timing baseline:** Tier A median 91.26 s (min 89.96,
+  1435 passed, 57 skipped); Tier A-fast median 3.31 s (min 3.28, 266 passed), Golden 8 file excluded. Measured
+  in a held-quiet window (load1 10.77 residual at start, 2.54 at end, 20 cores). Nothing enforced (TE Q4);
+  detail and an earlier contaminated run in `missions/release-0.3.1/NOTES.md` "Slice 07 timing baseline". For TJ's T3.
 - `2026-11-26`: **v0.2.0 live T3 applied (T5 steps 1-3)**, on TJ's approval "All recommended" (D1-D3 A,
   advisor row `qitem-20261126025712-dda2d4fe6dd576d2`, relayed in `qitem-20261126025741-76485c83`).
   Calibration run `20261126T005437Z-70e602` (MNLI dev_mismatched + SNLI dev, 9,776 eval pairs;
@@ -1053,6 +1112,7 @@ New (2026-11-25):
   - `calibrated.model_revision` is null for both: the scorer reported no commit hash.
   - Live cross-encoder triage baseline promoted into `benchmarks/baseline-v0.2.0.json` under
     `triage` (D3): p50 1,790 ms, p95 36,892 ms per claim, 14 claims x 5 iterations, on a shared host.
+- `2026-11-26`: **v0.3.1 built; awaiting TJ T1-T3 and the v0.2.0/v0.3.0 tags** (desk-scribe, mission close `release-0.3.1`). All 8 slices audited (58b1454); 2 replans (R31-27..R31-33, R31-34) recorded as STORY-0015 and STORY-0016, PROPOSED. The entry above is marked built; the v0.3.2 section is untouched.
 - `2026-11-27`: route divergence `faab539389ee6535354f4fe615ce75ecb25c5e62d4d9d496c899f69cf91738c9`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
 - `2026-11-27`: route divergence `92df676e503c8dd7d131b1ac12a1a0e619c29cb83a6120e13da06d04b8ade065`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
 - `2026-11-27`: route divergence `dc0b679a5f4a702a1dd7095e38459f34f5d468ac28c194f78e7d177010315494`: `NOVEL_EXTENSION` -> `CONTRADICTION`: threshold-v0.5.0.
@@ -1115,3 +1175,4 @@ New (2026-11-25):
 - `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
 - `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
 - `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).
+- `2026-12-04`: v0.3.1 TJ-run T1-T3 recorded (TJ, advisor row `qitem-20261204194148-7209526fee9d236c`, sign-off export sha256 6bb64d35f848b6ea9f20a0c520e6ae63c3e2c5ae3c714c184f8bd17d2ad00b6d): T1 approved the ten `licenses/corpus_sources.toml` and `ATTRIBUTION.md` records (`checked_by = tj-reviewed`); T2 hand-checked the nine refused DOI pages, all Confirmed CC BY (`status = tj-verified`; Xu stays `verified`); T3 approved the slice 07 baselines (Tier A median 91.26 s, Tier A-fast 3.31 s) with limits Tier A ≤ 120 s and Tier A-fast ≤ 15 s.

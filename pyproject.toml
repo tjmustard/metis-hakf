@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hakf"
-version = "0.3.0"
+version = "0.3.1"
 description = "HAKF (Metis): a knowledge factory whose claims are gated before agents act on them."
 readme = "README.md"
 license = "MIT"
@@ -57,6 +57,12 @@ torch = [{ index = "pytorch-cpu" }]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Test tiers (README "Test tiers"; `uv run python -m evals.time_offline` times A and A-fast):
+#   Tier A      the default offline suite
+#   Tier A-fast a named path subset of Tier A (evals/time_offline.py TIER_A_FAST_PATHS; no marker)
+#   Tier B      marker live_offline
+#   Tier C      marker live
+#   extras belongs to no tier: run it in .venv-extras with -m extras
 markers = [
     "live: needs network or credentials; skipped unless HAKF_LIVE=1",
     "live_offline: live inputs, no network; socket guard stays on; skipped unless HAKF_LIVE=1",
