@@ -8,3 +8,5 @@ These third-party portions are under their own Creative Commons Attribution (CC 
 as named in ATTRIBUTION.md. They are not under the MIT licence of this repository.
 
 No endorsement by the authors or publishers of those papers is implied.
+
+Mutated variants of this content are generated at test time. They are synthetic changes made by HAKF's test suite and imply no endorsement by the authors or publishers.

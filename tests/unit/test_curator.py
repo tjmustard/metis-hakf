@@ -36,6 +36,7 @@ from hakf.instance import init_instance
 from hakf.queue.flags import append_flag
 from hakf.queue.resolutions import read_resolved_ids, unresolved_flags
 from hakf.store.git_markdown import GitMarkdownStore
+from tests.contract.store_contract import publish
 from tests.unit.test_provenance import node_data, sha
 
 T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -784,3 +785,136 @@ def test_a_clock_regression_escalates_and_is_never_clamped(ticking):
         or not (root / "graph" / ".staging" / report.bundle_id).exists()
         or (staged(root, report.bundle_id)[0]["patches"] == [])
     )
+
+
+# -- the Kinetic Projection body on a new version (OPR.0.3.2.7, D32-0401) -----------------------
+
+PRIOR_OWNER = "Process Chemistry Lead"
+PRIOR_AUTH = "lab_lead_decides_exceptions"
+STEPS = "1. Weigh the reagent carefully.\n2. Record the reagent mass."
+LABELS = f"Owner: {PRIOR_OWNER}\nDecision authority: {PRIOR_AUTH}"
+EXTENSION = "Pressure is logged every minute."
+
+
+def kinetic_node(body, owner=PRIOR_OWNER):
+    fact = "The reactor runs at 80 °C."
+    return Node.model_validate(
+        node_data(
+            node_family="sop",
+            dimensions=["context", "kinetic"],
+            template_id=KS,
+            valid_from=T0.isoformat(),
+            context_projection={"summary": fact},
+            kinetic_projection={"owner_role": owner, "decision_authority": PRIOR_AUTH},
+            sections={"Context Projection": fact, "Kinetic Projection": body},
+        )
+    )
+
+
+def next_version(
+    world,
+    matched,
+    claim,
+    label=RouteLabel.NOVEL_EXTENSION,
+    labelled="",
+    section="Kinetic Projection",
+):
+    """Synthesize ``matched`` + 1 from one claim routed at ``section``."""
+    text = f"{claim}\n{labelled}"
+    src = SourceEnvelope(
+        source_id="src:7",
+        source_type="decision_record",
+        acl_scopes=["team"],
+        path="a.md",
+        text=text,
+        sha256=sha(text),
+        fetched_at=NOW,
+    )
+    route = Route(label, "node:chem:reactor@v1", section=section)
+    made = synth(world)
+    return made.synthesize(
+        [(Claim(claim), route)], matched, made.registry.templates[KS], src, {"text": text}, world[2]
+    )
+
+
+def test_kinetic_body_keeps_its_steps_after_an_append(world):
+    node = next_version(world, kinetic_node(STEPS), EXTENSION)
+    assert node.sections["Kinetic Projection"] == f"{STEPS}\n\n{EXTENSION}"
+
+
+def test_kinetic_superseding_claim_replaces_its_sentence_only(world):
+    claim = "Record the reagent mass and the lot number."
+    node = next_version(world, kinetic_node(STEPS), claim, RouteLabel.CONTRADICTION)
+    assert node.sections["Kinetic Projection"] == f"1. Weigh the reagent carefully.\n2. {claim}"
+    assert node.supersedes_dimension == "kinetic"
+
+
+def test_kinetic_source_owner_updates_the_first_owner_line_in_place(world):
+    body = f"- Owner: {PRIOR_OWNER}\n- Weigh the reagent carefully.\nOwner: A later duplicate"
+    node = next_version(world, kinetic_node(body), EXTENSION, labelled="Owner: Pilot Plant Lead")
+    assert node.sections["Kinetic Projection"] == (
+        "- Owner: Pilot Plant Lead\n- Weigh the reagent carefully.\nOwner: A later duplicate"
+        f"\n\n{EXTENSION}"
+    )
+    assert node.kinetic_projection.owner_role == "Pilot Plant Lead"
+    assert node.kinetic_projection.decision_authority == PRIOR_AUTH
+
+
+def test_kinetic_source_owner_is_appended_when_the_body_has_none(world):
+    node = next_version(world, kinetic_node(STEPS), EXTENSION, labelled="Owner: Pilot Plant Lead")
+    assert node.sections["Kinetic Projection"] == (
+        f"{STEPS}\n\n{EXTENSION}\nOwner: Pilot Plant Lead"
+    )
+
+
+def test_kinetic_appended_labels_put_owner_before_authority(world):
+    labelled = "Decision authority: plant_lead_decides\nOwner: Pilot Plant Lead"
+    node = next_version(world, kinetic_node(STEPS), EXTENSION, labelled=labelled)
+    assert node.sections["Kinetic Projection"] == (
+        f"{STEPS}\n\n{EXTENSION}\nOwner: Pilot Plant Lead\nDecision authority: plant_lead_decides"
+    )
+
+
+def test_kinetic_source_stating_the_prior_values_leaves_the_body_alone(world):
+    node = next_version(world, kinetic_node(STEPS), EXTENSION, labelled=LABELS)
+    assert node.sections["Kinetic Projection"] == f"{STEPS}\n\n{EXTENSION}"
+
+
+def test_kinetic_owner_line_taken_by_a_superseding_claim_is_restored(world):
+    # The sentence end lets ``_replace`` take the Owner line alone (claims join a paragraph).
+    owner = "Process Chemistry Lead."
+    body = f"Owner: {owner}\nDecision authority: {PRIOR_AUTH}"
+    claim = "The Process Chemistry Lead is not the owner."
+    node = next_version(world, kinetic_node(body, owner=owner), claim, RouteLabel.CONTRADICTION)
+    assert node.sections["Kinetic Projection"] == (
+        f"{claim}\nDecision authority: {PRIOR_AUTH}\nOwner: {owner}"
+    )
+
+
+def test_kinetic_empty_label_line_never_swallows_the_next_line(world):
+    body = "Owner:\n- Weigh the reagent carefully."
+    node = next_version(world, kinetic_node(body), EXTENSION)
+    assert node.sections["Kinetic Projection"] == f"{body}\n\n{EXTENSION}"
+
+
+def test_kinetic_whitespace_only_body_gets_the_two_lines(world):
+    # The claim goes to the Context Projection, so the Kinetic body is still blank in _kinetic.
+    node = next_version(world, kinetic_node("   \n "), EXTENSION, section="Context Projection")
+    assert node.sections["Kinetic Projection"] == LABELS
+
+
+def test_kinetic_numbered_steps_of_a_new_version_stay_packet_steps(world):
+    root, store, clock = world
+    matched = kinetic_node(STEPS)
+    publish(store, [matched])
+    node = next_version(world, matched, EXTENSION)
+    patch = {"ref": "node:chem:reactor@v1", "valid_to": node.valid_from.isoformat()}
+    publish(store, [node], patches=[patch])
+    scopes = frozenset({"team"})
+    compiler = ContextCompiler(synth(world).registry.constitution)
+    packet = compiler.compile(
+        store.read(scopes, NOW), "reactor weigh reagent", None, 4096, scopes, NOW, None
+    )
+    steps = [i.text for i in packet.items if i.kind == "kinetic_step"]
+    assert steps[1:] == ["Weigh the reagent carefully.", "Record the reagent mass."]
+    assert steps[0].startswith(f"Owner role: {PRIOR_OWNER}. ")

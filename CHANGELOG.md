@@ -4,6 +4,39 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-04
+
+Version 0.3.2 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.2` (OPR.0.3.2). Range `d8ae0d6..860c735`, 22 commits.
+
+**Added**
+- **Adversarial mutator (slice 03):** `evals/mutator.py` generates six operators over the `chem-cat-opt-v1` gold graph, with labels computed in code and a seeded self-test. `MutationSample` is in `evals/schemas.py`, and both NOTICE files mark the changes.
+- **Mutation routing (slice 04):** every model-free mutation case (MUT-NUM, MUT-TEMP, MUT-ACL, MUT-CANON, and the deterministic layer of MUT-PROV), 119 in all, runs through the product pipeline with mocks and reaches its computed label.
+- **Judge cassettes (slices 05, 06):** `CassetteJudge` (in `evals/cassette.py`) records and replays judge verdicts. Replay is the default and fails closed; a write that holds a host path or a secret is refused. The golden shadow replay is 30 judge calls over 24 distinct cassettes. The TJ-run record test (`tests/live/test_record_cassettes.py`), the offline replay test and the README runbook (R0-R2) are in place. No seat ran the record test: TJ recorded the cassettes (R1) and promoted them (R2), see TJ-run below.
+- **Offline time gate (slice 02):** `evals.time_gate` (`uv run python -m evals.time_gate`) enforces Tier A-fast at most 15 s and Tier A at most 120 s, with exit codes 0, 10 (breach), 11 (unknown: host busy) and 12 (bad thresholds), and pytest's own exit passed through.
+
+**Changed**
+- **Load-sensitive tests (slice 01):** `test_surface` uses named ready and exit budgets, `test_scanner` bounds CPU time rather than wall time at the same 0.5 s, and `test_context_packets` checks defaults against a named constant. Test files only.
+- **Scoped exception to ADR-0023 (slice 07, replan 53a4294, `HACF-Replan-Of: OPR.0.3.2.4`).** TJ's words, from advisor row `qitem-20261126195134-c24c136be114e911`:
+  > "Scoped exception in v0.3.2 (Recommended) = A. This is TJ's one-time exception to ADR-0023 / RT31-07. One replanned slice changes ONLY `src/hakf/curate/synth.py` `_kinetic`, keeping the section body and appending or updating the Owner/Authority lines, plus its unit tests. It runs through the full red team (light) → resolve → execute → audit. The 2 strict xfails become regression tests, and it is fixed before the v0.3.2 tag."
+
+  > "Yes, include it (Recommended). Add the one-line `watch_slack` signal-handler fix (src/hakf/cli.py:652, set a flag that the poll loop sees) to the same slice, with its own test."
+
+  > "The exception covers only those two src/ changes. ADR-0023 stays CANON otherwise. Record the exception and TJ's words in the slice and in the release notes."
+
+  - **D32-0401:** synthesis dropped the Kinetic Projection body on a new version. `_kinetic` in `src/hakf/curate/synth.py` now keeps a non-blank body and only updates, restores or appends the Owner and Authority lines. The two strict xfails are regression tests.
+  - **D32-0402:** the `watch_slack` signal handler called `Event.set`, which can deadlock on the lock `wait()` holds. It now sets a plain flag on `_WatchStop` in `src/hakf/cli.py`, which the poll loop sees.
+  - **Only these two files changed under the exception.** No other slice changed `src/`. The slice 07 scope check (`394f29c`) confirms it.
+  - **ADR-0028 is CANON** (approved by TJ; `hyper_lore.py list` on this tree). ADR-0023 stays CANON and is not edited.
+
+**TJ-run, passed (2026-12-04):**
+- **R0:** the v0.2.0 T0 prices are in `config/prices.yaml`, non-zero for all three models.
+- **R1 (record):** run `20261204T191236Z-69ab70`, 24 of 24 cassettes, $0.212351 spent against a $1 cap.
+- **R2 (promote):** committed at `aba9fd2` (24 cassettes and `MANIFEST.json`). `HAKF_CASSETTE_STRICT=1` replay: `test_promoted_cassettes_replay_offline` PASSED, on `aba9fd2` and on `bb88727`.
+- **Time gate:** `evals.time_gate` exit 0 on a quiet host, on `bb88727`: Tier A median 114.64 s (limit 120 s), Tier A-fast 3.26 s (limit 15 s).
+- **Tags:** v0.2.0, v0.3.0 and v0.3.1 are tagged in that order; v0.3.1 was pushed 2026-12-04.
+
+**Lore:** on this tree, STORY-0018 and ADR-0029 read PROPOSED (the D30-0001 purge confirmation, carried on this branch from v0.3.0). All other nodes are CANON. Twenty-three CANON nodes are flagged stale: ADR-0009 to ADR-0027 (19 nodes) and STORY-0006 to STORY-0009 (4 nodes).
+
 ## [0.3.1] - 2026-12-04
 
 Version 0.3.1 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.1` (OPR.0.3.1). No `src/` change (R31-07).

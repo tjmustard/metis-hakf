@@ -313,7 +313,34 @@ class TemplateFillSynthesizer:
             raise SynthesisIncomplete(
                 f"kinetic projection needs {missing}: no labelled line or match"
             )
-        sections[KINETIC_SECTION] = f"Owner: {owner}\nDecision authority: {authority}"
+        body = sections.get(KINETIC_SECTION, "")  # already edited by _replace / _append
+        if not body.strip():
+            sections[KINETIC_SECTION] = f"Owner: {owner}\nDecision authority: {authority}"
+        else:
+            # Keep the body; only the Owner and Decision authority lines may change.
+            before = matched.sections.get(KINETIC_SECTION, "") if matched else ""
+            lines = body.split("\n")
+            added: list[str] = []
+            for label, pattern, key, value in (
+                ("Owner", _OWNER_RE, "owner_role", owner),
+                ("Decision authority", _AUTH_RE, "decision_authority", authority),
+            ):
+                # Match line by line: over a whole body an empty label takes the next line.
+                found = next(
+                    ((i, m) for i, ln in enumerate(lines) if (m := pattern.match(ln))), None
+                )
+                if found:  # update the first matching line, keeping its prefix and position
+                    i, m = found
+                    lines[i] = m.string[: m.start("v")] + value + m.string[m.end("v") :]
+                    continue
+                restore = any(pattern.match(ln) for ln in before.split("\n"))
+                stated = _labelled(source.text, pattern)
+                if restore or (stated and stated != prior.get(key)):
+                    added.append(f"{label}: {value}")
+            body = "\n".join(lines)
+            if added:
+                body = "\n".join([body.rstrip(), *added])
+            sections[KINETIC_SECTION] = body
         return {**prior, "owner_role": owner, "decision_authority": authority}
 
     @staticmethod

@@ -1,0 +1,34 @@
+schema: openrig.mission/v0alpha1
+kind: mission
+# The project proof rollup counts only missions whose status is active or
+# release-candidate. A new mission is planned, so it stays outside the rollup
+# until you change this to active (or release-candidate).
+metadata:
+  name: "release-0.3.2"
+  status: active
+composition:
+  mission_markdown:
+    spec: SPEC.md
+  slices:
+    - ref: slices/01-test-hygiene/slice.yaml
+      order: 10
+      active: true
+    - ref: slices/02-gates-enforce/slice.yaml
+      order: 20
+      active: true
+    - ref: slices/03-mutator/slice.yaml
+      order: 30
+      active: true
+    - ref: slices/04-mutation-routing/slice.yaml
+      order: 40
+      active: true
+    - ref: slices/05-cassette-judge/slice.yaml
+      order: 50
+      active: true
+    - ref: slices/06-cassette-record-and-runbook/slice.yaml
+      order: 60
+      active: true
+    - ref: slices/07-kinetic-body-and-watch-stop/slice.yaml
+      order: 70
+      active: true
+# Optional team and SDLC sections are added here.

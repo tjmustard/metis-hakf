@@ -1,0 +1,1 @@
+RT-05. A node or edge is visible iff its acl_scopes intersect the effective scopes (public is visible to all); an edge needs every endpoint visible; filtering happens before ranking; a new node takes its most restrictive source's scopes; the MCP server binds scopes at launch and caller_scopes only narrow them. ACL is advisory until authenticated binding at v0.4.0. Mission R5.

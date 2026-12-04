@@ -18,6 +18,7 @@ from evals.schemas import (
     EvalSample,
     JudgeEvalReport,
     MutationRecord,
+    MutationSample,
     NLIEvalReport,
     NLIEvalSample,
     UXEvalReport,
@@ -65,8 +66,24 @@ def report(cls):
     )
 
 
+def mutation() -> MutationSample:
+    return MutationSample(
+        operator="MUT-KIN",
+        variant="gate_stripped",
+        case_id="c1",
+        target_node_id="node:1",
+        seed=0,
+        before={"nodes": [], "edges": []},
+        after={"nodes": [], "edges": []},
+        expected="REJECT",
+        label_source="operator-rule",
+        modified=False,
+    )
+
+
 MODELS = [
     sample(),
+    mutation(),
     MutationRecord(sample_id="s1", mutation="negate", detail=None),
     report(NLIEvalReport),
     report(JudgeEvalReport),
@@ -93,6 +110,7 @@ def test_unknown_field_and_wrong_schema_version_are_rejected(obj):
 def test_eval_sample_union_discriminates_on_kind():
     adapter = TypeAdapter(EvalSample)
     assert isinstance(adapter.validate_python(sample().model_dump()), NLIEvalSample)
+    assert isinstance(adapter.validate_python(mutation().model_dump()), MutationSample)
     with pytest.raises(ValidationError):
         adapter.validate_python({**sample().model_dump(), "kind": "other"})
 
@@ -123,11 +141,17 @@ def dump(tmp_path, data) -> Path:
     return p
 
 
-def test_shipped_file_loads_and_every_leaf_is_measure():
+def test_shipped_file_loads_and_only_the_offline_leaves_enforce():
     t = load_thresholds(CONFIG)
     leaves = [leaf for g in thresholds.GROUPS for leaf in t.group(g).values()]
-    assert len(leaves) == 7 + 6 + 6 + 2
-    assert {leaf.status for leaf in leaves} == {"measure"}
+    assert len(leaves) == 7 + 6 + 6 + 3
+    measured = [leaf for g in thresholds.GROUPS if g != "offline" for leaf in t.group(g).values()]
+    assert {leaf.status for leaf in measured} == {"measure"}
+    assert {name: (leaf.max, leaf.status) for name, leaf in t.offline.items()} == {
+        "tier_a_fast_s": (15, "enforce"),
+        "tier_a_full_s": (120, "enforce"),
+        "busy_load1_per_cpu": (0.75, "enforce"),
+    }
     assert t.nli["cpu_p95_ms_batch16"].max is None
     assert t.nli["contradiction_recall"].min == 0.96
     assert "canon_leak_rate" in t.ux

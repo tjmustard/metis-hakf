@@ -1,12 +1,15 @@
 """ContextCompiler over a small synthetic snapshot built with the git-markdown store."""
 
 import json
+from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 
 import pytest
+import yaml
 
 from hakf.core.context import (
     CONTENT_NOTICE,
+    DEFAULT_MIN_BUDGET,
     ContextCompiler,
     HeuristicCounter,
     InvalidPacketConfig,
@@ -97,11 +100,32 @@ def test_bad_packet_config_is_refused(tmp_path, bad):
         load_packet_config(cfg)
 
 
-def test_shipped_packet_config_matches_the_default():
+def test_packet_config_defaults_are_the_named_constants():
+    # the whole mapping: a new field fails here until its constant is named
+    assert asdict(PacketConfig()) == {"min_budget": DEFAULT_MIN_BUDGET}
+    assert load_packet_config(None) == PacketConfig()
+
+
+def test_shipped_packet_config_is_valid():
     from tests.contract.store_contract import ROOT
 
-    assert load_packet_config(ROOT / "config" / "packet.yaml") == PacketConfig()
-    assert load_packet_config(None) == PacketConfig()
+    shipped = ROOT / "config" / "packet.yaml"
+    assert shipped.is_file()  # a missing file would load as the defaults
+    load_packet_config(shipped)  # raises InvalidPacketConfig; the values are the operator's
+
+
+def test_an_edited_copy_of_the_shipped_packet_config_loads(tmp_path):
+    from tests.contract.store_contract import ROOT
+
+    shipped = ROOT / "config" / "packet.yaml"
+    original = load_packet_config(shipped)
+    data = yaml.safe_load(shipped.read_text(encoding="utf-8")) or {}
+    data["min_budget"] = original.min_budget + 1
+    cfg = tmp_path / "packet.yaml"
+    cfg.write_text(yaml.safe_dump(data), encoding="utf-8")
+    edited = load_packet_config(cfg)
+    assert edited.min_budget == original.min_budget + 1
+    assert edited != original
 
 
 def test_canon_first_and_every_item_cited(compiler, store, constitution):

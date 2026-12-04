@@ -81,6 +81,31 @@ def run_once(paths: tuple[str, ...]) -> tuple[float, int, dict[str, float]]:
     return wall, code, parse_summary(done.stdout)
 
 
+def load1() -> float | None:
+    """The 1-minute load average, or ``None`` where the platform has none."""
+    return os.getloadavg()[0] if hasattr(os, "getloadavg") else None
+
+
+def timed_run(paths: tuple[str, ...]) -> dict:
+    """``run_once`` as a structured result with the host load on both sides of the run.
+
+    Args:
+        paths: Test paths; empty runs the whole default suite.
+
+    Returns:
+        ``wall_s``, ``exit``, ``summary``, ``load1_start`` and ``load1_end``.
+    """
+    start = load1()
+    wall, code, summary = run_once(paths)
+    return {
+        "wall_s": wall,
+        "exit": code,
+        "summary": summary,
+        "load1_start": start,
+        "load1_end": load1(),
+    }
+
+
 def measure(label: str, paths: tuple[str, ...], runs: int) -> int:
     """Time one tier ``runs`` times and print its result line.
 

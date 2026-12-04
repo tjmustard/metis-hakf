@@ -16,6 +16,7 @@ Agents read this file first to see where to pick up, and update it after each ta
 - v0.3.0 (mission `release-0.3.0`, OPR.0.3.0, branch `feature/hakf-v0.3.0`): all 13 slices audited. Mission closed by desk-scribe. The v0.3.0 tag waits on TJ's L0-L4 runs and the v0.2.0 tag. The L3 bench JSON is checked by hand, not by the secret scan (see NOTES.md errata).
 - v0.3.0 replans R338-R344 are recorded as STORY-0010 to STORY-0014, all PROPOSED.
 - v0.3.1 (mission `release-0.3.1`, OPR.0.3.1, branch `feature/hakf-v0.3.1`): all 8 slices audited (last 58b1454). Adds the test tiers, the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. The v0.3.1 tag waits on TJ's hand checks and timing review, and on the v0.2.0 and v0.3.0 tags. Replans R31-27..R31-33 and R31-34 are STORY-0015 and STORY-0016, PROPOSED.
+- v0.3.2 (mission `release-0.3.2`, OPR.0.3.2, branch `feature/hakf-v0.3.2`): all 7 slices audited (last 860c735). Adds the seeded adversarial mutator, judge cassettes (replay by default; the TJ-run record and promote steps are not done), and `evals.time_gate`. One replan (53a4294, slice 07) fixes D32-0401 and D32-0402 under TJ's one-time exception to ADR-0023, recorded as ADR-0028, PROPOSED. The v0.3.2 tag waits on TJ R0-R2, ADR-0028 approval, a quiet-host `evals.time_gate` (never measured: unknown) and the earlier tags. Replan story: STORY-0017, PROPOSED.
 - The v0.2.0 and v0.3.0 entries are under the CHANGELOG's `(unreleased)` headings. The version bump is the lead's release step.
 - Replan stories STORY-0001 to STORY-0014 are PROPOSED. Their approval is the person's, through `/hyper-lore-approve`.
 
@@ -25,7 +26,7 @@ Agents read this file first to see where to pick up, and update it after each ta
 - The MCP adapter uses `MCPServer`. No `mcp<2` pin (R42).
 
 ## Next Steps
-- The person reviews STORY-0001 to STORY-0016 and approves or rejects each one.
+- Lore: TJ approved ADR-0001..0027 and STORY-0001..0016 to CANON (0fc9ac8). ADR-0028 and STORY-0017 await TJ.
 - TJ runs L0-L4 (README, "Live run (TJ only)"), and the L3 bench JSON gets a manual secret check. Nothing runs them for TJ.
 - The person decides on the version bump in `CHANGELOG.md`; `[Unreleased]` is what has been written so far.
 - TJ runs T0-T5 (README, "Live run (TJ only)"). Nothing runs them for TJ.

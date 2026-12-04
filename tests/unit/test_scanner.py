@@ -133,9 +133,10 @@ ADVERSARIAL = {
 @pytest.mark.parametrize("name", sorted(ADVERSARIAL))
 def test_adversarial_40kb_scans_under_half_a_second(name):
     text = ADVERSARIAL[name][:40_000]
-    start = time.perf_counter()
+    # CPU time: backtracking burns CPU, while wall time also counts waiting for one on a busy host.
+    start = time.process_time()
     scan(text)
-    assert time.perf_counter() - start < 0.5
+    assert time.process_time() - start < 0.5
 
 
 def test_every_quantifier_is_bounded_at_512():

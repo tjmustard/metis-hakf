@@ -19,3 +19,5 @@ Label mapping from the seed corpus draft (Stage B route names to NLI labels):
   SKIP            -> entailment
   CONTRADICTION   -> contradiction
   NOVEL_EXTENSION -> neutral
+
+Mutated variants of this content are generated at test time. They are synthetic changes made by HAKF's test suite and imply no endorsement by the authors or publishers.
