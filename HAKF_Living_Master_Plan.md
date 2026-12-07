@@ -521,33 +521,52 @@ Each milestone has a "done when". Seed Stage → version mapping:
     replay PASSED on `aba9fd2` and `bb88727`; v0.2.0, v0.3.0 and v0.3.1 tagged.*
 
 #### v0.3.3 — Tier B: the in-domain NLI evaluation
-- [ ] **`hakf eval nli`** (or `evals/run_nli_eval.py`), `live_offline`, CPU torch.
-  - It scores `StageBTriageEngine` on the chemistry NLI pairs, on MNLI `dev_mismatched` and SNLI `dev`
-    (TJ, v0.2.0 Q1 B), and on the v0.3.2 mutations.
-  - *Refinement:* it reuses v0.2.0's `hakf calibrate nli` for the T\* fit and the 15-bin ECE. It does
-    not add a second L-BFGS/scipy fitter.
-- [ ] **The metrics, gated from config** (TJ, TE Q4: measure, then enforce):
+
+> Draft PRD (archived by resolve; copy at `~/.hacf/metis-hakf-hacf/drafts/release-0.3.3/`) (base `322acce`, branch `feature/hakf-v0.3.3`; TJ, row
+> `qitem-20261204160348-9c94f4504094b567`, "Full build"). *Refinement (v0.3.3 Draft):* the eval is
+> `evals/nli_eval.py` plus a `live_offline` test, one case per model (no `src/` change, ADR-0023;
+> TJ E1 A). Each pair is routed through the real `StageBTriageEngine` against a one-node index
+> whose text is the premise, from a fail-closed cache of batched logits (reverse pass only for the veto
+> band). Gated ECE is the configured T on the dev eval half; T\* refit is shown, not applied. `MUT-NUM`
+> recall routes the 17 seed-0 cases with retrieval over the gold nodes. Gated leaves come from the
+> configured model on in-domain data (TJ E4 A); MNLI/SNLI stay aggregates only. Three overnight
+> slices, ≤ 1.1 s of Tier A in all. ContractNLI/SciNLI/RAGTruth are dropped and recorded (TJ E2 A); they can return later, for example in v0.3.4. TJ E3 A: two queued jobs, base then large.
+> *Compiled (resolve, row `qitem-20261204175557-87566fb2`):* mission `missions/release-0.3.3/`
+> (OPR.0.3.3), slices 01 `nli-eval-core`, 02 `nli-eval-calibration-latency-mutations`, 03
+> `nli-eval-report-and-live`; trade-off log R33-01..R33-22 in its SPEC §5.0. Red team H1: chemistry
+> recall and SKIP yield are reported in sentence form **and** whole-node form; TJ picks the gating form at R2.
+- [ ] **`evals/nli_eval.py`** plus `tests/live/test_nli_eval_live.py` (`live_offline`, CPU torch, one model
+  per process, ids `base` and `large`). No `hakf eval` CLI verb (TJ E1 A).
+  - It routes through `StageBTriageEngine` the chemistry NLI pairs, MNLI `dev_mismatched` and SNLI `dev`
+    (TJ, v0.2.0 Q1 B; aggregates only), and the v0.3.2 `MUT-NUM`/`MUT-TEMP` mutations.
+  - *Refinement:* it calls `hakf.calibrate`'s `fit_temperature`, `ece` and `split_half` on the cached dev
+    logits; it does not run `hakf calibrate nli` and adds no second fitter. The recomputed ECE must match the
+    stored `calibrated.ece` and `n` (integrity check, R33-05).
+- [ ] **The metrics, measured against `config/evals.yaml`** (TJ, TE Q4: measure, then enforce):
   - contradiction recall (Gemini: ≥ 0.96);
   - `MUT-NUM` recall (Gemini: 1.00);
   - contradiction precision;
   - SKIP precision and yield (Gemini: ≥ 0.98 precision);
-  - ECE after T\* (Gemini: ≤ 0.05);
-  - **CPU** p95 for a batch of 16 claims. The threshold is set from the first measurement, because
-    Gemini's 450 ms assumed ONNX.
-- [ ] **Datasets beyond MNLI/SNLI.** ContractNLI and SciNLI are used only if their licences verify at
-      source, each with an allowlist record. RAGTruth is dropped unless it verifies too. Each has a
-      local-file loader and no download.
+  - ECE at the configured T on the dev eval half (Gemini: ≤ 0.05);
+  - **CPU** p95 for a batch of 16 pairs, in two shapes (sentence pairs, and whole node × claim). The bound
+    is set from the first measurement, because Gemini's 450 ms assumed ONNX.
+  - n, miss count and a Wilson 95 % interval beside every rate.
+- **Datasets beyond MNLI/SNLI:** ContractNLI, SciNLI and RAGTruth are **dropped for v0.3.3** (TJ E2 A),
+  recorded as dropped, not permanently excluded; a later release (for example v0.3.4) may bring one back
+  under a licence check. Nothing is fetched for v0.3.3.
 - **TJ-run:**
-  - [ ] Fetch any added dataset files.
-  - [ ] Run the eval.
-  - [ ] Review the report. TJ sets which baselines become blocking in v0.3.4.
+  - [x] R1: run the eval as two host-queue jobs, base then large (TJ E3 A; the README "R1 (v0.3.3)" block).
+  - [x] R2: review the reports. TJ sets which leaves block in v0.3.4, the premise form and latency shape
+        that gate, the latency bound, whether part of the chemistry pairs is held out from v0.5.0 tuning, any
+        temperature patch, and the large job's `--ram-mb`.
 - **Done when:**
-  - the eval runs offline on TJ's machine with the socket guard on;
-  - a report holding every metric and its threshold is in `tests/candidate_outputs/v0.3.3/`;
-  - TJ's review is recorded in the Change Log;
-  - the default triage config stays unchanged unless TJ applies a patch.
+  - [x] the eval runs offline on TJ's machine with the socket guard on and `UV_OFFLINE=1`;
+  - [x] a report holding every `nli` leaf, its bound and `would_pass` is in `tests/candidate_outputs/v0.3.3/`;
+  - [x] TJ's review is recorded in the Change Log;
+  - [x] the default triage config stays unchanged unless TJ applies a patch.
 
 #### v0.3.4 — Tier C: the cross-vendor judge evaluation
+- *Carried from v0.3.3 R2 (TJ, row `qitem-20261205013249-b82fabd2`):* D1-D4 and D6 go into this plan, D4 (the held-out half of the 116 chemistry pairs) first. The release is parked until TJ lifts the hold.
 - [ ] **The seat/external judge adapter** behind `Judge` (TJ, TE Q2), with two transports:
   - **a file handoff:** HAKF writes a request JSON and waits, with a timeout, for a verdict JSON that
     matches the `Outcome` schema;
@@ -1216,5 +1235,11 @@ New (2026-11-25):
 - `2026-11-27`: v0.2.0 T4 live golden rerun (shadow mode), run `20261127T184118Z-d580c2`: 1 passed in 677.64 s; spent $0.284436 of the $5 cap; step 5 check: 30 charges, all > 0. T5 step 4 decision (TJ, advisor row `qitem-20261127190738-a03c813b044ba67a`, verbatim): "A: threshold-v0.5.0, tag now (Recommended)". All 59 divergences are `threshold-v0.5.0`; cause and evidence in `triage.py:231` (diagnosis in the T5 drafts).
 - `2026-11-27`: v0.3.0 L0-L4 (TJ): L1 run `20261127T193409Z-ce0404` 1 passed; L2 run `20261127T193554Z-960f8e` 2 passed; L3 gate_met true, ratio_p95 0.9953 (bench in the L1 run dir; baseline not promoted); L4 scan-secrets exit 0 (39 locations), quarantine empty, provenance resolves (msg-1795807963-602129 = Slack ts; commit-6f7459736e6e = 6f74597). Manual purge test: plan OK (1 node, 6 node files, 6 staged bundles, 1 chunk); `--apply` refused on a real tty: D30-0001 (`src/hakf/store/purge.py:187`), fixed in OPR.0.3.0.14 before the tag.
 - `2026-11-27`: v0.3.0 purge re-run (TJ, advisor row `qitem-20261127201458-7332fa4f84adcf2e`, "purge OK"): on a fresh scratch copy at f3bee09, plan sha `8f2316706bfe30bc9f9f092278fe313dc7a6e4db9d8875ed8f261a8b5cd0545b` (1 node, 6 node files, 6 staged bundles, 1 chunk, 1 snapshot) applied with `purge 8f2316706bfe30bc done: revision 0 -> 1`, the 4 limit lines printed; the optional wrong-answer refusal not run. Closes D30-0001 (`tty_confirm` on a real terminal: R345 replan slice 14, fixed 29a9af7, audited f3bee09; STORY-0018 and ADR-0029 PROPOSED on feature/hakf-v0.3.2).
+- `2026-12-04`: v0.3.3 Draft PRD written (spec-architect, row `qitem-20261204161007-dc1551714e210c36`) at `spec/active/Draft_PRD.md`: Tier B NLI eval in `evals/` with a `live_offline` test, three overnight slices (≤ 1.1 s Tier A), TJ steps R1 run and R2 review. TJ questions E1-E4 (home, extra datasets, large model, gated data) sent to advisor-lead@kernel; answers to be quoted in the Draft.
+- `2026-12-04`: v0.3.3 TJ decisions (row `qitem-20261204161453-a8f892fa12d12c06`, relayed on `qitem-20261204174819-a7f3886d`), verbatim: E1 "evals/ script (Recommended)"; E2, after an ELI5, "Drop all three (Recommended)", recorded as dropped rather than permanently excluded; E3 "Two queued jobs (Recommended)"; E4 "Chemistry data (Recommended)". Draft PRD updated; slice 04 removed.
+- `2026-12-04`: v0.3.3 resolved (spec-resolve, row `qitem-20261204175557-87566fb2`): mission `missions/release-0.3.3/` (OPR.0.3.3), 3 slices, Tier A budget ≤ 1.1 s. Red team 0C/2H/10M/10L, every High and Medium decided in R33-01..R33-22. Lead rulings: H1 both premise forms reported, TJ picks at R2; M3 settled by E4 A's text, integrity and label-order checks added; M4 hold-out to TJ's R2 list. The Draft's 116.35 s Tier A figure has no source and is replaced by the cited 113.76 s and 117.29 s readings (R33-12).
 - `2026-12-04`: v0.3.1 TJ-run T1-T3 recorded (TJ, advisor row `qitem-20261204194148-7209526fee9d236c`, sign-off export sha256 6bb64d35f848b6ea9f20a0c520e6ae63c3e2c5ae3c714c184f8bd17d2ad00b6d): T1 approved the ten `licenses/corpus_sources.toml` and `ATTRIBUTION.md` records (`checked_by = tj-reviewed`); T2 hand-checked the nine refused DOI pages, all Confirmed CC BY (`status = tj-verified`; Xu stays `verified`); T3 approved the slice 07 baselines (Tier A median 91.26 s, Tier A-fast 3.31 s) with limits Tier A ≤ 120 s and Tier A-fast ≤ 15 s.
 - `2026-12-04`: **v0.3.2 released** (desk-scribe, release commit on `feature/hakf-v0.3.2`; no tag or push by the seat). TJ-run R1 recorded 24 of 24 cassettes (run `20261204T191236Z-69ab70`, $0.212351 of a $1 cap), R2 promoted them at `aba9fd2` with the strict replay PASSED, and `evals.time_gate` exited 0 on `bb88727` (Tier A median 114.64 s, Tier A-fast 3.26 s). ADR-0028 is CANON; STORY-0018 and ADR-0029 remain PROPOSED.
+- `2026-12-04`: v0.3.3 R1 run (advisor delegated answer, row `qitem-20261204225110-6ab93b84`, Q1 A; handback `qitem-20261205013109-e2c96cf4`), offline, rc 0, at `7221878`. Base `20261204T232022Z-f0ed04` (gating): contradiction recall 0.9167 (bound 0.96, 4 misses), MUT-NUM recall 1.00, contradiction precision 0.8148, SKIP precision 1.00, SKIP yield 0.7895, ECE 0.0053. Large `20261205T002749Z-13d901` (not gating): the same 4 recall misses, SKIP yield 0.7368 (bound 0.75). Latency unknown (host busy, load 1.0-1.2 against 0.75). Reports in `tests/candidate_outputs/v0.3.3/`.
+- `2026-12-04`: v0.3.3 R2, TJ's six decisions (TJ, 12-05 ~01:45Z, row `qitem-20261205013249-b82fabd2`, answers `qitem-20261205013146-c1ab2e18`), all Recommended. D1 "Enforce 5; recall measure-only (Rec)": v0.3.4 enforces MUT-NUM recall, SKIP precision, ECE, contradiction precision and SKIP yield at today's bounds; contradiction recall stays measure-only with its bound changed to 0.90, and its 4 shared misses go to v0.5.0's routing work. D2 "Whole node (Rec)": the whole-node premise form gates recall and yield. D3 + D4 "No bound yet; hold out half (Rec)": no p95 bound yet, re-measure on the node16 shape in a quiet host window early in v0.3.4; a seeded half of the 116 chemistry pairs is held out before v0.5.0 tunes. D5 + D6 "No patch; large RAM 4096 (Rec)": no temperature patch; the large job's `--ram-mb` is 4096.
+- `2026-12-04`: **v0.3.3 hold** (TJ, row `qitem-20261205013304-57383e6f54c37f9c`, 12-05 ~01:50Z), verbatim: "With the introduction of the TS project, I think we should put Metis on hold after its next slice is completed". Slice 04 (`OPR.0.3.3.4`) was that slice and is audited PASS at `4de378f`. Then, on row `qitem-20261205013944-f2fe221f`, verbatim: "Docs close now; park release (Rec)". The v0.3.3 release and the Saturday lore set are parked until TJ lifts the hold. No builds, heavy jobs or planning until then, and v0.3.4 does not start.

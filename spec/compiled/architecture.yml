@@ -31,28 +31,24 @@ nodes:
   description: >-
     uv-managed hatchling src layout (MIT, Python >=3.10); extras triage, judge (dspy>=3.5.0;
     vendored lm15 routes anthropic/, no litellm/anthropic SDK; R232), connectors,
-    mcp, hnx, slack (slack-sdk) and github (gidgethub, uritemplate); CPU-only torch
-    via the pytorch-cpu index; hakf.__version__, HakfError/MissingExtra, [project.scripts]
-    hakf = hakf.cli:app. tests/conftest.py blocks AF_INET/6 connect, connect_ex, getaddrinfo
-    (NetworkBlocked) unless live and HAKF_LIVE=1, fails any real /dev/tty open (0.3.0.14),
-    unsets HAKF_CASSETTE_* (0.3.2.5); live/live_offline tests skip unless HAKF_LIVE=1;
-    extras-marked tests skip without slack_sdk/gidgethub and fail under -m extras
-    (.venv-extras); synthetic_tokens()/fake_tokens and assert_no_leak. licenses/allowlist.toml:
-    one reviewed SPDX entry per locked package plus numpy/scipy bundled_runtime notes,
-    pinned by test. test_licences.py fails closed on unlisted/forbidden packages,
-    nvidia-*, igraph outside [hnx], locked aiohttp/httpx/tornado/websockets/websocket-client
-    (R320, R335); test_extras_imports.py, test_footprint.py. scripts/licence_refresh.py
-    (network) proposes entries, never writes. .gitignore excludes tests/candidate_outputs/,
-    .venv-extras/, **/queue/state/ (R338). tests/live/: fixtures, replay.py, T3/T4,
-    L1/L2, R1 test_record_cassettes.py (by file name, R212). test_readme.py pins README
-    claims; CHANGELOG.md. Since 0.3.1.2: licenses/doi_denylist.toml (2 CC BY-NC-ND
-    [[deny]]) and licenses/corpus_sources.toml (10 corpus DOIs, 0.3.1.3 landing-page
-    checks pending TJ review); tests/unit/test_corpus_guard.py scans examples/evals
-    files for denylisted or non-allowlisted DOIs and terray content, fails on any
-    tracked or on-disk *.pdf under examples/ or evals/, names file:line; skips without
-    git. 0.3.1.7: README "Test tiers" + pyproject comments map Tier A/A-fast/B (live_offline)/C
-    (live); extras in no tier; 0.3.2.2 adds the evals.time_gate exit table and load
-    rule. 0.3.2.6: README "Judge cassettes" R0-R2 runbook + tag check.
+    mcp, hnx, slack (slack-sdk), github (gidgethub, uritemplate); CPU-only torch via
+    pytorch-cpu index; hakf.__version__, HakfError/MissingExtra, script hakf = hakf.cli:app.
+    tests/conftest.py blocks AF_INET/6 connect, connect_ex, getaddrinfo unless live
+    and HAKF_LIVE=1, fails real /dev/tty opens, unsets HAKF_CASSETTE_*; live/live_offline
+    tests skip unless HAKF_LIVE=1; extras tests skip without slack_sdk/gidgethub,
+    fail under -m extras (.venv-extras); synthetic_tokens/assert_no_leak. licenses/allowlist.toml:
+    one SPDX entry per locked package, pinned by test_licences.py (fails closed on
+    unlisted/forbidden, nvidia-*, igraph outside [hnx], aiohttp/httpx/tornado/websockets).
+    test_extras_imports.py, test_footprint.py. scripts/licence_refresh.py proposes,
+    never writes. .gitignore excludes tests/candidate_outputs/, .venv-extras/, **/queue/state/.
+    tests/live/: fixtures (run_dir v0.2.0, CANDIDATES_V032, 0.3.3.3 run_dir_v033 ->
+    tests/candidate_outputs/v0.3.3/<run_id>/ with run.json + secret scan at session
+    end), replay.py, T3/T4, L1/L2, test_record_cassettes.py, 0.3.3.3 test_nli_eval_live.py
+    (live_offline; MODEL_IDS base/large; one model per process; preflight before load;
+    text-free pytest.fail). licenses/doi_denylist.toml, corpus_sources.toml; test_corpus_guard.py.
+    README: Test tiers, time_gate exits, Judge cassettes R0-R2, 0.3.3.3 R1 Tier B
+    NLI eval runbook (mission 3 R1 block verbatim, two host-queue jobs base && large);
+    test_readme.py pins README claims and the R1 block; CHANGELOG.md.
   inputs:
   - data_type: uv_lock
     external: uv_lockfile
@@ -66,11 +62,11 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
+    summary: patched description
 - id: hakf_core_models
   dimension: Module
   status: clean
@@ -123,10 +119,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_canon
   dimension: Module
@@ -184,10 +180,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_compiler
   dimension: Module
@@ -240,10 +236,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_store
   dimension: Module
@@ -319,10 +315,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_connectors
   dimension: Module
@@ -434,10 +430,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_triage
   dimension: Module
@@ -507,10 +503,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_gates_judge
   dimension: Module
@@ -588,10 +584,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_gates_trust
   dimension: Module
@@ -647,10 +643,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.3
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-04T22:48:29+00:00'
+    reviewed_by: audit:OPR.0.3.3.3
     summary: reviewed; nothing patched
 - id: hakf_curator
   dimension: Module
@@ -725,10 +721,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_bootstrap
   dimension: Module
@@ -802,10 +798,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_context_compiler
   dimension: Module
@@ -862,10 +858,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_surface
   dimension: Module
@@ -957,10 +953,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_rig_metis
   dimension: Module
@@ -1001,10 +997,10 @@ nodes:
   spec_refs:
   - OPR.0.1.0.14
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_golden_slice
   dimension: Module
@@ -1059,10 +1055,10 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_live
   dimension: Module
@@ -1116,10 +1112,10 @@ nodes:
   spec_refs:
   - OPR.0.2.0.9
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched
 - id: hakf_evals
   dimension: Module
@@ -1150,31 +1146,36 @@ nodes:
   - tests/integration/test_cassette_golden_offline.py
   - tests/integration/test_cassette_replay.py
   - tests/fixtures/cassettes/README.md
+  - evals/nli_eval.py
+  - tests/unit/test_nli_eval_core.py
+  - missions/release-0.3.3/NOTES.md
+  - tests/unit/test_nli_eval_metrics.py
+  - tests/unit/test_nli_eval_report.py
   description: >-
-    evals/ package (outside the wheel; src/hakf never imports it). evals/schemas.py:
-    NLIEvalSample, MutationSample (closed MUTATION_LABELS table), EvalSample (union
-    on kind), MutationRecord, NLI/Judge/UXEvalReport. config/evals.yaml: mission 5.4
-    leaves; offline tier_a_fast_s max 15, tier_a_full_s max 120, busy_load1_per_cpu
-    max 0.75, enforce. evals/thresholds.py load_thresholds: ThresholdError on any
-    bad key/bound. evals/reports.py write_report(...) writes tests/candidate_outputs/<version>/<run_id>/<name>.json
-    via hakf.live.outputs.write_json, removed on a secret-scan hit; ReportTargetError
-    elsewhere. evals/corpus.py load_gold/publish_gold (GoldSourceError). evals/fixtures/chem_cat_opt_v1/
-    NLI pairs (116) + NOTICE. evals/time_offline.py stdlib timer. evals/time_gate.py
-    [--fast-only] [--runs N>=3]: median wall per tier; exits pytest's code, 11 unknown,
-    10 breach, 12 bad config, 2 usage, 0 pass. evals/mutator.py AdversarialMutator(root,
-    seed).generate() -> sorted MutationSamples over the chem-cat-opt-v1 gold, read
-    only, six operators, labels from product code or a named rule; seeded per case;
-    python -m evals.mutator CLI. 0.3.2.4: tests/integration/test_mutation_routing.py
-    routes seed-0 MUT-NUM/TEMP/ACL/CANON + MUT-PROV judge layer (119) through product
-    code on tmp_path copies; D32-0401 fixed 0.3.2.7: no xfail; 7 v2 Kinetic bodies
-    pinned. 0.3.2.5 evals/cassette.py: CassetteJudge (Judge) replays by default; miss/invalid
-    -> JudgeError(other, cassette_miss:<id>), inner never built; record needs HAKF_LIVE=1,
-    root, dir under tests/candidate_outputs/; key = sha256 of DspyJudge inputs, local_fs
-    root normalised; dspy_prompt_id without dspy; host-path/secret/HMAC-key writes
-    refused; MANIFEST.json digests, any mismatch invalidates the dir; manifest CLI;
-    golden_inputs_digest. 0.3.2.6: tests/integration/test_cassette_replay.py replays
-    promoted fixtures; no manifest or stale skips, stale fails under HAKF_CASSETTE_STRICT=1;
-    tests/fixtures/cassettes/README.md.
+    evals/ package (outside the wheel). schemas.py: NLIEvalSample, MutationSample
+    (closed MUTATION_LABELS), EvalSample, MutationRecord, NLI/Judge/UXEvalReport.
+    config/evals.yaml: offline tier_a_fast_s 15, tier_a_full_s 120, busy_load1_per_cpu
+    0.75, enforce; thresholds.py load_thresholds. reports.py write_report -> tests/candidate_outputs/<version>/<run_id>/<name>.json,
+    removed on a secret-scan hit. corpus.py load_gold/publish_gold. fixtures/chem_cat_opt_v1/:
+    116 NLI pairs + NOTICE. time_offline.py timer; time_gate.py median wall per tier,
+    exits pytest code, 11 unknown, 10 breach, 12 bad config. mutator.py AdversarialMutator(root,
+    seed).generate(): six seeded operators, read only. cassette.py CassetteJudge replay
+    (miss -> cassette_miss), record needs HAKF_LIVE=1, MANIFEST digests. nli_eval.py:
+    (0.3.3.1) chem/dev loaders, exact_key, fail-closed CachedNLIScorer, prescore driver
+    learning pairs from StageBTriageEngine (driver_not_converged), sentence/node forms,
+    text-free NLIEvalError, Wilson-CI rates, recall breakdown. (0.3.3.2) model_config;
+    calibration_block (gated eval-half ECE + 0.002/n integrity, label_order_suspect,
+    refit T* as proposed_patch text, chem ECE via chem_pairs); latency_block sentence16/node16,
+    busy -> null; mutation_block MUT-NUM/MUT-TEMP (max_rounds=2+cfg.k); per_call_check;
+    peak_rss_mib. (0.3.3.3) run_nli_eval: one model's run in mission 5.1 order (round
+    0 scores dev + chem forward pairs for calibration before any chem routing; chem/node
+    forms rescored in their own cache); leaf_status/gate_status (R33-09 null rules);
+    build_report -> measure-mode NLIEvalReport with seven nli leaves (value, bound,
+    status, would_pass, n, misses, ci95), premise_form, per_dataset, calibration,
+    mutations, latency, per_call_check, run facts; report_markdown fixed order; write_nli_report
+    writes nli_report.json + nli_report.md via write_report and re-scans, both removed
+    on a hit; preflight (dev-sha set per model, gold ids, check_cross_encoder) returns
+    problems before any load.
   inputs:
   - data_type: evals_thresholds_yaml
     external: config_evals_yaml
@@ -1184,8 +1185,14 @@ nodes:
     external: chem_cat_gold
   - data_type: judge_cassette_json
     external: cassette_dir
+  - data_type: nli_dev_jsonl
+    external: nli_dev_files
+  - data_type: triage_yaml_config
+    external: filesystem
   outputs:
   - data_type: eval_report_json
+    external: tests_candidate_outputs
+  - data_type: nli_report_markdown
     external: tests_candidate_outputs
   - data_type: promoted_bundle
     target_id: hakf_store
@@ -1215,8 +1222,8 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.3.2.7
+    last_slice: OPR.0.3.3.4
   review:
-    reviewed_at: '2026-11-27T21:42:36+00:00'
-    reviewed_by: audit:R337-merge-7d8c764
+    reviewed_at: '2026-12-05T01:37:17+00:00'
+    reviewed_by: audit:OPR.0.3.3.4
     summary: reviewed; nothing patched

@@ -104,11 +104,13 @@ carry its own `canon/constitution.yaml`, which `authority()` reads when given th
 
 ## 🧭 Status & Roadmap
 
-**v0.3.2 released.** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. TJ recorded and promoted the cassettes (R1, R2) and passed the quiet-host time gate on 2026-12-04; the tag is the lead's release step.
+**v0.3.3 built and audited, unreleased; the project is on hold (TJ, 12-05).** (mission [`release-0.3.3`](missions/release-0.3.3/SPEC.md), OPR.0.3.3). It adds the Tier B NLI eval, `evals/nli_eval.py`, run offline on two models. TJ's R1 and R2 are recorded in the master plan's Change Log. The tag waits on TJ lifting the hold, then on the quiet-host time gate and his release go.
 
-**v0.3.1 released.** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. TJ passed T1-T3 on 2026-12-04 (10/10 corpus licences CC BY); the tag is the lead's release step.
+**v0.3.2 released.** (mission [`release-0.3.2`](missions/release-0.3.2/SPEC.md), OPR.0.3.2). It adds the seeded adversarial mutator, judge cassettes (replay by default, [Judge cassettes](#-judge-cassettes-v032)), the offline time gate (`evals.time_gate`) and a scoped exception to ADR-0023 for two `src/` defects. TJ recorded and promoted the cassettes (R1, R2) and passed the quiet-host time gate on 2026-12-04; tagged `v0.3.2` and pushed.
 
-**v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; the tag is the lead's release step.
+**v0.3.1 released.** (mission [`release-0.3.1`](missions/release-0.3.1/SPEC.md), OPR.0.3.1). It adds the test tiers (see [Test tiers](#-test-tiers)), the `evals/` skeleton, the `chem-cat-opt-v1` corpus and Golden 8. TJ passed T1-T3 on 2026-12-04 (10/10 corpus licences CC BY); tagged `v0.3.1` and pushed.
+
+**v0.3.0 released.** (mission [`release-0.3.0`](missions/release-0.3.0/SPEC.md), OPR.0.3.0). It adds GitHub and Slack connectors, a secret scanner with quarantine, the human-only `hakf purge`, an ingest-load benchmark and the L0-L4 live runbook ([Live run: v0.3.0](#-live-run-v030-tj-only)). L0-L4 results are in the CHANGELOG; tagged `v0.3.0` and pushed.
 
 **v0.2.0 released.** The v0.1.0 core below is unchanged; its protocols are
 frozen and pinned by `tests/unit/test_protocols_frozen.py`. v0.2.0
@@ -382,6 +384,39 @@ cache first, run `uv sync --frozen --extra triage --extra judge` once, before th
   `torch`.
 - **Secrets:** the run scans its outputs for any secret-looking environment value and fails if one
   appears. It reports file names only.
+
+### R1 (v0.3.3): the Tier B NLI eval (no network, no spend)
+
+It scores what Stage B decides on the chemistry NLI pairs, MNLI and SNLI dev and the v0.3.2 `MUT-NUM`
+mutations, once per model, as two jobs on the host heavy-job queue, base first. Run it from the
+repository root:
+
+```bash
+uv sync --frozen --extra triage      # once, warms the cache; network allowed here only
+: "${HAKF_NLI_DEV:?export HAKF_NLI_DEV=<mnli dev_mismatched>:<snli dev> first, as for T3}"
+H=~/.openrig/specs/metis-hakf-hacf/bin/hacf-host.py
+python3 $H job run --job hakf-nli-eval-base --ram-mb 4096 --wait-s 7200 --rig metis-hakf-hacf -- \
+  env HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 UV_OFFLINE=1 HAKF_NLI_DEV="$HAKF_NLI_DEV" \
+  uv run --frozen --extra triage pytest -m live_offline "tests/live/test_nli_eval_live.py::test_nli_eval[base]" \
+&& python3 $H job run --job hakf-nli-eval-large --ram-mb 8192 --wait-s 7200 --rig metis-hakf-hacf -- \
+  env HAKF_LIVE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 UV_OFFLINE=1 HAKF_NLI_DEV="$HAKF_NLI_DEV" \
+  uv run --frozen --extra triage pytest -m live_offline "tests/live/test_nli_eval_live.py::test_nli_eval[large]"
+```
+
+- **Exit 75** means the host was busy: nothing ran. Run the same line again.
+- **`--ram-mb`** is an admission figure, not a cap. A job is admitted when `MemAvailable` is at least
+  `max(6144, ram_mb + 2048)` MB. The base figure (4096) gives exactly the 6144 MB floor. The large figure
+  (8192, so 10240 MB) is an **estimate** until the first run records `peak_rss_mib_process`.
+- **Order:** `&&` enqueues the large job only after the base job exits 0, so it never waits behind base.
+- **Waiting:** `--wait-s 7200` covers another rig's heavy job. No one raises the host queue's own
+  heavy-job wait limit.
+- **Do not overlap** R1 with a slice audit's `uv run python -m evals.time_gate` on this host.
+- **Preflight (before any model load):** the sha256s of the `HAKF_NLI_DEV` files must equal each model's
+  `calibrated.dev_sha256s`, every chemistry `premise_node_id` must be a gold node, and `CrossEncoder` must
+  take the keyword arguments HAKF needs.
+- **Outputs:** each job writes `nli_report.json`, `nli_report.md` and `run.json` into its own
+  `tests/candidate_outputs/v0.3.3/<run_id>/`, and prints the report path. Nothing is enforced: you read the
+  two reports side by side (R2).
 
 ### T5: review and apply
 

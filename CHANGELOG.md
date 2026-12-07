@@ -4,6 +4,25 @@ All notable changes to this project are recorded here, following [Keep a Changel
 
 ## [Unreleased]
 
+### v0.3.3 (unreleased: built and audited, release parked)
+
+Mission `release-0.3.3` (OPR.0.3.3). Range `322acce..4de378f`, 23 commits. Version 0.3.2 stays in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`; the bump waits for the release commit after TJ lifts the hold.
+
+**Added**
+- **Tier B NLI eval (slices 01-03):** `evals/nli_eval.py` routes the chemistry NLI pairs, MNLI and SNLI dev, and the `MUT-NUM` and `MUT-TEMP` mutations through `StageBTriageEngine`, for two models (`base` and `large`). It reports every `nli` leaf with n, misses and a Wilson 95 % interval, both premise forms, calibration integrity and label-order checks, and CPU latency shapes. The live test is `tests/live/test_nli_eval_live.py`. No `src/` change (ADR-0023).
+
+**Changed**
+- **Replan 1 (R33-23, R33-24, slice 02):** the prescore round bound is `2 + c_max`, so an item with several veto-band candidates does not raise `driver_not_converged` on a correct run. The release gates count only the mission's own commits, so the v0.3.2 merges do not trip them. ADR-0030 decision 2 is amended to match (PROPOSED).
+- **Replan 2 (R33-25, slice 04):** `test_purge_tty` counts descriptors through `/dev/fd`, so the fd-leak check runs on macOS as well as Linux. Test-only.
+
+**TJ-run, recorded:**
+- **R1 (run, offline, rc 0 at `7221878`):** base (gating) contradiction recall 0.9167 against a 0.96 bound, SKIP yield 0.7895; large SKIP yield 0.7368 against 0.75. Latency was not measured (host busy).
+- **R2 (decisions, 12-05):** D1 enforce five measures at today's bounds, with contradiction recall measure-only at 0.90; D2 the whole-node premise form gates; D3 no p95 bound yet; D4 hold out half of the 116 chemistry pairs; D5 no temperature patch; D6 large `--ram-mb` 4096. Each is recorded in the master plan's Change Log with its row id.
+
+**Not released:** the v0.3.3 tag waits on TJ lifting the hold, then the quiet-host time gate and his release go.
+
+**Lore:** STORY-0019 and STORY-0020 (replans 1 and 2) are PROPOSED. Nothing is approved.
+
 ## [0.3.2] - 2026-12-04
 
 Version 0.3.2 is set in `pyproject.toml`, `src/hakf/__init__.py` and `uv.lock`. Mission `release-0.3.2` (OPR.0.3.2). Range `d8ae0d6..860c735`, 22 commits.

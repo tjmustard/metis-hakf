@@ -1,0 +1,17 @@
+rig_name: "metis"
+framework: "HAKF"
+version: "0.1.3"
+description: "OpenRig Knowledge Factory rig orchestrating Worker, Judge Panel, and Curator seats."
+snapshot_isolation:
+  read_target: "graph/.compiled/revision.json"
+  staging_prefix: "curator/"
+seats:
+  - name: "worker"
+    config: "seats/worker.yaml"
+    mode: "on_demand"
+  - name: "judge_panel"
+    config: "seats/judge_panel.yaml"
+    mode: "event_triggered"
+  - name: "curator"
+    config: "seats/curator.yaml"
+    mode: "scheduled_and_priority_queue"

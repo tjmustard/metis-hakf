@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 29
-  STORY: 18
+  ADR: 30
+  STORY: 20
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -2593,3 +2593,123 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.3.0.14
+- id: ADR-0030
+  type: decision
+  title: 'Tier B NLI eval: routing by the real engine, pairs learned from the engine,
+    both premise forms'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0030-tier-b-nli-eval-routing-by-the-real-engine-pairs-learned-fro.md
+  content_sha256: 981503d4ef282fc76c518bb38e49ecb64ce95d2e065fcfcc61f313e7edf035e8
+  anchors:
+    components:
+    - hakf_evals
+    - hakf_triage
+    files:
+    - src/hakf/curate/triage.py
+    - evals/reports.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - evals/nli_eval.py
+    - tests/live/test_nli_eval_live.py
+  relates_to:
+  - ADR-0023
+  - ADR-0027
+  - STORY-0007
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T18:04:00+00:00'
+    source: OPR.0.3.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T18:04:00+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.3
+- id: STORY-0019
+  type: story
+  title: 'Replan 1 of release-0.3.3: round bound 2 + c_max for the Tier B prescore
+    driver, and the release gate counts only own commits (R33-23, R33-24)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0019-replan-1-of-release-0-3-3-round-bound-2-c-max-for-the-tier-b.md
+  content_sha256: f9b417866fd78f903f43149333108708b38f6f91b06710d86776e9f4bc43320d
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T01:40:49+00:00'
+    source: OPR.0.3.3.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T01:40:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.3.2
+- id: STORY-0020
+  type: story
+  title: 'Replan 2 of release-0.3.3: test_purge_tty counts descriptors through /dev/fd
+    so the fd-leak check runs on macOS (R33-25)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0020-replan-2-of-release-0-3-3-test-purge-tty-counts-descriptors.md
+  content_sha256: 222212b724f60e7da16ab58ef5bf26f6bfc7adf12701ae1fab021d9fc8af76cc
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T01:40:50+00:00'
+    source: OPR.0.3.3.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T01:40:50+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.3.3.4
